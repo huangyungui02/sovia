@@ -1,0 +1,40 @@
+# macOS
+.DS_Store
+
+# Xcode user-specific settings
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+*.xccheckout
+
+# Xcode build products
+build/
+DerivedData/
+*.hmap
+*.ipa
+*.dSYM
+*.dSYM.zip
+*.xcarchive
+
+# Swift Package Manager local artifacts
+.build/
+.swiftpm/xcode/package.xcworkspace/contents.xcworkspacedata
+.swiftpm/xcode/xcuserdata/
+
+# Supabase local state
+/supabase/.branches/
+/supabase/.temp/
+
+# Supabase dotenvx local secrets
+/supabase/.env.keys
+/supabase/.env.local
+/supabase/.env.*.local
+
+# Playgrounds
+timeline.xctimeline
+playground.xcworkspace
+
+# Temporary files
+*.moved-aside
+*.swp
+*~
