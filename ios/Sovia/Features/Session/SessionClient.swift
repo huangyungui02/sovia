@@ -1,0 +1,105 @@
+import Foundation
+
+struct SessionClient: Sendable {
+    private let baseURL: URL
+    private let session: URLSession
+    private let decoder = JSONDecoder()
+
+    init(
+        baseURL: URL? = nil,
+        session: URLSession = .shared
+    ) {
+        self.baseURL = baseURL ?? Self.configuredBaseURL()
+        self.session = session
+    }
+
+    private static func configuredBaseURL() -> URL {
+        if
+            let value = Bundle.main.object(forInfoDictionaryKey: "SOVIA_API_BASE_URL") as? String,
+            let url = URL(string: value)
+        {
+            return url
+        }
+        return URL(string: "http://192.168.2.108:8000")!
+    }
+
+    func streamMessage(threadID: UUID, message: String) -> AsyncThrowingStream<SessionStreamEvent, Error> {
+        AsyncThrowingStream { continuation in
+            let task = Task {
+                do {
+                    var request = URLRequest(
+                        url: baseURL
+                            .appending(path: "v1/sessions")
+                            .appending(path: threadID.uuidString)
+                            .appending(path: "messages")
+                    )
+                    request.httpMethod = "POST"
+                    request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+                    request.httpBody = try JSONEncoder().encode(MessageRequest(message: message))
+
+                    let (bytes, response) = try await session.bytes(for: request)
+                    try Self.validate(response)
+                    for try await line in bytes.lines {
+                        guard !line.isEmpty else { continue }
+                        let event = try decoder.decode(SessionStreamEvent.self, from: Data(line.utf8))
+                        if event.type == "error" {
+                            throw SessionClientError.server(event.message ?? "The coach could not respond.")
+                        }
+                        continuation.yield(event)
+                    }
+                    continuation.finish()
+                } catch is CancellationError {
+                    continuation.finish()
+                } catch {
+                    continuation.finish(throwing: error)
+                }
+            }
+            continuation.onTermination = { _ in task.cancel() }
+        }
+    }
+
+    func endSession(threadID: UUID) async throws -> SessionSummary {
+        var request = URLRequest(
+            url: baseURL
+                .appending(path: "v1/sessions")
+                .appending(path: threadID.uuidString)
+                .appending(path: "end")
+        )
+        request.httpMethod = "POST"
+        let (data, response) = try await session.data(for: request)
+        try Self.validate(response, body: data)
+        return try decoder.decode(SessionSummary.self, from: data)
+    }
+
+    private static func validate(_ response: URLResponse, body: Data? = nil) throws {
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw SessionClientError.invalidResponse
+        }
+        guard (200..<300).contains(httpResponse.statusCode) else {
+            let detail = body.flatMap { try? JSONDecoder().decode(ErrorResponse.self, from: $0).detail }
+            throw SessionClientError.server(detail ?? "Server returned \(httpResponse.statusCode).")
+        }
+    }
+}
+
+private struct MessageRequest: Encodable {
+    let message: String
+}
+
+private struct ErrorResponse: Decodable {
+    let detail: String
+}
+
+enum SessionClientError: LocalizedError {
+    case invalidResponse
+    case server(String)
+
+    var errorDescription: String? {
+        switch self {
+        case .invalidResponse:
+            "The server returned an invalid response."
+        case .server(let message):
+            message
+        }
+    }
+}

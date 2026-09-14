@@ -39,5 +39,10 @@ playground.xcworkspace
 *.swp
 *~
 
+# Python
+__pycache__/
+*.py[cod]
+/backend/.env
+
 # Skills
 .agents

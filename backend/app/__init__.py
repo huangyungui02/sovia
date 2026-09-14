@@ -1,0 +1,1 @@
+"""Sovia backend application."""
