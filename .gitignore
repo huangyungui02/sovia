@@ -38,3 +38,6 @@ playground.xcworkspace
 *.moved-aside
 *.swp
 *~
+
+# Skills
+.agents
