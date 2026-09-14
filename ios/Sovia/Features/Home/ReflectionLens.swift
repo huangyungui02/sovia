@@ -6,6 +6,15 @@ struct ReflectionLens: Identifiable, Hashable {
     let subtitle: String
     let artwork: Int
 
+    var icon: String {
+        switch id {
+        case "first-principles": "scope"
+        case "stoicism": "circle.dashed"
+        case "existentialism": "person.crop.circle"
+        default: "point.3.connected.trianglepath.dotted"
+        }
+    }
+
     static let samples = [
         ReflectionLens(id: "first-principles", title: "First Principles", subtitle: "Get to what's essential", artwork: 0),
         ReflectionLens(id: "stoicism", title: "Stoicism", subtitle: "Focus on what you can control", artwork: 1),
