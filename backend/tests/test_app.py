@@ -24,7 +24,6 @@ class FakeStructuredModel:
             memory=MemoryDraft(
                 title="I value agency",
                 summary="Agency matters.",
-                category="Insights",
             ),
             actions=[
                 SuggestedAction(
@@ -76,6 +75,10 @@ class AppTests(unittest.TestCase):
 
                 summary = client.post(f"/v1/sessions/{thread_id}/end")
                 self.assertEqual(summary.status_code, 200)
+                self.assertEqual(
+                    set(summary.json()["memory"]),
+                    {"title", "summary"},
+                )
                 self.assertEqual(summary.json()["actions"][0]["due_in_days"], 2)
                 self.assertEqual(summary.json()["profile_patch"]["matters_to_add"], ["Freedom"])
                 self.assertEqual(

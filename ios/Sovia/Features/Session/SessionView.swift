@@ -312,7 +312,6 @@ struct SessionView: View {
             modelContext.insert(
                 MemoryEntry(
                     date: .now,
-                    category: summary.memory.category,
                     title: summary.memory.title,
                     detail: summary.memory.summary,
                     artwork: step % 4,

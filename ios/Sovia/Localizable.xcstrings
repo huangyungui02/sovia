@@ -17,16 +17,6 @@
         }
       }
     },
-    "A clearer you. A more meaningful tomorrow." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "更清晰地认识自己，走向更有意义的明天。"
-          }
-        }
-      }
-    },
     "A question to sit with" : {
       "localizations" : {
         "zh-Hans" : {
@@ -259,6 +249,7 @@
       }
     },
     "Current chapter" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -285,16 +276,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "当前张力"
-          }
-        }
-      }
-    },
-    "Decisions" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "决定"
           }
         }
       }
@@ -550,16 +531,6 @@
         }
       }
     },
-    "Insights" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "洞察"
-          }
-        }
-      }
-    },
     "Just explore" : {
       "localizations" : {
         "zh-Hans" : {
@@ -771,16 +742,6 @@
         }
       }
     },
-    "Reflections in this category will appear here." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此分类下的反思会显示在这里。"
-          }
-        }
-      }
-    },
     "Save" : {
       "localizations" : {
         "zh-Hans" : {
@@ -945,16 +906,6 @@
         }
       }
     },
-    "This reflection added or updated details in Me." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "这次反思已在“我的”中添加或更新了内容。"
-          }
-        }
-      }
-    },
     "Thinking with you…" : {
       "localizations" : {
         "zh-Hans" : {
@@ -965,22 +916,22 @@
         }
       }
     },
+    "This reflection added or updated details in Me." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这次反思已在“我的”中添加或更新了内容。"
+          }
+        }
+      }
+    },
     "Try again" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "重试"
-          }
-        }
-      }
-    },
-    "Turning Points" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "转折点"
           }
         }
       }
@@ -1083,6 +1034,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你"
+          }
+        }
+      }
+    },
+    "Your reflections will appear here." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的反思会显示在这里。"
           }
         }
       }

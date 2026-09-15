@@ -105,7 +105,6 @@ struct ProfilePatch: Decodable {
 struct MemoryDraft: Codable {
     let title: String
     let summary: String
-    let category: String
 }
 
 struct SuggestedAction: Codable, Identifiable, Hashable {

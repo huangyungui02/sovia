@@ -1,5 +1,3 @@
-from typing import Literal
-
 from pydantic import BaseModel, Field
 
 
@@ -42,9 +40,8 @@ class SuggestedAction(BaseModel):
 
 
 class MemoryDraft(BaseModel):
-    title: str = Field(description="A concise insight written in the user's voice")
+    title: str = Field(description="A concise reflection title written in the user's voice")
     summary: str = Field(description="A brief summary of the reflection")
-    category: Literal["Insights", "Decisions", "Turning Points"] = "Insights"
 
 
 class SessionSummary(BaseModel):

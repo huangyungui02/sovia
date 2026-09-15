@@ -43,45 +43,48 @@ struct ProfileView: View {
             if let profile = profiles.first {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
-                        Text("A clearer you. A more meaningful tomorrow.")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                            .padding(.bottom, 20)
-
-                        chapterCard(profile: profile)
-
-                        NavigationLink {
-                            ProfileDetailView(profile: profile, editingDestination: $editingDestination)
-                        } label: {
-                            ProfileOverviewSection(title: "Who I Am", showsChevron: true) {
-                                Text(profile.biography)
-                                    .foregroundStyle(.secondary)
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                            }
+                        if !profile.chapter.isEmpty || !profile.chapterDetail.isEmpty {
+                            chapterCard(profile: profile)
                         }
-                        .buttonStyle(.plain)
 
-                        NavigationLink {
-                            ProfileDetailView(profile: profile, editingDestination: $editingDestination)
-                        } label: {
-                            ProfileOverviewSection(title: "Core Values", showsChevron: true) {
-                                ProfileFlowLayout(spacing: 8) {
-                                    ForEach(profile.matters, id: \.self) { value in
-                                        ProfileTag(value: value)
+                        if !profile.biography.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                            NavigationLink {
+                                ProfileDetailView(profile: profile, editingDestination: $editingDestination)
+                            } label: {
+                                ProfileOverviewSection(title: "Who I Am", showsChevron: true) {
+                                    Text(profile.biography)
+                                        .foregroundStyle(.secondary)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                }
+                            }
+                            .buttonStyle(.plain)
+                        }
+
+                        if !profile.matters.isEmpty {
+                            NavigationLink {
+                                ProfileDetailView(profile: profile, editingDestination: $editingDestination)
+                            } label: {
+                                ProfileOverviewSection(title: "Core Values", showsChevron: true) {
+                                    ProfileFlowLayout(spacing: 8) {
+                                        ForEach(profile.matters, id: \.self) { value in
+                                            ProfileTag(value: value)
+                                        }
                                     }
                                 }
                             }
+                            .buttonStyle(.plain)
                         }
-                        .buttonStyle(.plain)
 
-                        NavigationLink {
-                            ProfileDetailView(profile: profile, editingDestination: $editingDestination)
-                        } label: {
-                            ProfileOverviewSection(title: "Goals", showsChevron: true) {
-                                ProfileGoals(profile: profile)
+                        if !profile.goals.isEmpty {
+                            NavigationLink {
+                                ProfileDetailView(profile: profile, editingDestination: $editingDestination)
+                            } label: {
+                                ProfileOverviewSection(title: "Goals", showsChevron: true) {
+                                    ProfileGoals(profile: profile)
+                                }
                             }
+                            .buttonStyle(.plain)
                         }
-                        .buttonStyle(.plain)
 
                         if !profile.patterns.isEmpty {
                             NavigationLink {
@@ -138,37 +141,40 @@ struct ProfileView: View {
         NavigationLink {
             ProfileDetailView(profile: profile, editingDestination: $editingDestination)
         } label: {
-            ZStack(alignment: .bottomLeading) {
-                MountainArtwork(palette: 3)
-                    .grayscale(0.75)
-                LinearGradient(
-                    colors: [.clear, .black.opacity(0.78)],
-                    startPoint: .center,
-                    endPoint: .bottom
-                )
-
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(profile.chapter)
-                        .font(.title2.weight(.semibold))
-                    Text(profile.chapterDetail)
-                        .font(.subheadline)
-                        .lineLimit(3)
-
-                    HStack {
-                        Spacer()
-                        Text("Current Chapter")
-                        Image(systemName: "chevron.right")
+            HStack(alignment: .top, spacing: 12) {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Current Chapter")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                    if !profile.chapter.isEmpty {
+                        Text(profile.chapter)
+                            .font(.title3.weight(.semibold))
                     }
-                    .font(.caption)
+                    if !profile.chapterDetail.isEmpty {
+                        Text(profile.chapterDetail)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
-                .foregroundStyle(.white)
-                .padding(18)
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .padding(.top, 3)
             }
-            .frame(height: 190)
-            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .foregroundStyle(.primary)
+            .padding(18)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 18))
+            .overlay {
+                RoundedRectangle(cornerRadius: 18)
+                    .stroke(Color.primary.opacity(0.12), lineWidth: 1)
+            }
         }
         .buttonStyle(.plain)
-        .padding(.bottom, 16)
+        .padding(.bottom, 4)
     }
 }
 
@@ -185,23 +191,26 @@ private struct ProfileDetailView: View {
                 }
 
                 ProfileDetailSection(title: "Current Chapter", edit: { edit(.chapter) }) {
-                    HStack(alignment: .top, spacing: 16) {
-                        MountainArtwork(palette: 3)
-                            .grayscale(1)
-                            .frame(width: 145, height: 105)
-                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-
-                        VStack(alignment: .leading, spacing: 6) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        if !profile.chapter.isEmpty {
                             Text(profile.chapter)
                                 .font(.title3.weight(.semibold))
+                        }
+                        if !profile.chapterDetail.isEmpty {
                             Text(profile.chapterDetail)
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
-                            Text("Current chapter")
-                                .font(.caption)
-                                .foregroundStyle(.tertiary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        if profile.chapter.isEmpty && profile.chapterDetail.isEmpty {
+                            Text("Nothing added yet.")
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
                         }
                     }
+                    .padding(16)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
                 }
 
                 ProfileDetailSection(title: "Core Values", edit: { edit(.values) }) {
@@ -281,23 +290,25 @@ private struct ProfileOverviewSection<Content: View>: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Text(title).font(.headline)
-                Spacer()
-                if let trailingTitle {
-                    Text(trailingTitle).font(.subheadline).foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    Text(title).font(.headline)
+                    Spacer()
+                    if let trailingTitle {
+                        Text(trailingTitle).font(.subheadline).foregroundStyle(.secondary)
+                    }
+                    if showsChevron {
+                        Image(systemName: "chevron.right")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                    }
                 }
-                if showsChevron {
-                    Image(systemName: "chevron.right")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                }
+                content
             }
-            content
+            .padding(.vertical, 18)
+            Divider()
         }
-        .padding(.vertical, 18)
-        .overlay(alignment: .bottom) { Divider() }
     }
 }
 
@@ -320,24 +331,26 @@ private struct ProfileDetailSection<Content: View>: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Text(title).font(.headline)
-                Spacer()
-                if let trailingTitle {
-                    Text(trailingTitle).font(.subheadline).foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    Text(title).font(.headline)
+                    Spacer()
+                    if let trailingTitle {
+                        Text(trailingTitle).font(.subheadline).foregroundStyle(.secondary)
+                    }
+                    if let edit {
+                        Button("Edit", action: edit)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
                 }
-                if let edit {
-                    Button("Edit", action: edit)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                }
+                content
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
-            content
-                .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, 20)
+            Divider()
         }
-        .padding(.vertical, 20)
-        .overlay(alignment: .bottom) { Divider() }
     }
 }
 
@@ -347,10 +360,10 @@ private struct ProfileGoals: View {
     var body: some View {
         VStack(spacing: 10) {
             ForEach(Array(profile.goals.enumerated()), id: \.offset) { index, goal in
-                HStack(spacing: 12) {
+                HStack(spacing: 10) {
                     Circle()
-                        .stroke(Color.secondary, lineWidth: 1)
-                        .frame(width: 15, height: 15)
+                        .fill(Color.secondary)
+                        .frame(width: 6, height: 6)
                     Text(goal)
                         .font(.subheadline)
                     Spacer(minLength: 12)
@@ -557,5 +570,10 @@ private struct ProfileFlowLayout: Layout {
 #Preview("Me overview") {
     NavigationStack { ProfileView() }
         .modelContainer(PreviewData.makeModelContainer())
+}
+
+#Preview("Me with partial profile") {
+    NavigationStack { ProfileView() }
+        .modelContainer(PreviewData.makeSparseProfileContainer())
 }
 #endif

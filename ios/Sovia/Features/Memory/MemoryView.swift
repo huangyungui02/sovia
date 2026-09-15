@@ -1,38 +1,18 @@
 import SwiftData
 import SwiftUI
 
-private enum MemoryCategory: String, CaseIterable, Identifiable {
-    case insights = "Insights"
-    case decisions = "Decisions"
-    case turningPoints = "Turning Points"
-
-    var id: Self { self }
-
-    var title: LocalizedStringKey {
-        switch self {
-        case .insights: "Insights"
-        case .decisions: "Decisions"
-        case .turningPoints: "Turning Points"
-        }
-    }
-}
-
 struct MemoryView: View {
     @Query(sort: \MemoryEntry.date, order: .reverse) private var entries: [MemoryEntry]
-    @State private var category: MemoryCategory = .insights
     @State private var showSearch = false
-
-    private var filtered: [MemoryEntry] { entries.filter { $0.category == category.rawValue } }
 
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 14) {
-                filters.padding(.bottom, 18)
-                if filtered.isEmpty {
-                    ContentUnavailableView("No memories yet", systemImage: "book.closed", description: Text("Reflections in this category will appear here."))
+                if entries.isEmpty {
+                    ContentUnavailableView("No memories yet", systemImage: "book.closed", description: Text("Your reflections will appear here."))
                         .padding(.top, 80)
                 } else {
-                    ForEach(filtered) { entry in
+                    ForEach(entries) { entry in
                         NavigationLink {
                             MemoryDetailView(entry: entry)
                         } label: {
@@ -55,24 +35,6 @@ struct MemoryView: View {
         }
         .sheet(isPresented: $showSearch) { MemorySearchView(entries: entries) }
     }
-
-    private var filters: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(MemoryCategory.allCases) { value in
-                    Button { withAnimation { category = value } } label: {
-                        Text(value.title)
-                            .font(.caption)
-                            .foregroundStyle(category == value ? Color.white : .primary)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 7)
-                            .background(category == value ? Color.black : Color(.secondarySystemFill), in: Capsule())
-                    }
-                        .buttonStyle(.plain)
-                }
-            }
-        }
-    }
 }
 
 private struct MemoryRow: View {
@@ -84,11 +46,17 @@ private struct MemoryRow: View {
                 .frame(width: 116, height: 76)
                 .clipShape(RoundedRectangle(cornerRadius: 12))
 
-            Text(entry.title)
-                .font(.subheadline.weight(.semibold))
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            VStack(alignment: .leading, spacing: 6) {
+                Text(entry.title)
+                    .font(.subheadline.weight(.semibold))
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                Text(entry.date.formatted(date: .abbreviated, time: .shortened))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
 
             Image(systemName: "chevron.right")
                 .font(.caption.weight(.semibold))
@@ -213,8 +181,13 @@ private struct MemorySearchView: View {
                 NavigationLink {
                     MemoryDetailView(entry: entry)
                 } label: {
-                    Text(entry.title)
-                        .font(.body)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(entry.title)
+                            .font(.body)
+                        Text(entry.date.formatted(date: .abbreviated, time: .shortened))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                 }
             }
             .searchable(text: $query, prompt: "Search your reflections")

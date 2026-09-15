@@ -38,11 +38,13 @@ private struct MountainLayer: Shape {
 
     func path(in rect: CGRect) -> Path {
         var path = Path()
+        let valley = peak + (1 - peak) * 0.35
+        let secondPeak = peak + (1 - peak) * 0.68
         path.move(to: CGPoint(x: 0, y: rect.height))
         path.addLine(to: CGPoint(x: 0, y: rect.height * depth))
         path.addLine(to: CGPoint(x: rect.width * peak, y: rect.height * 0.28))
-        path.addLine(to: CGPoint(x: rect.width * 0.57, y: rect.height * 0.68))
-        path.addLine(to: CGPoint(x: rect.width * 0.76, y: rect.height * 0.40))
+        path.addLine(to: CGPoint(x: rect.width * valley, y: rect.height * 0.68))
+        path.addLine(to: CGPoint(x: rect.width * secondPeak, y: rect.height * 0.40))
         path.addLine(to: CGPoint(x: rect.width, y: rect.height * 0.72))
         path.addLine(to: CGPoint(x: rect.width, y: rect.height))
         path.closeSubpath()

@@ -9,7 +9,6 @@ struct ReflectionTurn: Codable, Hashable {
 @Model
 final class MemoryEntry {
     var date: Date
-    var category: String
     var title: String
     var detail: String
     var artwork: Int
@@ -17,14 +16,12 @@ final class MemoryEntry {
 
     init(
         date: Date,
-        category: String,
         title: String,
         detail: String,
         artwork: Int,
         conversation: [ReflectionTurn] = []
     ) {
         self.date = date
-        self.category = category
         self.title = title
         self.detail = detail
         self.artwork = artwork
