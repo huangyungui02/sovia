@@ -25,14 +25,12 @@ struct MemoryDraft: Codable {
 
 struct SuggestedAction: Codable, Identifiable, Hashable {
     let title: String
-    let category: String
-    let tag: String
     let dueInDays: Int
 
-    var id: String { "\(title)-\(category)-\(dueInDays)" }
+    var id: String { "\(title)-\(dueInDays)" }
 
     enum CodingKeys: String, CodingKey {
-        case title, category, tag
+        case title
         case dueInDays = "due_in_days"
     }
 }

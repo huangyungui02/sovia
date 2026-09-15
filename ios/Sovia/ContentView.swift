@@ -14,10 +14,9 @@ struct ContentView: View {
     }
 }
 
+#if DEBUG
 #Preview {
     ContentView()
-        .modelContainer(
-            for: [ActionItem.self, MemoryEntry.self, ReflectionProfile.self],
-            inMemory: true
-        )
+        .modelContainer(PreviewData.makeModelContainer())
 }
+#endif

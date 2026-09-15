@@ -349,7 +349,7 @@ private struct ActionConfirmationView: View {
                                     VStack(alignment: .leading, spacing: 4) {
                                         Text(action.title)
                                             .foregroundStyle(.primary)
-                                        Text("\(action.category) · in \(action.dueInDays) days")
+                                        Text("In \(action.dueInDays) days")
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
                                     }
@@ -387,8 +387,6 @@ private struct ActionConfirmationView: View {
             modelContext.insert(
                 ActionItem(
                     title: action.title,
-                    category: action.category,
-                    secondaryTag: action.tag,
                     dueDate: dueDate
                 )
             )

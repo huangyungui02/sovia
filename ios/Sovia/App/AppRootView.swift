@@ -9,10 +9,6 @@ enum AppTab: Hashable {
 }
 
 struct AppRootView: View {
-    @Environment(\.modelContext) private var modelContext
-    @Query private var actions: [ActionItem]
-    @Query private var memories: [MemoryEntry]
-    @Query private var profiles: [ReflectionProfile]
     @State private var selection: AppTab = .home
 
     var body: some View {
@@ -34,27 +30,12 @@ struct AppRootView: View {
             }
         }
         .tint(.black)
-        .task { seedPreviewDataIfNeeded() }
-    }
-
-    private func seedPreviewDataIfNeeded() {
-        if actions.isEmpty {
-            ActionItem.samples.forEach(modelContext.insert)
-        }
-        if memories.isEmpty {
-            MemoryEntry.samples.forEach(modelContext.insert)
-        }
-        if profiles.isEmpty {
-            modelContext.insert(ReflectionProfile.sample)
-        }
-        try? modelContext.save()
     }
 }
 
+#if DEBUG
 #Preview {
     AppRootView()
-        .modelContainer(
-            for: [ActionItem.self, MemoryEntry.self, ReflectionProfile.self],
-            inMemory: true
-        )
+        .modelContainer(PreviewData.makeModelContainer())
 }
+#endif

@@ -88,14 +88,10 @@ private struct ActionCard: View {
                     .font(.title2)
                     .foregroundStyle(item.isComplete ? Color.black : Color.secondary)
             }
-            VStack(alignment: .leading, spacing: 9) {
+            VStack(alignment: .leading, spacing: 8) {
                 Text(item.title)
                     .font(.subheadline.weight(.medium))
                     .strikethrough(item.isComplete, color: .secondary)
-                HStack(spacing: 6) {
-                    tag(item.category)
-                    if !item.secondaryTag.isEmpty { tag(item.secondaryTag) }
-                }
                 Label(item.isComplete ? "Completed \(item.dueDate.formatted(date: .abbreviated, time: .omitted))" : "Due \(item.dueDate.formatted(date: .abbreviated, time: .omitted))", systemImage: "calendar")
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -111,28 +107,18 @@ private struct ActionCard: View {
         .padding(15)
         .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
     }
-
-    private func tag(_ title: String) -> some View {
-        Text(title)
-            .font(.caption)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 5)
-            .background(Color(.tertiarySystemFill), in: Capsule())
-    }
 }
 
 private struct AddActionView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @State private var title = ""
-    @State private var category = "Personal"
     @State private var dueDate = Date.now
 
     var body: some View {
         NavigationStack {
             Form {
                 TextField("What will you do?", text: $title, axis: .vertical)
-                TextField("Category", text: $category)
                 DatePicker("Due date", selection: $dueDate, displayedComponents: .date)
             }
             .navigationTitle("New action")
@@ -140,7 +126,7 @@ private struct AddActionView: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Add") {
-                        modelContext.insert(ActionItem(title: title, category: category, secondaryTag: "", dueDate: dueDate))
+                        modelContext.insert(ActionItem(title: title, dueDate: dueDate))
                         dismiss()
                     }
                     .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)

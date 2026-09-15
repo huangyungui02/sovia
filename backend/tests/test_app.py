@@ -25,7 +25,6 @@ class FakeStructuredModel:
             actions=[
                 SuggestedAction(
                     title="Write down the tradeoff",
-                    category="Personal",
                     due_in_days=2,
                 )
             ],
@@ -67,6 +66,10 @@ class AppTests(unittest.TestCase):
                 summary = client.post(f"/v1/sessions/{thread_id}/end")
                 self.assertEqual(summary.status_code, 200)
                 self.assertEqual(summary.json()["actions"][0]["due_in_days"], 2)
+                self.assertEqual(
+                    set(summary.json()["actions"][0]),
+                    {"title", "due_in_days"},
+                )
 
     def test_turn_counter_is_not_capped_at_six(self) -> None:
         thread_id = str(uuid4())

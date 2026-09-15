@@ -1,0 +1,61 @@
+#if DEBUG
+import Foundation
+import SwiftData
+
+@MainActor
+enum PreviewData {
+    static func makeModelContainer() -> ModelContainer {
+        let schema = Schema([
+            ActionItem.self,
+            MemoryEntry.self,
+            ReflectionProfile.self,
+        ])
+        let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
+        let container: ModelContainer
+
+        do {
+            container = try ModelContainer(for: schema, configurations: [configuration])
+        } catch {
+            fatalError("Could not create preview ModelContainer: \(error)")
+        }
+
+        let context = container.mainContext
+        makeActions().forEach(context.insert)
+        makeMemories().forEach(context.insert)
+        context.insert(makeProfile())
+
+        return container
+    }
+
+    private static func makeActions() -> [ActionItem] {
+        let calendar = Calendar.current
+        return [
+            ActionItem(title: "Validate if I can earn my first income from indie hacking", dueDate: calendar.date(byAdding: .day, value: 6, to: .now) ?? .now),
+            ActionItem(title: "Reach out to 3 people for honest feedback", dueDate: calendar.date(byAdding: .day, value: 11, to: .now) ?? .now),
+            ActionItem(title: "Spend 1 hour reading about a different perspective", dueDate: calendar.date(byAdding: .day, value: 4, to: .now) ?? .now),
+            ActionItem(title: "Write down what I value most", dueDate: calendar.date(byAdding: .day, value: -4, to: .now) ?? .now, isComplete: true),
+            ActionItem(title: "Review my current financial picture", dueDate: calendar.date(byAdding: .day, value: -6, to: .now) ?? .now, isComplete: true),
+        ]
+    }
+
+    private static func makeMemories() -> [MemoryEntry] {
+        let calendar = Calendar.current
+        return [
+            MemoryEntry(date: calendar.date(byAdding: .day, value: -2, to: .now) ?? .now, category: "Insights", title: "I'm more afraid of wasting time than of failure.", detail: "What worries you most isn't short-term income, but the possibility of looking back and feeling you chose the wrong path.", artwork: 0),
+            MemoryEntry(date: calendar.date(byAdding: .day, value: -19, to: .now) ?? .now, category: "Decisions", title: "I need market feedback, not more analysis.", detail: "You've revisited your product direction multiple times. What you need now is real-world validation.", artwork: 1),
+            MemoryEntry(date: calendar.date(byAdding: .day, value: -68, to: .now) ?? .now, category: "Turning Points", title: "Freedom matters to me more than stability.", detail: "This theme has come up in different conversations. It seems to be a core value for you.", artwork: 2),
+            MemoryEntry(date: calendar.date(byAdding: .day, value: -104, to: .now) ?? .now, category: "Insights", title: "I tend to overthink when there's no clear feedback.", detail: "When progress feels slow, you often start questioning the entire direction instead of adjusting the execution.", artwork: 3),
+        ]
+    }
+
+    private static func makeProfile() -> ReflectionProfile {
+        ReflectionProfile(
+            chapter: "Exploration",
+            chapterDetail: "You're in a transition period, exploring a more autonomous way of life.",
+            matters: ["Freedom", "Creativity", "Financial independence", "Deep thinking"],
+            goals: ["Build a sustainable independent income", "Create products that matter", "Find a city that feels like home"],
+            tensions: ["Freedom  ↔  Security", "Long-term vision  ↔  Short-term income", "Self-expectation  ↔  Reality"]
+        )
+    }
+}
+#endif

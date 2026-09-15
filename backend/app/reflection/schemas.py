@@ -9,8 +9,6 @@ class MessageRequest(BaseModel):
 
 class SuggestedAction(BaseModel):
     title: str = Field(description="A specific, achievable next step")
-    category: str = Field(description="A short category such as Career or Personal")
-    tag: str = Field(default="", description="An optional second short tag")
     due_in_days: int = Field(default=7, ge=0, le=365)
 
 
