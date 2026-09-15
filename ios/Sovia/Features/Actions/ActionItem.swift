@@ -49,4 +49,11 @@ final class ActionItem {
         isCancelled = true
         cancellationReason = trimmedReason
     }
+
+    func restore() {
+        guard isCancelled else { return }
+        isComplete = false
+        isCancelled = false
+        cancellationReason = ""
+    }
 }

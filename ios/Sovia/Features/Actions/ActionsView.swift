@@ -48,16 +48,17 @@ struct ActionsView: View {
     }
 
     var body: some View {
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: 16) {
-                filters
-                actionSection(title: "In Progress", items: filteredItems.filter(\.isInProgress))
-                actionSection(title: "Completed", items: filteredItems.filter(\.isComplete))
-                actionSection(title: "Cancelled", items: filteredItems.filter(\.isCancelled))
-            }
-            .padding(.horizontal, 18)
-            .padding(.bottom, 24)
+        List {
+            filters
+                .listRowInsets(.init(top: 0, leading: 18, bottom: 12, trailing: 18))
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
+            actionSection(title: "In Progress", items: filteredItems.filter(\.isInProgress))
+            actionSection(title: "Completed", items: filteredItems.filter(\.isComplete))
+            actionSection(title: "Cancelled", items: filteredItems.filter(\.isCancelled))
         }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
         .navigationTitle("Actions")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -97,16 +98,40 @@ struct ActionsView: View {
     @ViewBuilder
     private func actionSection(title: LocalizedStringKey, items: [ActionItem]) -> some View {
         if !items.isEmpty {
-            Text(title).font(.headline).padding(.top, 6)
-            ForEach(items) { item in
-                ActionCard(
-                    item: item,
-                    cancel: { presentedSheet = .cancel(item) },
-                    delete: {
-                        guard item.isCancelled else { return }
-                        withAnimation { modelContext.delete(item) }
-                    }
-                )
+            Section {
+                ForEach(items) { item in
+                    ActionCard(item: item)
+                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                            if item.isCancelled {
+                                Button("Restore", systemImage: "arrow.uturn.backward") {
+                                    withAnimation { item.restore() }
+                                }
+                                Button("Delete", systemImage: "trash", role: .destructive) {
+                                    guard item.isCancelled else { return }
+                                    withAnimation { modelContext.delete(item) }
+                                }
+                            } else if item.isComplete {
+                                Button("Mark in progress", systemImage: "arrow.uturn.backward") {
+                                    withAnimation { item.markInProgress() }
+                                }
+                            } else {
+                                Button("Mark complete", systemImage: "checkmark") {
+                                    withAnimation { item.markComplete() }
+                                }
+                                Button("Cancel action", systemImage: "xmark", role: .destructive) {
+                                    presentedSheet = .cancel(item)
+                                }
+                            }
+                        }
+                        .listRowInsets(.init(top: 8, leading: 18, bottom: 8, trailing: 18))
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
+                }
+            } header: {
+                Text(title)
+                    .font(.headline)
+                    .foregroundStyle(.primary)
+                    .textCase(nil)
             }
         }
     }
@@ -114,8 +139,6 @@ struct ActionsView: View {
 
 private struct ActionCard: View {
     @Bindable var item: ActionItem
-    let cancel: () -> Void
-    let delete: () -> Void
 
     var body: some View {
         HStack(alignment: .top, spacing: 13) {
@@ -148,18 +171,6 @@ private struct ActionCard: View {
                 }
             }
             Spacer(minLength: 4)
-            Menu {
-                if item.isCancelled {
-                    Button("Delete", role: .destructive, action: delete)
-                } else if item.isComplete {
-                    Button("Mark in progress") { item.markInProgress() }
-                } else {
-                    Button("Mark complete") { item.markComplete() }
-                    Button("Cancel action", role: .destructive, action: cancel)
-                }
-            } label: {
-                Image(systemName: "ellipsis").foregroundStyle(.primary).padding(.vertical, 4)
-            }
         }
         .padding(15)
         .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
