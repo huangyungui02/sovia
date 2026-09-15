@@ -1,12 +1,21 @@
 import SwiftData
 import SwiftUI
 
-private enum ActionFilter: String, CaseIterable, Identifiable {
-    case all = "All"
-    case inProgress = "In Progress"
-    case completed = "Completed"
-    case cancelled = "Cancelled"
+private enum ActionFilter: CaseIterable, Identifiable {
+    case all
+    case inProgress
+    case completed
+    case cancelled
     var id: Self { self }
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .all: "All"
+        case .inProgress: "In Progress"
+        case .completed: "Completed"
+        case .cancelled: "Cancelled"
+        }
+    }
 }
 
 private enum ActionSheet: Identifiable {
@@ -72,7 +81,7 @@ struct ActionsView: View {
             HStack(spacing: 8) {
                 ForEach(ActionFilter.allCases) { item in
                     Button { withAnimation { filter = item } } label: {
-                        Text(item.rawValue)
+                        Text(item.title)
                             .font(.caption)
                             .foregroundStyle(filter == item ? Color.white : .primary)
                             .padding(.horizontal, 12)
@@ -86,7 +95,7 @@ struct ActionsView: View {
     }
 
     @ViewBuilder
-    private func actionSection(title: String, items: [ActionItem]) -> some View {
+    private func actionSection(title: LocalizedStringKey, items: [ActionItem]) -> some View {
         if !items.isEmpty {
             Text(title).font(.headline).padding(.top, 6)
             ForEach(items) { item in
@@ -128,7 +137,7 @@ private struct ActionCard: View {
                 Text(item.title)
                     .font(.subheadline.weight(.medium))
                     .strikethrough(item.isComplete || item.isCancelled, color: .secondary)
-                Label(statusText, systemImage: item.isCancelled ? "xmark.circle" : "calendar")
+                statusLabel
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 if item.isCancelled {
@@ -161,10 +170,18 @@ private struct ActionCard: View {
         return item.isComplete ? "checkmark.circle.fill" : "circle"
     }
 
-    private var statusText: String {
-        if item.isCancelled { return "Cancelled" }
-        let prefix = item.isComplete ? "Completed" : "Due"
-        return "\(prefix) \(item.dueDate.formatted(date: .abbreviated, time: .omitted))"
+    private var statusLabel: some View {
+        Label {
+            if item.isCancelled {
+                Text("Cancelled")
+            } else if item.isComplete {
+                Text("Completed \(item.dueDate.formatted(date: .abbreviated, time: .omitted))")
+            } else {
+                Text("Due \(item.dueDate.formatted(date: .abbreviated, time: .omitted))")
+            }
+        } icon: {
+            Image(systemName: item.isCancelled ? "xmark.circle" : "calendar")
+        }
     }
 }
 

@@ -43,13 +43,16 @@ struct SessionView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .safeAreaInset(edge: .bottom) { controls }
-        .navigationTitle(lens.title)
+        .navigationTitle(lens.localizedTitle)
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(phase == .ending)
         .task {
             guard !hasStarted else { return }
             hasStarted = true
-            await send(startingPrompt ?? "I'd like to explore my situation through \(lens.title).")
+            await send(
+                startingPrompt
+                    ?? String(localized: "I'd like to explore my situation through \(lens.localizedTitle).")
+            )
         }
         .sheet(item: $summaryForConfirmation) { summary in
             ActionConfirmationView(summary: summary) {
@@ -61,7 +64,7 @@ struct SessionView: View {
     private var progress: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
-                Text(lens.subtitle)
+                Text(lens.localizedSubtitle)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                 Spacer()
@@ -374,8 +377,14 @@ private struct ActionConfirmationView: View {
                     Button("Not now") { finishWithoutActions() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(selectedActions.isEmpty ? "Done" : "Add \(selectedActions.count)") {
+                    Button {
                         addSelectedActions()
+                    } label: {
+                        if selectedActions.isEmpty {
+                            Text("Done")
+                        } else {
+                            Text("Add \(selectedActions.count)")
+                        }
                     }
                 }
             }

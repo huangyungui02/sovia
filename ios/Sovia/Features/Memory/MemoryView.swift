@@ -1,13 +1,28 @@
 import SwiftData
 import SwiftUI
 
+private enum MemoryCategory: String, CaseIterable, Identifiable {
+    case insights = "Insights"
+    case decisions = "Decisions"
+    case turningPoints = "Turning Points"
+
+    var id: Self { self }
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .insights: "Insights"
+        case .decisions: "Decisions"
+        case .turningPoints: "Turning Points"
+        }
+    }
+}
+
 struct MemoryView: View {
     @Query(sort: \MemoryEntry.date, order: .reverse) private var entries: [MemoryEntry]
-    @State private var category = "Insights"
+    @State private var category: MemoryCategory = .insights
     @State private var showSearch = false
-    private let categories = ["Insights", "Decisions", "Turning Points"]
 
-    private var filtered: [MemoryEntry] { entries.filter { $0.category == category } }
+    private var filtered: [MemoryEntry] { entries.filter { $0.category == category.rawValue } }
 
     var body: some View {
         ScrollView {
@@ -44,9 +59,9 @@ struct MemoryView: View {
     private var filters: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                ForEach(categories, id: \.self) { value in
+                ForEach(MemoryCategory.allCases) { value in
                     Button { withAnimation { category = value } } label: {
-                        Text(value)
+                        Text(value.title)
                             .font(.caption)
                             .foregroundStyle(category == value ? Color.white : .primary)
                             .padding(.horizontal, 12)
@@ -133,7 +148,7 @@ private struct MemoryDetailView: View {
     }
 
     private func detailSection<Content: View>(
-        _ title: String,
+        _ title: LocalizedStringKey,
         @ViewBuilder content: () -> Content
     ) -> some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -164,7 +179,7 @@ private struct ReflectionTurnView: View {
     }
 
     private func message(
-        label: String,
+        label: LocalizedStringKey,
         content: AttributedString,
         secondary: Bool
     ) -> some View {

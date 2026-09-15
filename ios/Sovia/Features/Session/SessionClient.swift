@@ -43,7 +43,9 @@ struct SessionClient: Sendable {
                         guard !line.isEmpty else { continue }
                         let event = try decoder.decode(SessionStreamEvent.self, from: Data(line.utf8))
                         if event.type == "error" {
-                            throw SessionClientError.server(event.message ?? "The coach could not respond.")
+                            throw SessionClientError.server(
+                                event.message ?? String(localized: "The coach could not respond.")
+                            )
                         }
                         continuation.yield(event)
                     }
@@ -77,7 +79,9 @@ struct SessionClient: Sendable {
         }
         guard (200..<300).contains(httpResponse.statusCode) else {
             let detail = body.flatMap { try? JSONDecoder().decode(ErrorResponse.self, from: $0).detail }
-            throw SessionClientError.server(detail ?? "Server returned \(httpResponse.statusCode).")
+            throw SessionClientError.server(
+                detail ?? String(localized: "Server returned \(httpResponse.statusCode).")
+            )
         }
     }
 }
@@ -97,7 +101,7 @@ enum SessionClientError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .invalidResponse:
-            "The server returned an invalid response."
+            String(localized: "The server returned an invalid response.")
         case .server(let message):
             message
         }

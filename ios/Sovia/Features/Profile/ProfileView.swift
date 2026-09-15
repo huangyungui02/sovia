@@ -61,7 +61,7 @@ struct ProfileView: View {
         .clipShape(RoundedRectangle(cornerRadius: 18))
     }
 
-    private func profileSection<Content: View>(_ title: String, edit: @escaping () -> Void, @ViewBuilder content: () -> Content) -> some View {
+    private func profileSection<Content: View>(_ title: LocalizedStringKey, edit: @escaping () -> Void, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 11) {
             HStack {
                 Text(title).font(.headline)

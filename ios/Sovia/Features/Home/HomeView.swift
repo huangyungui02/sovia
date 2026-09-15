@@ -31,7 +31,7 @@ struct HomeView: View {
                         Button {
                             selectedLens = lens
                         } label: {
-                            Label(lens.title, systemImage: lens.icon)
+                            Label(lens.localizedTitle, systemImage: lens.icon)
                         }
                     }
                 } label: {
@@ -94,12 +94,12 @@ struct HomeView: View {
         VStack(spacing: 0) {
             ForEach(ExplorationPrompt.samples) { prompt in
                 NavigationLink {
-                    SessionView(lens: .samples[0], startingPrompt: prompt.title)
+                    SessionView(lens: .samples[0], startingPrompt: prompt.localizedTitle)
                 } label: {
                     HStack(spacing: 13) {
                         Image(systemName: prompt.icon)
                             .frame(width: 20)
-                        Text(prompt.title)
+                        Text(prompt.localizedTitle)
                             .font(.subheadline)
                         Spacer()
                         Image(systemName: "chevron.right")
