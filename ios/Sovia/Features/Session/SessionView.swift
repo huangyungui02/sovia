@@ -24,6 +24,7 @@ struct SessionView: View {
     @State private var step = 1
     @State private var phase: Phase = .idle
     @State private var lastPrompt = ""
+    @State private var conversationTurns: [ReflectionTurn] = []
     @State private var hasStarted = false
     @State private var summaryForConfirmation: SessionSummary?
     @FocusState private var isNoteFocused: Bool
@@ -268,6 +269,11 @@ struct SessionView: View {
             if phase == .loading {
                 phase = .ready
             }
+            if !response.isEmpty {
+                conversationTurns.append(
+                    ReflectionTurn(userMessage: message, coachResponse: response)
+                )
+            }
         } catch is CancellationError {
             return
         } catch {
@@ -291,7 +297,8 @@ struct SessionView: View {
                     category: summary.memory.category,
                     title: summary.memory.title,
                     detail: summary.memory.summary,
-                    artwork: step % 4
+                    artwork: step % 4,
+                    conversation: conversationTurns
                 )
             )
             try modelContext.save()
