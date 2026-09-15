@@ -32,14 +32,15 @@ struct SessionView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                artwork
+            VStack(alignment: .leading, spacing: 28) {
                 progress
                 conversation
             }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 110)
+            .padding(.horizontal, 24)
+            .padding(.top, 16)
+            .padding(.bottom, 132)
         }
+        .scrollDismissesKeyboard(.interactively)
         .safeAreaInset(edge: .bottom) { controls }
         .navigationTitle(lens.title)
         .navigationBarTitleDisplayMode(.inline)
@@ -56,27 +57,19 @@ struct SessionView: View {
         }
     }
 
-    private var artwork: some View {
-        ZStack(alignment: .bottomLeading) {
-            MountainArtwork(palette: lens.artwork).frame(height: 150)
-            LinearGradient(colors: [.clear, .black.opacity(0.65)], startPoint: .center, endPoint: .bottom)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(lens.title).font(.title3.weight(.semibold))
-                Text(lens.subtitle).font(.subheadline)
-            }
-            .foregroundStyle(.white)
-            .padding(18)
-        }
-        .clipShape(RoundedRectangle(cornerRadius: 18))
-        .padding(.top, 6)
-    }
-
     private var progress: some View {
-        HStack(spacing: 12) {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(lens.subtitle)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Text(step <= 6 ? "\(step) / 6" : "\(step)")
+                    .font(.subheadline.monospacedDigit())
+                    .foregroundStyle(.tertiary)
+            }
             ProgressView(value: min(Double(step), 6), total: 6)
-            Text(step <= 6 ? "\(step) / 6" : "\(step)")
-                .font(.caption.monospacedDigit())
-                .foregroundStyle(.secondary)
+                .tint(.primary)
         }
     }
 
@@ -108,11 +101,17 @@ struct SessionView: View {
     }
 
     private var coachResponse: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 24) {
             if !lastPrompt.isEmpty {
-                Text(lastPrompt)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 7) {
+                    Text("You")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                    Text(lastPrompt)
+                        .font(.body)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
 
             if response.isEmpty {
@@ -121,17 +120,29 @@ struct SessionView: View {
                     Text("Thinking with you…")
                         .foregroundStyle(.secondary)
                 }
-                .padding(.vertical, 18)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.vertical, 24)
             } else {
-                Text(response)
-                    .font(.title3.weight(.medium))
-                    .lineSpacing(5)
-                    .textSelection(.enabled)
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("A question to sit with")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                    Text(formattedResponse)
+                        .font(.body)
+                        .lineSpacing(7)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .textSelection(.enabled)
+                }
             }
 
             if phase == .ready {
-                ForEach(options, id: \.self) { option in
-                    answerButton(option)
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("What feels closest?")
+                        .font(.subheadline.weight(.semibold))
+
+                    ForEach(options, id: \.self) { option in
+                        answerButton(option)
+                    }
                 }
 
                 HStack(alignment: .bottom, spacing: 10) {
@@ -139,13 +150,16 @@ struct SessionView: View {
                         .foregroundStyle(.secondary)
                         .padding(.bottom, 2)
                     TextField("Share my own thoughts…", text: $note, axis: .vertical)
-                        .lineLimit(1...5)
+                        .lineLimit(2...6)
                         .focused($isNoteFocused)
                 }
                 .padding(.horizontal, 16)
-                .padding(.vertical, 13)
-                .background(.background, in: RoundedRectangle(cornerRadius: 22))
-                .overlay(RoundedRectangle(cornerRadius: 22).stroke(Color(.separator)))
+                .padding(.vertical, 15)
+                .background(.background, in: RoundedRectangle(cornerRadius: 18))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 18)
+                        .stroke(Color.primary.opacity(0.12), lineWidth: 1)
+                }
             }
         }
     }
@@ -156,45 +170,70 @@ struct SessionView: View {
             note = ""
             isNoteFocused = false
         } label: {
-            HStack {
+            HStack(alignment: .top, spacing: 12) {
                 Text(answer)
                     .multilineTextAlignment(.leading)
-                Spacer()
-                if selectedAnswer == answer { Image(systemName: "checkmark") }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: selectedAnswer == answer ? "checkmark.circle.fill" : "circle")
+                    .imageScale(.medium)
+                    .padding(.top, 2)
             }
-            .font(.subheadline)
+            .font(.body)
             .foregroundStyle(selectedAnswer == answer ? Color.white : Color.primary)
-            .padding(.horizontal, 16)
-            .frame(maxWidth: .infinity, minHeight: 48)
-            .background(selectedAnswer == answer ? Color.black : Color.clear, in: RoundedRectangle(cornerRadius: 16))
-            .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color(.separator)))
+            .padding(.horizontal, 18)
+            .padding(.vertical, 16)
+            .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+            .background(selectedAnswer == answer ? Color.black : Color.clear, in: RoundedRectangle(cornerRadius: 18))
+            .overlay {
+                RoundedRectangle(cornerRadius: 18)
+                    .stroke(
+                        selectedAnswer == answer ? Color.black : Color.primary.opacity(0.14),
+                        lineWidth: 1
+                    )
+            }
+            .contentShape(.rect)
         }
         .buttonStyle(.plain)
     }
 
     private var controls: some View {
-        HStack {
-            Button("End") {
-                Task { await endSession() }
-            }
-            .foregroundStyle(.secondary)
-            .disabled(phase != .ready)
+        GlassEffectContainer(spacing: 12) {
+            HStack(spacing: 12) {
+                Button {
+                    Task { await endSession() }
+                } label: {
+                    Text("End")
+                        .frame(minWidth: 72)
+                }
+                .buttonStyle(.glass)
+                .disabled(phase != .ready)
 
-            Spacer()
+                Spacer(minLength: 20)
 
-            Button {
-                Task { await send(currentAnswer) }
-            } label: {
-                Label("Next", systemImage: "arrow.right")
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, 12)
+                Button {
+                    Task { await send(currentAnswer) }
+                } label: {
+                    Label("Next", systemImage: "arrow.right")
+                        .labelStyle(.titleAndIcon)
+                        .frame(minWidth: 96)
+                }
+                .buttonStyle(.glassProminent)
+                .tint(.black)
+                .disabled(phase != .ready || currentAnswer.isEmpty)
             }
-            .buttonStyle(.borderedProminent)
-            .disabled(phase != .ready || currentAnswer.isEmpty)
         }
-        .padding(.horizontal, 22)
-        .padding(.vertical, 12)
-        .background(.ultraThinMaterial)
+        .padding(.horizontal, 24)
+        .padding(.vertical, 10)
+    }
+
+    private var formattedResponse: AttributedString {
+        (
+            try? AttributedString(
+                markdown: response,
+                options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)
+            )
+        ) ?? AttributedString(response)
     }
 
     private var currentAnswer: String {

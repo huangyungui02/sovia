@@ -4,7 +4,7 @@ from unittest.mock import patch
 from uuid import uuid4
 
 from fastapi.testclient import TestClient
-from langchain_core.messages import AIMessageChunk
+from langchain_core.messages import AIMessageChunk, HumanMessage
 
 from app.reflection.schemas import MemoryDraft, SessionSummary, SuggestedAction
 from main import app
@@ -12,6 +12,8 @@ from main import app
 
 class FakeStructuredModel:
     async def ainvoke(self, messages):
+        if not isinstance(messages[-1], HumanMessage):
+            raise AssertionError("Summary requests must end with a human message")
         return SessionSummary(
             title="A clear decision",
             summary="The user examined a real tradeoff.",
