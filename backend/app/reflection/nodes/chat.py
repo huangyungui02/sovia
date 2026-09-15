@@ -1,3 +1,5 @@
+import json
+
 from langchain_core.messages import AIMessage, SystemMessage
 from langgraph.config import get_stream_writer
 
@@ -22,6 +24,10 @@ COACH_PROMPT = """# Task
 {"options":["option1","option2","option3"]}
 """
 
+ONBOARDING_PROMPT = """这是用户第一次使用 Sovia。请把这次对话作为开放的自我审视：逐步帮助用户认识自己是谁、真正想要什么、现在正在做什么，以及这些想法之间可能的张力。每轮只问一个具体、容易回答的问题；不要替用户定义身份或急于给出目标。用户随时可以结束。"""
+
+PROFILE_CONTEXT_PROMPT = """以下是用户已保存的个人档案，仅供理解其背景。它可能不完整或过时，不要把它当作事实来替用户下结论；如果本轮回答与档案冲突，以用户现在的表述为准。不要在回复中重复整份档案。\n"""
+
 
 def _chunk_text(content: object) -> str:
     if isinstance(content, str):
@@ -39,7 +45,14 @@ def _chunk_text(content: object) -> str:
 
 async def chat_node(state: ReflectionState) -> dict:
     writer = get_stream_writer()
-    history = [SystemMessage(content=COACH_PROMPT), *state.get("messages", [])]
+    instructions = COACH_PROMPT
+    if state.get("onboarding"):
+        instructions += "\n" + ONBOARDING_PROMPT
+    if state.get("profile"):
+        instructions += "\n" + PROFILE_CONTEXT_PROMPT + json.dumps(
+            state["profile"], ensure_ascii=False
+        )
+    history = [SystemMessage(content=instructions), *state.get("messages", [])]
     full_body = ""
     options: list[str] = []
 

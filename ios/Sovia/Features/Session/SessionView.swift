@@ -12,9 +12,12 @@ struct SessionView: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
+    @Query private var profiles: [ReflectionProfile]
 
     let lens: ReflectionLens
     var startingPrompt: String?
+    var isOnboarding = false
+    var onComplete: (() -> Void)?
 
     @State private var threadID = UUID()
     @State private var response = ""
@@ -43,9 +46,9 @@ struct SessionView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .safeAreaInset(edge: .bottom) { controls }
-        .navigationTitle(lens.localizedTitle)
+        .navigationTitle(isOnboarding ? String(localized: "Getting to know yourself") : lens.localizedTitle)
         .navigationBarTitleDisplayMode(.inline)
-        .navigationBarBackButtonHidden(phase == .ending)
+        .navigationBarBackButtonHidden(isOnboarding || phase == .ending)
         .task {
             guard !hasStarted else { return }
             hasStarted = true
@@ -56,7 +59,11 @@ struct SessionView: View {
         }
         .sheet(item: $summaryForConfirmation) { summary in
             ActionConfirmationView(summary: summary) {
-                dismiss()
+                if isOnboarding {
+                    onComplete?()
+                } else {
+                    dismiss()
+                }
             }
         }
     }
@@ -64,7 +71,9 @@ struct SessionView: View {
     private var progress: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
-                Text(lens.localizedSubtitle)
+                Text(isOnboarding
+                     ? String(localized: "Who you are, what you want, and where you are now")
+                     : lens.localizedSubtitle)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                 Spacer()
@@ -106,7 +115,7 @@ struct SessionView: View {
 
     private var coachResponse: some View {
         VStack(alignment: .leading, spacing: 24) {
-            if !lastPrompt.isEmpty {
+            if !lastPrompt.isEmpty && !(isOnboarding && lastPrompt == startingPrompt) {
                 VStack(alignment: .leading, spacing: 7) {
                     Text("You")
                         .font(.caption.weight(.semibold))
@@ -256,7 +265,13 @@ struct SessionView: View {
         phase = .loading
 
         do {
-            for try await event in client.streamMessage(threadID: threadID, message: message) {
+            let profile = profiles.first.map(SessionProfileContext.init(profile:))
+            for try await event in client.streamMessage(
+                threadID: threadID,
+                message: message,
+                profile: profile,
+                onboarding: isOnboarding
+            ) {
                 switch event.type {
                 case "delta":
                     response += event.delta ?? ""
@@ -304,6 +319,15 @@ struct SessionView: View {
                     conversation: conversationTurns
                 )
             )
+            if summary.profilePatch?.hasChanges == true {
+                let profile = profiles.first ?? ReflectionProfile()
+                if profiles.first == nil {
+                    modelContext.insert(profile)
+                }
+                if let patch = summary.profilePatch {
+                    profile.apply(patch)
+                }
+            }
             try modelContext.save()
             summaryForConfirmation = summary
             phase = .ready
@@ -341,6 +365,14 @@ private struct ActionConfirmationView: View {
                             .foregroundStyle(.secondary)
                     }
                     .padding(.vertical, 4)
+                }
+
+                if summary.profilePatch?.hasChanges == true {
+                    Section("Profile updated") {
+                        Text("This reflection added or updated details in Me.")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
                 }
 
                 if !summary.actions.isEmpty {

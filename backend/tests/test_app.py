@@ -6,14 +6,18 @@ from uuid import uuid4
 from fastapi.testclient import TestClient
 from langchain_core.messages import AIMessageChunk, HumanMessage
 
-from app.reflection.schemas import MemoryDraft, SessionSummary, SuggestedAction
+from app.reflection.schemas import MemoryDraft, ProfilePatch, SessionSummary, SuggestedAction
 from main import app
 
 
 class FakeStructuredModel:
+    def __init__(self, parent):
+        self.parent = parent
+
     async def ainvoke(self, messages):
         if not isinstance(messages[-1], HumanMessage):
             raise AssertionError("Summary requests must end with a human message")
+        self.parent.summary_messages = messages
         return SessionSummary(
             title="A clear decision",
             summary="The user examined a real tradeoff.",
@@ -28,11 +32,17 @@ class FakeStructuredModel:
                     due_in_days=2,
                 )
             ],
+            profile_patch=ProfilePatch(matters_to_add=["Freedom"]),
         )
 
 
 class FakeModel:
+    def __init__(self):
+        self.chat_messages = []
+        self.summary_messages = []
+
     async def astream(self, messages):
+        self.chat_messages.append(messages)
         chunks = [
             "What evidence supports that?",
             "\n\n---JSON_",
@@ -42,13 +52,14 @@ class FakeModel:
             yield AIMessageChunk(content=chunk)
 
     def with_structured_output(self, schema):
-        return FakeStructuredModel()
+        return FakeStructuredModel(self)
 
 
 class AppTests(unittest.TestCase):
     def test_chat_stream_and_summary_share_thread_state(self) -> None:
         thread_id = str(uuid4())
-        with patch("app.reflection.model.get_model", return_value=FakeModel()):
+        fake_model = FakeModel()
+        with patch("app.reflection.model.get_model", return_value=fake_model):
             with TestClient(app) as client:
                 with client.stream(
                     "POST",
@@ -66,10 +77,47 @@ class AppTests(unittest.TestCase):
                 summary = client.post(f"/v1/sessions/{thread_id}/end")
                 self.assertEqual(summary.status_code, 200)
                 self.assertEqual(summary.json()["actions"][0]["due_in_days"], 2)
+                self.assertEqual(summary.json()["profile_patch"]["matters_to_add"], ["Freedom"])
                 self.assertEqual(
                     set(summary.json()["actions"][0]),
                     {"title", "due_in_days"},
                 )
+
+    def test_onboarding_and_profile_context_are_reused_until_summary(self) -> None:
+        thread_id = str(uuid4())
+        fake_model = FakeModel()
+        with patch("app.reflection.model.get_model", return_value=fake_model):
+            with TestClient(app) as client:
+                with client.stream(
+                    "POST",
+                    f"/v1/sessions/{thread_id}/messages",
+                    json={
+                        "message": "I want to understand myself",
+                        "onboarding": True,
+                        "profile": {
+                            "biography": "I build things",
+                            "goals": ["Create meaningful work"],
+                        },
+                    },
+                ) as response:
+                    list(response.iter_lines())
+
+                with client.stream(
+                    "POST",
+                    f"/v1/sessions/{thread_id}/messages",
+                    json={"message": "I want more freedom"},
+                ) as response:
+                    list(response.iter_lines())
+
+                summary = client.post(f"/v1/sessions/{thread_id}/end")
+                self.assertEqual(summary.status_code, 200)
+
+        for history in fake_model.chat_messages:
+            self.assertIn("第一次使用", history[0].content)
+            self.assertIn("I build things", history[0].content)
+            self.assertIn("Create meaningful work", history[0].content)
+        self.assertIn("I build things", fake_model.summary_messages[0].content)
+        self.assertIn("首次自我审视", fake_model.summary_messages[0].content)
 
     def test_turn_counter_is_not_capped_at_six(self) -> None:
         thread_id = str(uuid4())

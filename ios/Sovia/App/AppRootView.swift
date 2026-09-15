@@ -9,9 +9,34 @@ enum AppTab: Hashable {
 }
 
 struct AppRootView: View {
+    @AppStorage("hasCompletedSelfReflectionOnboarding") private var hasCompletedOnboarding = false
+    @Query private var profiles: [ReflectionProfile]
+    @Query private var memories: [MemoryEntry]
     @State private var selection: AppTab = .home
+    @State private var hasResolvedInitialState = false
+    @State private var hadExistingDataAtLaunch = false
 
     var body: some View {
+        Group {
+            if !hasResolvedInitialState {
+                ProgressView()
+            } else if hasCompletedOnboarding || hadExistingDataAtLaunch {
+                mainTabs
+            } else {
+                OnboardingView {
+                    hasCompletedOnboarding = true
+                }
+            }
+        }
+        .tint(.black)
+        .task {
+            guard !hasResolvedInitialState else { return }
+            hadExistingDataAtLaunch = !profiles.isEmpty || !memories.isEmpty
+            hasResolvedInitialState = true
+        }
+    }
+
+    private var mainTabs: some View {
         TabView(selection: $selection) {
             Tab("Home", systemImage: "house", value: .home) {
                 NavigationStack { HomeView() }
@@ -29,7 +54,6 @@ struct AppRootView: View {
                 NavigationStack { ProfileView() }
             }
         }
-        .tint(.black)
     }
 }
 

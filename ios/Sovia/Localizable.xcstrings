@@ -430,6 +430,16 @@
         }
       }
     },
+    "Getting to know yourself" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "认识你自己"
+          }
+        }
+      }
+    },
     "Goals" : {
       "localizations" : {
         "zh-Hans" : {
@@ -476,6 +486,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "我想更了解自己"
+          }
+        }
+      }
+    },
+    "I want to understand who I am, what I want, and what I'm doing now." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我想认识自己是谁、真正想要什么，以及现在正在做什么。"
           }
         }
       }
@@ -721,6 +741,16 @@
         }
       }
     },
+    "Profile updated" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "个人档案已更新"
+          }
+        }
+      }
+    },
     "Reflection" : {
       "localizations" : {
         "zh-Hans" : {
@@ -915,6 +945,16 @@
         }
       }
     },
+    "This reflection added or updated details in Me." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这次反思已在“我的”中添加或更新了内容。"
+          }
+        }
+      }
+    },
     "Thinking with you…" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1013,6 +1053,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "我是谁"
+          }
+        }
+      }
+    },
+    "Who you are, what you want, and where you are now" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你是谁、你想要什么、你正身处何处"
           }
         }
       }

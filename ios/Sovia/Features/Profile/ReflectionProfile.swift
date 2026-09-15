@@ -41,3 +41,41 @@ final class ReflectionProfile {
         self.tensions = tensions
     }
 }
+
+extension ReflectionProfile {
+    convenience init() {
+        self.init(chapter: "", chapterDetail: "", matters: [], goals: [], tensions: [])
+    }
+
+    func apply(_ patch: ProfilePatch) {
+        if let value = patch.biography?.trimmingCharacters(in: .whitespacesAndNewlines), !value.isEmpty {
+            biography = value
+        }
+        if let value = patch.chapter?.trimmingCharacters(in: .whitespacesAndNewlines), !value.isEmpty {
+            chapter = value
+        }
+        if let value = patch.chapterDetail?.trimmingCharacters(in: .whitespacesAndNewlines), !value.isEmpty {
+            chapterDetail = value
+        }
+        if let value = patch.belief?.trimmingCharacters(in: .whitespacesAndNewlines), !value.isEmpty {
+            belief = value
+        }
+
+        Self.appendNew(patch.mattersToAdd, to: &matters)
+        Self.appendNew(patch.goalsToAdd, to: &goals)
+        Self.appendNew(patch.patternsToAdd, to: &patterns)
+        Self.appendNew(patch.strengthsToAdd, to: &strengths)
+        Self.appendNew(patch.challengesToAdd, to: &challenges)
+        Self.appendNew(patch.tensionsToAdd, to: &tensions)
+    }
+
+    private static func appendNew(_ additions: [String], to values: inout [String]) {
+        for addition in additions {
+            let value = addition.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !value.isEmpty else { continue }
+            if !values.contains(where: { $0.localizedCaseInsensitiveCompare(value) == .orderedSame }) {
+                values.append(value)
+            }
+        }
+    }
+}

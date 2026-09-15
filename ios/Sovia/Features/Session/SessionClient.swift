@@ -23,7 +23,12 @@ struct SessionClient: Sendable {
         return URL(string: "http://192.168.2.108:8000")!
     }
 
-    func streamMessage(threadID: UUID, message: String) -> AsyncThrowingStream<SessionStreamEvent, Error> {
+    func streamMessage(
+        threadID: UUID,
+        message: String,
+        profile: SessionProfileContext?,
+        onboarding: Bool
+    ) -> AsyncThrowingStream<SessionStreamEvent, Error> {
         AsyncThrowingStream { continuation in
             let task = Task {
                 do {
@@ -35,7 +40,9 @@ struct SessionClient: Sendable {
                     )
                     request.httpMethod = "POST"
                     request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-                    request.httpBody = try JSONEncoder().encode(MessageRequest(message: message))
+                    request.httpBody = try JSONEncoder().encode(
+                        MessageRequest(message: message, profile: profile, onboarding: onboarding)
+                    )
 
                     let (bytes, response) = try await session.bytes(for: request)
                     try Self.validate(response)
@@ -88,6 +95,8 @@ struct SessionClient: Sendable {
 
 private struct MessageRequest: Encodable {
     let message: String
+    let profile: SessionProfileContext?
+    let onboarding: Bool
 }
 
 private struct ErrorResponse: Decodable {
