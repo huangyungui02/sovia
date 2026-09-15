@@ -4,22 +4,37 @@ import SwiftUI
 private enum ActionFilter: String, CaseIterable, Identifiable {
     case all = "All"
     case inProgress = "In Progress"
-    case toReview = "To Review"
     case completed = "Completed"
+    case cancelled = "Cancelled"
     var id: Self { self }
+}
+
+private enum ActionSheet: Identifiable {
+    case add
+    case cancel(ActionItem)
+
+    var id: AnyHashable {
+        switch self {
+        case .add:
+            "add"
+        case .cancel(let item):
+            ObjectIdentifier(item)
+        }
+    }
 }
 
 struct ActionsView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \ActionItem.createdAt) private var items: [ActionItem]
     @State private var filter: ActionFilter = .all
-    @State private var showComposer = false
+    @State private var presentedSheet: ActionSheet?
 
     private var filteredItems: [ActionItem] {
         switch filter {
         case .all: items
-        case .inProgress, .toReview: items.filter { !$0.isComplete }
+        case .inProgress: items.filter(\.isInProgress)
         case .completed: items.filter(\.isComplete)
+        case .cancelled: items.filter(\.isCancelled)
         }
     }
 
@@ -27,8 +42,9 @@ struct ActionsView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 16) {
                 filters
-                actionSection(title: "In Progress", items: filteredItems.filter { !$0.isComplete })
+                actionSection(title: "In Progress", items: filteredItems.filter(\.isInProgress))
                 actionSection(title: "Completed", items: filteredItems.filter(\.isComplete))
+                actionSection(title: "Cancelled", items: filteredItems.filter(\.isCancelled))
             }
             .padding(.horizontal, 18)
             .padding(.bottom, 24)
@@ -36,12 +52,19 @@ struct ActionsView: View {
         .navigationTitle("Actions")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button(action: { showComposer = true }) {
+                Button(action: { presentedSheet = .add }) {
                     Label("Add action", systemImage: "plus")
                 }
             }
         }
-        .sheet(isPresented: $showComposer) { AddActionView() }
+        .sheet(item: $presentedSheet) { destination in
+            switch destination {
+            case .add:
+                AddActionView()
+            case .cancel(let item):
+                CancelActionView(item: item)
+            }
+        }
     }
 
     private var filters: some View {
@@ -67,9 +90,14 @@ struct ActionsView: View {
         if !items.isEmpty {
             Text(title).font(.headline).padding(.top, 6)
             ForEach(items) { item in
-                ActionCard(item: item) {
-                    withAnimation { modelContext.delete(item) }
-                }
+                ActionCard(
+                    item: item,
+                    cancel: { presentedSheet = .cancel(item) },
+                    delete: {
+                        guard item.isCancelled else { return }
+                        withAnimation { modelContext.delete(item) }
+                    }
+                )
             }
         }
     }
@@ -77,35 +105,66 @@ struct ActionsView: View {
 
 private struct ActionCard: View {
     @Bindable var item: ActionItem
+    let cancel: () -> Void
     let delete: () -> Void
 
     var body: some View {
         HStack(alignment: .top, spacing: 13) {
             Button {
-                withAnimation { item.isComplete.toggle() }
+                withAnimation {
+                    if item.isComplete {
+                        item.markInProgress()
+                    } else {
+                        item.markComplete()
+                    }
+                }
             } label: {
-                Image(systemName: item.isComplete ? "checkmark.circle.fill" : "circle")
+                Image(systemName: statusIcon)
                     .font(.title2)
-                    .foregroundStyle(item.isComplete ? Color.black : Color.secondary)
+                    .foregroundStyle(item.isComplete || item.isCancelled ? Color.black : Color.secondary)
             }
+            .disabled(item.isCancelled)
             VStack(alignment: .leading, spacing: 8) {
                 Text(item.title)
                     .font(.subheadline.weight(.medium))
-                    .strikethrough(item.isComplete, color: .secondary)
-                Label(item.isComplete ? "Completed \(item.dueDate.formatted(date: .abbreviated, time: .omitted))" : "Due \(item.dueDate.formatted(date: .abbreviated, time: .omitted))", systemImage: "calendar")
+                    .strikethrough(item.isComplete || item.isCancelled, color: .secondary)
+                Label(statusText, systemImage: item.isCancelled ? "xmark.circle" : "calendar")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                if item.isCancelled {
+                    Text(item.cancellationReason)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             Spacer(minLength: 4)
             Menu {
-                Button(item.isComplete ? "Mark in progress" : "Mark complete") { item.isComplete.toggle() }
-                Button("Delete", role: .destructive, action: delete)
+                if item.isCancelled {
+                    Button("Delete", role: .destructive, action: delete)
+                } else if item.isComplete {
+                    Button("Mark in progress") { item.markInProgress() }
+                } else {
+                    Button("Mark complete") { item.markComplete() }
+                    Button("Cancel action", role: .destructive, action: cancel)
+                }
             } label: {
                 Image(systemName: "ellipsis").foregroundStyle(.primary).padding(.vertical, 4)
             }
         }
         .padding(15)
         .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+    }
+
+    private var statusIcon: String {
+        if item.isCancelled { return "xmark.circle.fill" }
+        return item.isComplete ? "checkmark.circle.fill" : "circle"
+    }
+
+    private var statusText: String {
+        if item.isCancelled { return "Cancelled" }
+        let prefix = item.isComplete ? "Completed" : "Due"
+        return "\(prefix) \(item.dueDate.formatted(date: .abbreviated, time: .omitted))"
     }
 }
 
@@ -136,3 +195,57 @@ private struct AddActionView: View {
         .presentationDetents([.medium])
     }
 }
+
+private struct CancelActionView: View {
+    @Environment(\.dismiss) private var dismiss
+    @Bindable var item: ActionItem
+    @State private var reason = ""
+    @FocusState private var isReasonFocused: Bool
+
+    private var trimmedReason: String {
+        reason.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    TextField(
+                        "Why are you cancelling this action?",
+                        text: $reason,
+                        axis: .vertical
+                    )
+                    .lineLimit(3...6)
+                    .focused($isReasonFocused)
+                } footer: {
+                    Text("The reason will stay with this action until you delete it.")
+                }
+            }
+            .navigationTitle("Cancel action")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Back") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Cancel Action", role: .destructive) {
+                        item.cancel(reason: trimmedReason)
+                        dismiss()
+                    }
+                    .disabled(trimmedReason.isEmpty)
+                }
+            }
+        }
+        .presentationDetents([.medium])
+        .task { isReasonFocused = true }
+    }
+}
+
+#if DEBUG
+#Preview("Actions") {
+    NavigationStack {
+        ActionsView()
+    }
+    .modelContainer(PreviewData.makeModelContainer())
+}
+#endif

@@ -35,6 +35,12 @@ enum PreviewData {
             ActionItem(title: "Spend 1 hour reading about a different perspective", dueDate: calendar.date(byAdding: .day, value: 4, to: .now) ?? .now),
             ActionItem(title: "Write down what I value most", dueDate: calendar.date(byAdding: .day, value: -4, to: .now) ?? .now, isComplete: true),
             ActionItem(title: "Review my current financial picture", dueDate: calendar.date(byAdding: .day, value: -6, to: .now) ?? .now, isComplete: true),
+            ActionItem(
+                title: "Join another networking event this month",
+                dueDate: calendar.date(byAdding: .day, value: 9, to: .now) ?? .now,
+                isCancelled: true,
+                cancellationReason: "It no longer supports the customer conversations I need right now."
+            ),
         ]
     }
 
