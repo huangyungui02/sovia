@@ -42,13 +42,14 @@ struct SessionView: View {
             }
             .padding(.horizontal, 24)
             .padding(.top, 16)
-            .padding(.bottom, 132)
+            .padding(.bottom, 32)
         }
         .scrollDismissesKeyboard(.interactively)
         .safeAreaInset(edge: .bottom) { controls }
         .navigationTitle(isOnboarding ? String(localized: "Getting to know yourself") : lens.localizedTitle)
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(isOnboarding || phase == .ending)
+        .toolbarVisibility(.hidden, for: .tabBar)
         .task {
             guard !hasStarted else { return }
             hasStarted = true
@@ -158,21 +159,21 @@ struct SessionView: View {
                     }
                 }
 
-                HStack(alignment: .bottom, spacing: 10) {
-                    Image(systemName: "pencil")
-                        .foregroundStyle(.secondary)
-                        .padding(.bottom, 2)
-                    TextField("Share my own thoughts…", text: $note, axis: .vertical)
-                        .lineLimit(2...6)
-                        .focused($isNoteFocused)
-                }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 15)
-                .background(.background, in: RoundedRectangle(cornerRadius: 18))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 18)
-                        .stroke(Color.primary.opacity(0.12), lineWidth: 1)
-                }
+                TextField("Share my own thoughts…", text: $note, axis: .vertical)
+                    .lineLimit(2...6)
+                    .focused($isNoteFocused)
+                    .onChange(of: note) { _, newValue in
+                        if !newValue.isEmpty {
+                            selectedAnswer = nil
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 15)
+                    .background(.background, in: RoundedRectangle(cornerRadius: 18))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 18)
+                            .stroke(Color.primary.opacity(0.12), lineWidth: 1)
+                    }
             }
         }
     }
@@ -183,29 +184,24 @@ struct SessionView: View {
             note = ""
             isNoteFocused = false
         } label: {
-            HStack(alignment: .top, spacing: 12) {
-                Text(answer)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: selectedAnswer == answer ? "checkmark.circle.fill" : "circle")
-                    .imageScale(.medium)
-                    .padding(.top, 2)
-            }
-            .font(.body)
-            .foregroundStyle(selectedAnswer == answer ? Color(.systemBackground) : Color.primary)
-            .padding(.horizontal, 18)
-            .padding(.vertical, 16)
-            .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
-            .background(selectedAnswer == answer ? Color.primary : Color.clear, in: RoundedRectangle(cornerRadius: 18))
-            .overlay {
-                RoundedRectangle(cornerRadius: 18)
-                    .stroke(
-                        selectedAnswer == answer ? Color.primary : Color.primary.opacity(0.14),
-                        lineWidth: 1
-                    )
-            }
-            .contentShape(.rect)
+            Text(answer)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .font(.body)
+                .foregroundStyle(selectedAnswer == answer ? Color(.systemBackground) : Color.primary)
+                .padding(.horizontal, 18)
+                .padding(.vertical, 16)
+                .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+                .background(selectedAnswer == answer ? Color.primary : Color.clear, in: RoundedRectangle(cornerRadius: 18))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 18)
+                        .stroke(
+                            selectedAnswer == answer ? Color.primary : Color.primary.opacity(0.14),
+                            lineWidth: 1
+                        )
+                }
+                .contentShape(.rect)
         }
         .buttonStyle(.plain)
     }
@@ -216,7 +212,8 @@ struct SessionView: View {
                 Button {
                     Task { await endSession() }
                 } label: {
-                    Text("End")
+                    Label("End", systemImage: "xmark")
+                        .labelStyle(.titleAndIcon)
                         .frame(minWidth: 72)
                 }
                 .buttonStyle(.glass)
@@ -230,6 +227,7 @@ struct SessionView: View {
                     Label("Next", systemImage: "arrow.right")
                         .labelStyle(.titleAndIcon)
                         .frame(minWidth: 96)
+                        .foregroundStyle(Color(.systemBackground))
                 }
                 .buttonStyle(.glassProminent)
                 .tint(.primary)
