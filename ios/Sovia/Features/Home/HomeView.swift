@@ -63,9 +63,9 @@ struct HomeView: View {
             Button(action: startSession) {
                 Image(systemName: "arrow.up")
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color(.systemBackground))
                     .frame(width: 32, height: 32)
-                    .background(.black, in: Circle())
+                    .background(Color.primary, in: Circle())
             }
             .buttonStyle(.plain)
             .disabled(trimmedExplorationText.isEmpty)

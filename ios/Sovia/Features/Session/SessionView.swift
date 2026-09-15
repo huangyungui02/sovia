@@ -193,15 +193,15 @@ struct SessionView: View {
                     .padding(.top, 2)
             }
             .font(.body)
-            .foregroundStyle(selectedAnswer == answer ? Color.white : Color.primary)
+            .foregroundStyle(selectedAnswer == answer ? Color(.systemBackground) : Color.primary)
             .padding(.horizontal, 18)
             .padding(.vertical, 16)
             .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
-            .background(selectedAnswer == answer ? Color.black : Color.clear, in: RoundedRectangle(cornerRadius: 18))
+            .background(selectedAnswer == answer ? Color.primary : Color.clear, in: RoundedRectangle(cornerRadius: 18))
             .overlay {
                 RoundedRectangle(cornerRadius: 18)
                     .stroke(
-                        selectedAnswer == answer ? Color.black : Color.primary.opacity(0.14),
+                        selectedAnswer == answer ? Color.primary : Color.primary.opacity(0.14),
                         lineWidth: 1
                     )
             }
@@ -232,7 +232,7 @@ struct SessionView: View {
                         .frame(minWidth: 96)
                 }
                 .buttonStyle(.glassProminent)
-                .tint(.black)
+                .tint(.primary)
                 .disabled(phase != .ready || currentAnswer.isEmpty)
             }
         }

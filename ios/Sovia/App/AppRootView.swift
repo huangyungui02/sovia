@@ -28,7 +28,7 @@ struct AppRootView: View {
                 }
             }
         }
-        .tint(.black)
+        .tint(.primary)
         .task {
             guard !hasResolvedInitialState else { return }
             hadExistingDataAtLaunch = !profiles.isEmpty || !memories.isEmpty

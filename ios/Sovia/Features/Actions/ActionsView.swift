@@ -33,6 +33,7 @@ private enum ActionSheet: Identifiable {
 }
 
 struct ActionsView: View {
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \ActionItem.createdAt) private var items: [ActionItem]
     @State private var filter: ActionFilter = .all
@@ -45,6 +46,10 @@ struct ActionsView: View {
         case .completed: items.filter(\.isComplete)
         case .cancelled: items.filter(\.isCancelled)
         }
+    }
+
+    private var swipeActionTint: Color {
+        colorScheme == .dark ? Color(.systemGray2) : Color.primary
     }
 
     var body: some View {
@@ -84,10 +89,10 @@ struct ActionsView: View {
                     Button { withAnimation { filter = item } } label: {
                         Text(item.title)
                             .font(.caption)
-                            .foregroundStyle(filter == item ? Color.white : .primary)
+                            .foregroundStyle(filter == item ? Color(.systemBackground) : Color.primary)
                             .padding(.horizontal, 12)
                             .padding(.vertical, 7)
-                            .background(filter == item ? Color.black : Color(.secondarySystemFill), in: Capsule())
+                            .background(filter == item ? Color.primary : Color(.secondarySystemFill), in: Capsule())
                     }
                     .buttonStyle(.plain)
                 }
@@ -106,21 +111,26 @@ struct ActionsView: View {
                                 Button("Restore", systemImage: "arrow.uturn.backward") {
                                     withAnimation { item.restore() }
                                 }
+                                .tint(swipeActionTint)
                                 Button("Delete", systemImage: "trash", role: .destructive) {
                                     guard item.isCancelled else { return }
                                     withAnimation { modelContext.delete(item) }
                                 }
+                                .tint(.red)
                             } else if item.isComplete {
                                 Button("Mark in progress", systemImage: "arrow.uturn.backward") {
                                     withAnimation { item.markInProgress() }
                                 }
+                                .tint(swipeActionTint)
                             } else {
                                 Button("Mark complete", systemImage: "checkmark") {
                                     withAnimation { item.markComplete() }
                                 }
+                                .tint(swipeActionTint)
                                 Button("Cancel action", systemImage: "xmark", role: .destructive) {
                                     presentedSheet = .cancel(item)
                                 }
+                                .tint(.red)
                             }
                         }
                         .listRowInsets(.init(top: 8, leading: 18, bottom: 8, trailing: 18))
@@ -153,7 +163,7 @@ private struct ActionCard: View {
             } label: {
                 Image(systemName: statusIcon)
                     .font(.title2)
-                    .foregroundStyle(item.isComplete || item.isCancelled ? Color.black : Color.secondary)
+                    .foregroundStyle(item.isComplete || item.isCancelled ? Color.primary : Color.secondary)
             }
             .disabled(item.isCancelled)
             VStack(alignment: .leading, spacing: 8) {
@@ -274,6 +284,14 @@ private struct CancelActionView: View {
     NavigationStack {
         ActionsView()
     }
+    .modelContainer(PreviewData.makeModelContainer())
+}
+
+#Preview("Actions Dark") {
+    NavigationStack {
+        ActionsView()
+    }
+    .preferredColorScheme(.dark)
     .modelContainer(PreviewData.makeModelContainer())
 }
 #endif
