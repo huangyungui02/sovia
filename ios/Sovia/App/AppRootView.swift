@@ -5,6 +5,7 @@ enum AppTab: Hashable {
     case home
     case actions
     case memory
+    case profile
 }
 
 struct AppRootView: View {
@@ -22,6 +23,10 @@ struct AppRootView: View {
 
             Tab("Memory", systemImage: "book.closed", value: .memory) {
                 NavigationStack { MemoryView() }
+            }
+
+            Tab("Me", systemImage: "person.fill", value: .profile) {
+                NavigationStack { ProfileView() }
             }
         }
         .tint(.black)

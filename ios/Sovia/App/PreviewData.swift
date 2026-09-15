@@ -84,10 +84,26 @@ enum PreviewData {
 
     private static func makeProfile() -> ReflectionProfile {
         ReflectionProfile(
-            chapter: "Exploration",
-            chapterDetail: "You're in a transition period, exploring a more autonomous way of life.",
-            matters: ["Freedom", "Creativity", "Financial independence", "Deep thinking"],
-            goals: ["Build a sustainable independent income", "Create products that matter", "Find a city that feels like home"],
+            biography: "A curious builder who values freedom, creativity, and personal growth. I care about meaningful work and want to make a positive impact.",
+            chapter: "Finding My Direction",
+            chapterDetail: "Exploring new possibilities, building skills, and getting closer to the life I want.",
+            matters: ["Freedom", "Creativity", "Growth", "Meaning", "Positive Impact"],
+            goals: ["Build something meaningful", "Improve physical and mental health", "Achieve financial independence"],
+            goalHorizons: ["Long-term", "Next 6 months", "Long-term"],
+            belief: "Meaning comes from creating something valuable, not just achieving success.",
+            patterns: [
+                "I analyze possibilities for a long time before taking a first step.",
+                "When I get real feedback, I make decisions with more confidence.",
+            ],
+            strengths: [
+                "Curiosity and willingness to learn",
+                "Turning complex ideas into practical projects",
+                "Staying thoughtful under uncertainty",
+            ],
+            challenges: [
+                "Overthinking when the next step is unclear",
+                "Balancing financial security with independence",
+            ],
             tensions: ["Freedom  ↔  Security", "Long-term vision  ↔  Short-term income", "Self-expectation  ↔  Reality"]
         )
     }

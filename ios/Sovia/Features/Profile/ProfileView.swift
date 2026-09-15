@@ -1,122 +1,526 @@
 import SwiftData
 import SwiftUI
 
+private enum ProfileSection: String, Identifiable {
+    case biography
+    case chapter
+    case values
+    case goals
+    case patterns
+    case strengths
+    case challenges
+    case belief
+
+    var id: Self { self }
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .biography: "Who I Am"
+        case .chapter: "Current Chapter"
+        case .values: "Core Values"
+        case .goals: "Goals"
+        case .patterns: "Patterns"
+        case .strengths: "Strengths"
+        case .challenges: "Challenges"
+        case .belief: "Beliefs & Philosophy"
+        }
+    }
+}
+
+private struct ProfileEditingDestination: Identifiable {
+    let profile: ReflectionProfile
+    let section: ProfileSection
+
+    var id: ProfileSection { section }
+}
+
 struct ProfileView: View {
     @Query private var profiles: [ReflectionProfile]
-    @State private var editingProfile: ReflectionProfile?
+    @State private var editingDestination: ProfileEditingDestination?
 
     var body: some View {
-        ScrollView {
+        Group {
             if let profile = profiles.first {
-                VStack(alignment: .leading, spacing: 24) {
-                    hero
-                    profileSection("Current chapter", edit: { editingProfile = profile }) {
-                        Text(profile.chapter).font(.title3.weight(.semibold))
-                        Text(profile.chapterDetail).font(.subheadline).foregroundStyle(.secondary)
-                    }
-                    profileSection("What matters to me", edit: { editingProfile = profile }) {
-                        FlowLayout(spacing: 8) {
-                            ForEach(profile.matters, id: \.self) { value in
-                                Text(value)
-                                    .font(.caption)
-                                    .padding(.horizontal, 12)
-                                    .padding(.vertical, 7)
-                                    .background(Color(.secondarySystemFill), in: Capsule())
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text("A clearer you. A more meaningful tomorrow.")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .padding(.bottom, 20)
+
+                        chapterCard(profile: profile)
+
+                        NavigationLink {
+                            ProfileDetailView(profile: profile, editingDestination: $editingDestination)
+                        } label: {
+                            ProfileOverviewSection(title: "Who I Am", showsChevron: true) {
+                                Text(profile.biography)
+                                    .foregroundStyle(.secondary)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
                             }
                         }
+                        .buttonStyle(.plain)
+
+                        NavigationLink {
+                            ProfileDetailView(profile: profile, editingDestination: $editingDestination)
+                        } label: {
+                            ProfileOverviewSection(title: "Core Values", showsChevron: true) {
+                                ProfileFlowLayout(spacing: 8) {
+                                    ForEach(profile.matters, id: \.self) { value in
+                                        ProfileTag(value: value)
+                                    }
+                                }
+                            }
+                        }
+                        .buttonStyle(.plain)
+
+                        NavigationLink {
+                            ProfileDetailView(profile: profile, editingDestination: $editingDestination)
+                        } label: {
+                            ProfileOverviewSection(title: "Goals", showsChevron: true) {
+                                ProfileGoals(profile: profile)
+                            }
+                        }
+                        .buttonStyle(.plain)
+
+                        if !profile.patterns.isEmpty {
+                            NavigationLink {
+                                ProfileDetailView(profile: profile, editingDestination: $editingDestination)
+                            } label: {
+                                ProfileOverviewSection(title: "Patterns", showsChevron: true) {
+                                    ProfileObservationRows(values: Array(profile.patterns.prefix(2)))
+                                }
+                            }
+                            .buttonStyle(.plain)
+                        }
+
+                        if !profile.strengths.isEmpty {
+                            NavigationLink {
+                                ProfileDetailView(profile: profile, editingDestination: $editingDestination)
+                            } label: {
+                                ProfileOverviewSection(title: "Strengths", showsChevron: true) {
+                                    ProfileObservationRows(values: Array(profile.strengths.prefix(2)))
+                                }
+                            }
+                            .buttonStyle(.plain)
+                        }
+
+                        if !profile.challenges.isEmpty {
+                            NavigationLink {
+                                ProfileDetailView(profile: profile, editingDestination: $editingDestination)
+                            } label: {
+                                ProfileOverviewSection(title: "Challenges", showsChevron: true) {
+                                    ProfileObservationRows(values: Array(profile.challenges.prefix(2)))
+                                }
+                            }
+                            .buttonStyle(.plain)
+                        }
                     }
-                    profileSection("Long-term goals", edit: { editingProfile = profile }) {
-                        ForEach(profile.goals, id: \.self) { value in ProfileLine(value: value) }
-                    }
-                    profileSection("Current tensions", edit: { editingProfile = profile }) {
-                        ForEach(profile.tensions, id: \.self) { value in ProfileLine(value: value) }
-                    }
+                    .padding(.horizontal, 18)
+                    .padding(.bottom, 24)
                 }
-                .padding(.horizontal, 18)
-                .padding(.bottom, 28)
+                .scrollIndicators(.hidden)
             } else {
-                ProgressView().padding(.top, 100)
+                ContentUnavailableView(
+                    "Your profile is taking shape",
+                    systemImage: "person.crop.circle",
+                    description: Text("Complete a reflection to begin building a clearer picture of yourself.")
+                )
             }
         }
         .navigationTitle("Me")
-        .toolbar {
-            if let profile = profiles.first {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button(action: { editingProfile = profile }) {
-                        Label("Edit profile", systemImage: "gearshape")
+        .sheet(item: $editingDestination) { destination in
+            ProfileSectionEditorView(profile: destination.profile, section: destination.section)
+        }
+    }
+
+    private func chapterCard(profile: ReflectionProfile) -> some View {
+        NavigationLink {
+            ProfileDetailView(profile: profile, editingDestination: $editingDestination)
+        } label: {
+            ZStack(alignment: .bottomLeading) {
+                MountainArtwork(palette: 3)
+                    .grayscale(0.75)
+                LinearGradient(
+                    colors: [.clear, .black.opacity(0.78)],
+                    startPoint: .center,
+                    endPoint: .bottom
+                )
+
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(profile.chapter)
+                        .font(.title2.weight(.semibold))
+                    Text(profile.chapterDetail)
+                        .font(.subheadline)
+                        .lineLimit(3)
+
+                    HStack {
+                        Spacer()
+                        Text("Current Chapter")
+                        Image(systemName: "chevron.right")
+                    }
+                    .font(.caption)
+                }
+                .foregroundStyle(.white)
+                .padding(18)
+            }
+            .frame(height: 190)
+            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .padding(.bottom, 16)
+    }
+}
+
+private struct ProfileDetailView: View {
+    let profile: ReflectionProfile
+    @Binding var editingDestination: ProfileEditingDestination?
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                ProfileDetailSection(title: "Who I Am", edit: { edit(.biography) }) {
+                    Text(profile.biography)
+                        .foregroundStyle(.secondary)
+                }
+
+                ProfileDetailSection(title: "Current Chapter", edit: { edit(.chapter) }) {
+                    HStack(alignment: .top, spacing: 16) {
+                        MountainArtwork(palette: 3)
+                            .grayscale(1)
+                            .frame(width: 145, height: 105)
+                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(profile.chapter)
+                                .font(.title3.weight(.semibold))
+                            Text(profile.chapterDetail)
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                            Text("Current chapter")
+                                .font(.caption)
+                                .foregroundStyle(.tertiary)
+                        }
+                    }
+                }
+
+                ProfileDetailSection(title: "Core Values", edit: { edit(.values) }) {
+                    ProfileFlowLayout(spacing: 8) {
+                        ForEach(profile.matters, id: \.self) { value in
+                            ProfileTag(value: value)
+                        }
+                    }
+                }
+
+                ProfileDetailSection(title: "Goals", edit: { edit(.goals) }) {
+                    ProfileGoals(profile: profile)
+                }
+
+                ProfileDetailSection(title: "Patterns", edit: { edit(.patterns) }) {
+                    ProfileObservationRows(values: profile.patterns)
+                }
+
+                ProfileDetailSection(title: "Strengths", edit: { edit(.strengths) }) {
+                    ProfileObservationRows(values: profile.strengths)
+                }
+
+                ProfileDetailSection(title: "Challenges", edit: { edit(.challenges) }) {
+                    ProfileObservationRows(values: profile.challenges)
+                }
+
+                ProfileDetailSection(title: "Beliefs & Philosophy", edit: { edit(.belief) }) {
+                    if !profile.belief.isEmpty {
+                        HStack(alignment: .top, spacing: 14) {
+                            Image(systemName: "quote.opening")
+                                .font(.title2.weight(.semibold))
+                                .foregroundStyle(.secondary)
+                            Text(profile.belief)
+                                .font(.body.italic())
+                                .foregroundStyle(.secondary)
+                                .frame(maxWidth: .infinity, alignment: .center)
+                                .multilineTextAlignment(.center)
+                        }
+                        .padding(16)
+                        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14))
+                    } else {
+                        Text("Nothing added yet.")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 28)
+        }
+        .scrollIndicators(.hidden)
+        .navigationTitle("Me")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func edit(_ section: ProfileSection) {
+        editingDestination = ProfileEditingDestination(profile: profile, section: section)
+    }
+}
+
+private struct ProfileOverviewSection<Content: View>: View {
+    let title: LocalizedStringKey
+    var trailingTitle: LocalizedStringKey?
+    var showsChevron = false
+    @ViewBuilder let content: Content
+
+    init(
+        title: LocalizedStringKey,
+        trailingTitle: LocalizedStringKey? = nil,
+        showsChevron: Bool = false,
+        @ViewBuilder content: () -> Content
+    ) {
+        self.title = title
+        self.trailingTitle = trailingTitle
+        self.showsChevron = showsChevron
+        self.content = content()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text(title).font(.headline)
+                Spacer()
+                if let trailingTitle {
+                    Text(trailingTitle).font(.subheadline).foregroundStyle(.secondary)
+                }
+                if showsChevron {
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                }
+            }
+            content
+        }
+        .padding(.vertical, 18)
+        .overlay(alignment: .bottom) { Divider() }
+    }
+}
+
+private struct ProfileDetailSection<Content: View>: View {
+    let title: LocalizedStringKey
+    var trailingTitle: LocalizedStringKey?
+    var edit: (() -> Void)?
+    @ViewBuilder let content: Content
+
+    init(
+        title: LocalizedStringKey,
+        trailingTitle: LocalizedStringKey? = nil,
+        edit: (() -> Void)? = nil,
+        @ViewBuilder content: () -> Content
+    ) {
+        self.title = title
+        self.trailingTitle = trailingTitle
+        self.edit = edit
+        self.content = content()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text(title).font(.headline)
+                Spacer()
+                if let trailingTitle {
+                    Text(trailingTitle).font(.subheadline).foregroundStyle(.secondary)
+                }
+                if let edit {
+                    Button("Edit", action: edit)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            content
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.vertical, 20)
+        .overlay(alignment: .bottom) { Divider() }
+    }
+}
+
+private struct ProfileGoals: View {
+    let profile: ReflectionProfile
+
+    var body: some View {
+        VStack(spacing: 10) {
+            ForEach(Array(profile.goals.enumerated()), id: \.offset) { index, goal in
+                HStack(spacing: 12) {
+                    Circle()
+                        .stroke(Color.secondary, lineWidth: 1)
+                        .frame(width: 15, height: 15)
+                    Text(goal)
+                        .font(.subheadline)
+                    Spacer(minLength: 12)
+                    if profile.goalHorizons.indices.contains(index) {
+                        Text(profile.goalHorizons[index])
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
                     }
                 }
             }
         }
-        .sheet(item: $editingProfile) { profile in EditProfileView(profile: profile) }
-    }
-
-    private var hero: some View {
-        ZStack(alignment: .bottomTrailing) {
-            MountainArtwork(palette: 2).frame(height: 190)
-            LinearGradient(colors: [.clear, .black.opacity(0.68)], startPoint: .center, endPoint: .bottom)
-            Text("A work in progress.\nAnd that's enough.")
-                .font(.title3.weight(.medium)).foregroundStyle(.white).multilineTextAlignment(.trailing).padding(18)
-        }
-        .clipShape(RoundedRectangle(cornerRadius: 18))
-    }
-
-    private func profileSection<Content: View>(_ title: LocalizedStringKey, edit: @escaping () -> Void, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 11) {
-            HStack {
-                Text(title).font(.headline)
-                Spacer()
-                Button("Edit", action: edit).font(.caption)
-            }
-            content()
-        }
     }
 }
 
-private struct ProfileLine: View {
-    let value: String
+private struct ProfileObservationRows: View {
+    let values: [String]
+
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Circle().stroke(Color.secondary, lineWidth: 1).frame(width: 18, height: 18)
-            Text(value).font(.subheadline).foregroundStyle(.secondary)
+        if values.isEmpty {
+            Text("Nothing added yet.")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        } else {
+            VStack(alignment: .leading, spacing: 10) {
+                ForEach(values, id: \.self) { value in
+                    HStack(alignment: .top, spacing: 10) {
+                        Circle()
+                            .fill(Color.secondary)
+                            .frame(width: 5, height: 5)
+                            .padding(.top, 7)
+                        Text(value)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
         }
     }
 }
 
-private struct EditProfileView: View {
+private struct ProfileTag: View {
+    let value: String
+
+    var body: some View {
+        Text(value)
+            .font(.caption)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 7)
+            .background(Color(.secondarySystemFill), in: Capsule())
+    }
+}
+
+private struct ProfileSectionEditorView: View {
     @Environment(\.dismiss) private var dismiss
-    @Bindable var profile: ReflectionProfile
+    let profile: ReflectionProfile
+    let section: ProfileSection
+    @State private var draft: String
+    @State private var chapterDetailDraft: String
+
+    init(profile: ReflectionProfile, section: ProfileSection) {
+        self.profile = profile
+        self.section = section
+        _draft = State(initialValue: Self.initialDraft(for: section, profile: profile))
+        _chapterDetailDraft = State(initialValue: profile.chapterDetail)
+    }
 
     var body: some View {
         NavigationStack {
             Form {
-                Section("Current chapter") {
-                    TextField("Chapter", text: $profile.chapter)
-                    TextField("Description", text: $profile.chapterDetail, axis: .vertical)
-                }
-                Section("What matters") {
-                    TextField("Comma-separated values", text: Binding(
-                        get: { profile.matters.joined(separator: ", ") },
-                        set: { profile.matters = $0.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty } }
-                    ), axis: .vertical)
+                switch section {
+                case .biography:
+                    TextField("Description", text: $draft, axis: .vertical)
+                        .lineLimit(3...8)
+                case .chapter:
+                    TextField("Chapter", text: $draft)
+                    TextField("Description", text: $chapterDetailDraft, axis: .vertical)
+                        .lineLimit(2...6)
+                case .values:
+                    TextField("Comma-separated values", text: $draft, axis: .vertical)
+                        .lineLimit(2...8)
+                case .goals:
+                    TextField("One goal per line", text: $draft, axis: .vertical)
+                        .lineLimit(3...8)
+                case .belief:
+                    TextField("A belief that guides you", text: $draft, axis: .vertical)
+                        .lineLimit(2...6)
+                case .patterns:
+                    TextField("One pattern per line", text: $draft, axis: .vertical)
+                        .lineLimit(2...8)
+                case .strengths:
+                    TextField("One strength per line", text: $draft, axis: .vertical)
+                        .lineLimit(2...8)
+                case .challenges:
+                    TextField("One challenge per line", text: $draft, axis: .vertical)
+                        .lineLimit(2...8)
                 }
             }
-            .navigationTitle("Edit profile")
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            .navigationTitle(section.title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") { save() }
+                }
+            }
         }
+    }
+
+    private static func initialDraft(for section: ProfileSection, profile: ReflectionProfile) -> String {
+        switch section {
+        case .biography: profile.biography
+        case .chapter: profile.chapter
+        case .values: profile.matters.joined(separator: ", ")
+        case .goals: profile.goals.joined(separator: "\n")
+        case .patterns: profile.patterns.joined(separator: "\n")
+        case .strengths: profile.strengths.joined(separator: "\n")
+        case .challenges: profile.challenges.joined(separator: "\n")
+        case .belief: profile.belief
+        }
+    }
+
+    private func save() {
+        switch section {
+        case .biography:
+            profile.biography = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+        case .chapter:
+            profile.chapter = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+            profile.chapterDetail = chapterDetailDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+        case .values:
+            profile.matters = draft
+                .split(separator: ",")
+                .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+                .filter { !$0.isEmpty }
+        case .goals:
+            profile.goals = lines
+        case .patterns:
+            profile.patterns = lines
+        case .strengths:
+            profile.strengths = lines
+        case .challenges:
+            profile.challenges = lines
+        case .belief:
+            profile.belief = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        dismiss()
+    }
+
+    private var lines: [String] {
+        draft
+            .split(whereSeparator: \.isNewline)
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
     }
 }
 
-private struct FlowLayout: Layout {
+private struct ProfileFlowLayout: Layout {
     var spacing: CGFloat
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let result = arrange(proposal: proposal, subviews: subviews)
-        return result.size
+        arrange(proposal: proposal, subviews: subviews).size
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let result = arrange(proposal: ProposedViewSize(width: bounds.width, height: proposal.height), subviews: subviews)
+        let result = arrange(
+            proposal: ProposedViewSize(width: bounds.width, height: proposal.height),
+            subviews: subviews
+        )
         for (index, point) in result.points.enumerated() {
             subviews[index].place(
                 at: CGPoint(x: bounds.minX + point.x, y: bounds.minY + point.y),
@@ -132,6 +536,7 @@ private struct FlowLayout: Layout {
         var y: CGFloat = 0
         var rowHeight: CGFloat = 0
         var points: [CGPoint] = []
+
         for subview in subviews {
             let size = subview.sizeThatFits(.unspecified)
             if x + size.width > width, x > 0 {
@@ -143,6 +548,14 @@ private struct FlowLayout: Layout {
             x += size.width + spacing
             rowHeight = max(rowHeight, size.height)
         }
+
         return (CGSize(width: width, height: y + rowHeight), points)
     }
 }
+
+#if DEBUG
+#Preview("Me overview") {
+    NavigationStack { ProfileView() }
+        .modelContainer(PreviewData.makeModelContainer())
+}
+#endif

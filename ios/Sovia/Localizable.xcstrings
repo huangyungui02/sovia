@@ -7,6 +7,26 @@
     "%lld / 6" : {
 
     },
+    "A belief that guides you" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一条指引你的信念"
+          }
+        }
+      }
+    },
+    "A clearer you. A more meaningful tomorrow." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更清晰地认识自己，走向更有意义的明天。"
+          }
+        }
+      }
+    },
     "A question to sit with" : {
       "localizations" : {
         "zh-Hans" : {
@@ -18,6 +38,7 @@
       }
     },
     "A work in progress.\nAnd that's enough." : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -97,6 +118,16 @@
         }
       }
     },
+    "Beliefs & Philosophy" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "信念与人生哲学"
+          }
+        }
+      }
+    },
     "Cancel" : {
       "localizations" : {
         "zh-Hans" : {
@@ -137,6 +168,16 @@
         }
       }
     },
+    "Challenges" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当前挑战"
+          }
+        }
+      }
+    },
     "Chapter" : {
       "localizations" : {
         "zh-Hans" : {
@@ -167,6 +208,16 @@
         }
       }
     },
+    "Complete a reflection to begin building a clearer picture of yourself." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成一次反思，开始更清晰地认识自己。"
+          }
+        }
+      }
+    },
     "Completed" : {
       "localizations" : {
         "zh-Hans" : {
@@ -183,6 +234,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "完成于 %@"
+          }
+        }
+      }
+    },
+    "Core Values" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "核心价值观"
           }
         }
       }
@@ -207,7 +268,18 @@
         }
       }
     },
+    "Current Chapter" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当前阶段"
+          }
+        }
+      }
+    },
     "Current tensions" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -298,6 +370,7 @@
       }
     },
     "Edit profile" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -353,6 +426,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "回到问题的本质"
+          }
+        }
+      }
+    },
+    "Goals" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目标"
           }
         }
       }
@@ -468,6 +551,7 @@
       }
     },
     "Long-term goals" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -502,7 +586,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "我"
+            "value" : "我的"
           }
         }
       }
@@ -577,6 +661,66 @@
         }
       }
     },
+    "Nothing added yet." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚未添加内容。"
+          }
+        }
+      }
+    },
+    "One challenge per line" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每行填写一个挑战"
+          }
+        }
+      }
+    },
+    "One goal per line" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每行填写一个目标"
+          }
+        }
+      }
+    },
+    "One pattern per line" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每行填写一个行为模式"
+          }
+        }
+      }
+    },
+    "One strength per line" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每行填写一个优势"
+          }
+        }
+      }
+    },
+    "Patterns" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "行为模式"
+          }
+        }
+      }
+    },
     "Reflection" : {
       "localizations" : {
         "zh-Hans" : {
@@ -607,6 +751,16 @@
         }
       }
     },
+    "Save" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存"
+          }
+        }
+      }
+    },
     "Search memory" : {
       "localizations" : {
         "zh-Hans" : {
@@ -633,6 +787,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "搜索你的反思"
+          }
+        }
+      }
+    },
+    "See all" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看全部"
           }
         }
       }
@@ -686,6 +851,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "斯多葛主义"
+          }
+        }
+      }
+    },
+    "Strengths" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "个人优势"
           }
         }
       }
@@ -791,6 +966,7 @@
       }
     },
     "What matters" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -801,6 +977,7 @@
       }
     },
     "What matters to me" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -830,6 +1007,16 @@
         }
       }
     },
+    "Who I Am" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我是谁"
+          }
+        }
+      }
+    },
     "Why are you cancelling this action?" : {
       "localizations" : {
         "zh-Hans" : {
@@ -846,6 +1033,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你"
+          }
+        }
+      }
+    },
+    "Your profile is taking shape" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的个人画像正在形成"
           }
         }
       }
