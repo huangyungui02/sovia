@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">Sovia app icon</title>
+  <desc id="desc">A flowing black S-shaped mark on a warm white background.</desc>
+  <defs>
+    <linearGradient id="mark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#171816"/>
+      <stop offset="1" stop-color="#292A27"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="#FAF9F5"/>
+  <path
+    fill="url(#mark)"
+    d="M762.69 206.60
+       C650 225 480 270 430 340
+       C384 405 455 430 525 455
+       C610 485 660 510 640 565
+       C625 605 560 618 475 646
+       C340 690 248 750 235.18 800
+       L235.18 815.77 L372.36 815.77
+       C382 775 424 728 496 693
+       C550 667 628 651 682 631
+       C730 613 754 586 754 555
+       C754 510 713 481 646 451
+       C560 415 512 388 520 343
+       C530 294 600 258 680 229
+       C712 218 740 211 762.69 206.60
+       Z"/>
+</svg>
