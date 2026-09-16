@@ -3,9 +3,9 @@ import SwiftData
 
 enum ActionStatus: String, CaseIterable {
     case active
-    case completed
     case paused
     case abandoned
+    case completed
 }
 
 @Model
@@ -60,12 +60,6 @@ final class ActionItem {
         guard !isComplete, !isCancelled else { return }
         isComplete = true
         completedAt = date
-    }
-
-    func reopen() {
-        guard !isCancelled else { return }
-        isComplete = false
-        completedAt = nil
     }
 
     func abandon(reason: String, at date: Date = .now) {

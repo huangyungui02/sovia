@@ -4,18 +4,18 @@ import SwiftUI
 private enum ActionFilter: CaseIterable, Identifiable {
     case all
     case active
-    case completed
     case paused
     case abandoned
+    case completed
     var id: Self { self }
 
     var title: LocalizedStringKey {
         switch self {
         case .all: "All"
         case .active: "Active"
-        case .completed: "Completed"
         case .paused: "Paused"
         case .abandoned: "Abandoned"
+        case .completed: "Completed"
         }
     }
 }
@@ -205,10 +205,11 @@ struct ActionsView: View {
                         }
                         .tint(.red)
                     case .completed:
-                        Button("Reopen", systemImage: "arrow.uturn.backward") {
-                            withAnimation { row.item.reopen() }
+                        Button("Delete", systemImage: "trash", role: .destructive) {
+                            guard row.item.isComplete else { return }
+                            withAnimation { modelContext.delete(row.item) }
                         }
-                        .tint(swipeActionTint)
+                        .tint(.red)
                     case .active, .paused:
                         Button("Mark complete", systemImage: "checkmark") {
                             withAnimation { row.item.markComplete() }
@@ -247,11 +248,7 @@ private struct ActionCard: View {
         HStack(alignment: .top, spacing: 13) {
             Button {
                 withAnimation {
-                    if status == .completed {
-                        item.reopen()
-                    } else {
-                        item.markComplete()
-                    }
+                    item.markComplete()
                 }
             } label: {
                 Image(systemName: statusIcon)
@@ -259,7 +256,7 @@ private struct ActionCard: View {
                     .foregroundStyle(status == .active || status == .paused ? Color.secondary : Color.primary)
             }
             .buttonStyle(.plain)
-            .disabled(status == .abandoned)
+            .disabled(status == .completed || status == .abandoned)
             Button(action: onOpen) {
                 HStack(alignment: .top, spacing: 0) {
                     VStack(alignment: .leading, spacing: 8) {
@@ -324,8 +321,11 @@ private struct ActionDetailView: View {
     @State private var title: String
     @State private var dueDate: Date
     @State private var showAbandonSheet = false
+    @State private var showDeleteConfirmation = false
+    @State private var showDeleteError = false
     @State private var showSaveError = false
     @State private var saveError = ""
+    @State private var deleteError = ""
 
     init(item: ActionItem) {
         self.item = item
@@ -395,10 +395,22 @@ private struct ActionDetailView: View {
         .sheet(isPresented: $showAbandonSheet) {
             AbandonActionView(item: item)
         }
+        .confirmationDialog(
+            "Delete this action?",
+            isPresented: $showDeleteConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button("Delete", role: .destructive) { deleteAction() }
+        }
         .alert("Couldn't save action", isPresented: $showSaveError) {
             Button("OK", role: .cancel) {}
         } message: {
             Text(saveError)
+        }
+        .alert("Couldn't delete action", isPresented: $showDeleteError) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(deleteError)
         }
     }
 
@@ -413,8 +425,8 @@ private struct ActionDetailView: View {
                 showAbandonSheet = true
             }
         case .completed:
-            Button("Reopen", systemImage: "arrow.uturn.backward") {
-                withAnimation { item.reopen() }
+            Button("Delete", systemImage: "trash", role: .destructive) {
+                showDeleteConfirmation = true
             }
         case .abandoned:
             Button("Restore", systemImage: "arrow.uturn.backward") {
@@ -438,6 +450,18 @@ private struct ActionDetailView: View {
             item.dueDate = previousDueDate
             saveError = error.localizedDescription
             showSaveError = true
+        }
+    }
+
+    private func deleteAction() {
+        modelContext.delete(item)
+        do {
+            try modelContext.save()
+            dismiss()
+        } catch {
+            modelContext.rollback()
+            deleteError = error.localizedDescription
+            showDeleteError = true
         }
     }
 }

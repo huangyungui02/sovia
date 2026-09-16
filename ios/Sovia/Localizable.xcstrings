@@ -58,22 +58,22 @@
         }
       }
     },
-    "Abandoned at" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "放弃时间"
-          }
-        }
-      }
-    },
     "Abandoned" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "已放弃"
+          }
+        }
+      }
+    },
+    "Abandoned at" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "放弃时间"
           }
         }
       }
@@ -301,16 +301,6 @@
         }
       }
     },
-    "Completed at" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "完成时间"
-          }
-        }
-      }
-    },
     "Completed %@" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -318,6 +308,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "完成于 %@"
+          }
+        }
+      }
+    },
+    "Completed at" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成时间"
           }
         }
       }
@@ -342,6 +342,16 @@
         }
       }
     },
+    "Couldn't delete action" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法删除行动"
+          }
+        }
+      }
+    },
     "Couldn't delete memory" : {
       "localizations" : {
         "zh-Hans" : {
@@ -362,22 +372,22 @@
         }
       }
     },
-    "Couldn't save memory" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无法保存记忆"
-          }
-        }
-      }
-    },
     "Couldn't save action" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法保存行动"
+          }
+        }
+      }
+    },
+    "Couldn't save memory" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法保存记忆"
           }
         }
       }
@@ -440,6 +450,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "删除"
+          }
+        }
+      }
+    },
+    "Delete this action?" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除这个行动？"
           }
         }
       }
@@ -900,6 +920,16 @@
         }
       }
     },
+    "Reason" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原因"
+          }
+        }
+      }
+    },
     "Reflection" : {
       "localizations" : {
         "zh-Hans" : {
@@ -920,17 +950,8 @@
         }
       }
     },
-    "Reason" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "原因"
-          }
-        }
-      }
-    },
     "Reopen" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
