@@ -1,6 +1,13 @@
 import Foundation
 import SwiftData
 
+enum ActionStatus: String, CaseIterable {
+    case active
+    case completed
+    case paused
+    case abandoned
+}
+
 @Model
 final class ActionItem {
     var title: String
@@ -8,46 +15,67 @@ final class ActionItem {
     var isComplete: Bool
     var isCancelled: Bool = false
     var cancellationReason: String = ""
+    var completedAt: Date?
+    var abandonedAt: Date?
     var createdAt: Date
 
     init(
         title: String,
         dueDate: Date,
         isComplete: Bool = false,
-        isCancelled: Bool = false,
+        isAbandoned: Bool = false,
         cancellationReason: String = "",
+        completedAt: Date? = nil,
+        abandonedAt: Date? = nil,
         createdAt: Date = .now
     ) {
         let trimmedReason = cancellationReason.trimmingCharacters(in: .whitespacesAndNewlines)
-        let hasValidCancellation = isCancelled && !trimmedReason.isEmpty
+        let hasValidCancellation = isAbandoned && !trimmedReason.isEmpty
+        let isValidCompletion = isComplete && !hasValidCancellation
         self.title = title
         self.dueDate = dueDate
-        self.isComplete = hasValidCancellation ? false : isComplete
+        self.isComplete = isValidCompletion
         self.isCancelled = hasValidCancellation
         self.cancellationReason = hasValidCancellation ? trimmedReason : ""
+        self.completedAt = isValidCompletion ? (completedAt ?? createdAt) : nil
+        self.abandonedAt = hasValidCancellation ? (abandonedAt ?? createdAt) : nil
         self.createdAt = createdAt
     }
 
-    var isInProgress: Bool {
-        !isComplete && !isCancelled
+    func status(at date: Date = .now) -> ActionStatus {
+        if isCancelled { return .abandoned }
+        if isComplete { return .completed }
+        return dueDate < date ? .paused : .active
     }
 
-    func markComplete() {
-        guard !isCancelled else { return }
+    var completionDate: Date {
+        completedAt ?? dueDate
+    }
+
+    var abandonmentDate: Date {
+        abandonedAt ?? createdAt
+    }
+
+    func markComplete(at date: Date = .now) {
+        guard !isComplete, !isCancelled else { return }
         isComplete = true
+        completedAt = date
     }
 
-    func markInProgress() {
+    func reopen() {
         guard !isCancelled else { return }
         isComplete = false
+        completedAt = nil
     }
 
-    func cancel(reason: String) {
+    func abandon(reason: String, at date: Date = .now) {
         let trimmedReason = reason.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard isInProgress, !trimmedReason.isEmpty else { return }
+        guard !isComplete, !isCancelled, !trimmedReason.isEmpty else { return }
         isComplete = false
         isCancelled = true
         cancellationReason = trimmedReason
+        completedAt = nil
+        abandonedAt = date
     }
 
     func restore() {
@@ -55,5 +83,6 @@ final class ActionItem {
         isComplete = false
         isCancelled = false
         cancellationReason = ""
+        abandonedAt = nil
     }
 }

@@ -38,12 +38,52 @@
         }
       }
     },
+    "Abandon action" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "放弃行动"
+          }
+        }
+      }
+    },
+    "Abandon Action" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "放弃行动"
+          }
+        }
+      }
+    },
+    "Abandoned" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已放弃"
+          }
+        }
+      }
+    },
     "Actions" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "行动"
+          }
+        }
+      }
+    },
+    "Active" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "进行中"
           }
         }
       }
@@ -129,6 +169,7 @@
       }
     },
     "Cancel action" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -139,6 +180,7 @@
       }
     },
     "Cancel Action" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -149,6 +191,7 @@
       }
     },
     "Cancelled" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -208,42 +251,12 @@
         }
       }
     },
-    "Connection" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "连接"
-          }
-        }
-      }
-    },
     "Complete a reflection to begin building a clearer picture of yourself." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "完成一次反思，开始更清晰地认识自己。"
-          }
-        }
-      }
-    },
-    "Couldn't delete memory" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无法删除记忆"
-          }
-        }
-      }
-    },
-    "Couldn't save memory" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无法保存记忆"
           }
         }
       }
@@ -259,11 +272,22 @@
       }
     },
     "Completed %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "完成于 %@"
+          }
+        }
+      }
+    },
+    "Connection" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连接"
           }
         }
       }
@@ -278,12 +302,32 @@
         }
       }
     },
+    "Couldn't delete memory" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法删除记忆"
+          }
+        }
+      }
+    },
     "Couldn't reach your coach" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法联系你的教练"
+          }
+        }
+      }
+    },
+    "Couldn't save memory" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法保存记忆"
           }
         }
       }
@@ -371,6 +415,7 @@
       }
     },
     "Due %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -543,6 +588,7 @@
       }
     },
     "In Progress" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -594,6 +640,7 @@
       }
     },
     "Mark in progress" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -663,22 +710,22 @@
         }
       }
     },
-    "No memories yet" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "还没有记忆"
-          }
-        }
-      }
-    },
     "No memories in this category" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "此分类下暂无记忆"
+          }
+        }
+      }
+    },
+    "No memories yet" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还没有记忆"
           }
         }
       }
@@ -693,22 +740,22 @@
         }
       }
     },
-    "OK" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "好"
-          }
-        }
-      }
-    },
     "Nothing added yet." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "尚未添加内容。"
+          }
+        }
+      }
+    },
+    "OK" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "好"
           }
         }
       }
@@ -763,6 +810,16 @@
         }
       }
     },
+    "Paused" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已暂停"
+          }
+        }
+      }
+    },
     "Profile updated" : {
       "localizations" : {
         "zh-Hans" : {
@@ -789,6 +846,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "反思已保存"
+          }
+        }
+      }
+    },
+    "Reopen" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新打开"
           }
         }
       }
@@ -843,16 +910,6 @@
         }
       }
     },
-    "Self" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "自我"
-          }
-        }
-      }
-    },
     "See all" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -860,6 +917,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "查看全部"
+          }
+        }
+      }
+    },
+    "Self" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自我"
           }
         }
       }
@@ -932,7 +999,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在你删除这项行动前，取消原因会一直保留。"
+            "value" : "在你删除这项行动前，放弃原因会一直保留。"
           }
         }
       }
@@ -943,16 +1010,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "服务器返回了无效响应。"
-          }
-        }
-      }
-    },
-    "Title" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "标题"
           }
         }
       }
@@ -973,6 +1030,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "这次反思已在“我的”中添加或更新了内容。"
+          }
+        }
+      }
+    },
+    "Title" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "标题"
           }
         }
       }
@@ -1069,7 +1136,18 @@
         }
       }
     },
+    "Why are you abandoning this action?" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为什么要放弃这项行动？"
+          }
+        }
+      }
+    },
     "Why are you cancelling this action?" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {

@@ -3,31 +3,64 @@ import SwiftUI
 
 private enum ActionFilter: CaseIterable, Identifiable {
     case all
-    case inProgress
+    case active
     case completed
-    case cancelled
+    case paused
+    case abandoned
     var id: Self { self }
 
     var title: LocalizedStringKey {
         switch self {
         case .all: "All"
-        case .inProgress: "In Progress"
+        case .active: "Active"
         case .completed: "Completed"
-        case .cancelled: "Cancelled"
+        case .paused: "Paused"
+        case .abandoned: "Abandoned"
         }
     }
 }
 
 private enum ActionSheet: Identifiable {
     case add
-    case cancel(ActionItem)
+    case abandon(ActionItem)
 
     var id: AnyHashable {
         switch self {
         case .add:
             "add"
-        case .cancel(let item):
+        case .abandon(let item):
             ObjectIdentifier(item)
+        }
+    }
+}
+
+private struct ActionRow: Identifiable {
+    struct ID: Hashable {
+        let item: ObjectIdentifier
+        let status: ActionStatus
+    }
+
+    let item: ActionItem
+    let status: ActionStatus
+
+    var id: ID {
+        ID(item: ObjectIdentifier(item), status: status)
+    }
+}
+
+private enum ActionListEntry: Identifiable {
+    enum ID: Hashable {
+        case header(ActionStatus)
+        case row(ActionRow.ID)
+    }
+
+    case header(ActionStatus)
+    case row(ActionRow)
+
+    var id: ID {
+        switch self {
+        case .header(let status): .header(status)
+        case .row(let row): .row(row.id)
         }
     }
 }
@@ -39,12 +72,13 @@ struct ActionsView: View {
     @State private var filter: ActionFilter = .all
     @State private var presentedSheet: ActionSheet?
 
-    private var filteredItems: [ActionItem] {
+    private func filteredItems(at date: Date) -> [ActionItem] {
         switch filter {
         case .all: items
-        case .inProgress: items.filter(\.isInProgress)
-        case .completed: items.filter(\.isComplete)
-        case .cancelled: items.filter(\.isCancelled)
+        case .active: items.filter { $0.status(at: date) == .active }
+        case .completed: items.filter { $0.status(at: date) == .completed }
+        case .paused: items.filter { $0.status(at: date) == .paused }
+        case .abandoned: items.filter { $0.status(at: date) == .abandoned }
         }
     }
 
@@ -53,17 +87,9 @@ struct ActionsView: View {
     }
 
     var body: some View {
-        List {
-            filters
-                .listRowInsets(.init(top: 0, leading: 18, bottom: 12, trailing: 18))
-                .listRowSeparator(.hidden)
-                .listRowBackground(Color.clear)
-            actionSection(title: "In Progress", items: filteredItems.filter(\.isInProgress))
-            actionSection(title: "Completed", items: filteredItems.filter(\.isComplete))
-            actionSection(title: "Cancelled", items: filteredItems.filter(\.isCancelled))
+        TimelineView(.periodic(from: .now, by: 60)) { context in
+            actionsList(at: context.date)
         }
-        .listStyle(.plain)
-        .scrollContentBackground(.hidden)
         .navigationTitle("Actions")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -76,10 +102,57 @@ struct ActionsView: View {
             switch destination {
             case .add:
                 AddActionView()
-            case .cancel(let item):
-                CancelActionView(item: item)
+            case .abandon(let item):
+                AbandonActionView(item: item)
             }
         }
+    }
+
+    private func actionsList(at date: Date) -> some View {
+        let visibleItems = filteredItems(at: date)
+        let entries = listEntries(from: visibleItems, at: date)
+
+        return List {
+            filters
+                .listRowInsets(.init(top: 0, leading: 18, bottom: 12, trailing: 18))
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
+            ForEach(entries) { entry in
+                listRow(for: entry)
+            }
+        }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+    }
+
+    private func listEntries(from source: [ActionItem], at date: Date) -> [ActionListEntry] {
+        ActionStatus.allCases.flatMap { status -> [ActionListEntry] in
+            let rows = sortedRows(for: status, from: source, at: date)
+            guard !rows.isEmpty else { return [] }
+            return [.header(status)] + rows.map { .row($0) }
+        }
+    }
+
+    private func sortedRows(
+        for status: ActionStatus,
+        from source: [ActionItem],
+        at date: Date
+    ) -> [ActionRow] {
+        source
+            .filter { $0.status(at: date) == status }
+            .sorted { lhs, rhs in
+                switch status {
+                case .active:
+                    lhs.dueDate < rhs.dueDate
+                case .completed:
+                    lhs.completionDate > rhs.completionDate
+                case .paused:
+                    lhs.dueDate > rhs.dueDate
+                case .abandoned:
+                    lhs.abandonmentDate > rhs.abandonmentDate
+                }
+            }
+            .map { ActionRow(item: $0, status: status) }
     }
 
     private var filters: some View {
@@ -101,61 +174,74 @@ struct ActionsView: View {
     }
 
     @ViewBuilder
-    private func actionSection(title: LocalizedStringKey, items: [ActionItem]) -> some View {
-        if !items.isEmpty {
-            Section {
-                ForEach(items) { item in
-                    ActionCard(item: item)
-                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                            if item.isCancelled {
-                                Button("Restore", systemImage: "arrow.uturn.backward") {
-                                    withAnimation { item.restore() }
-                                }
-                                .tint(swipeActionTint)
-                                Button("Delete", systemImage: "trash", role: .destructive) {
-                                    guard item.isCancelled else { return }
-                                    withAnimation { modelContext.delete(item) }
-                                }
-                                .tint(.red)
-                            } else if item.isComplete {
-                                Button("Mark in progress", systemImage: "arrow.uturn.backward") {
-                                    withAnimation { item.markInProgress() }
-                                }
-                                .tint(swipeActionTint)
-                            } else {
-                                Button("Mark complete", systemImage: "checkmark") {
-                                    withAnimation { item.markComplete() }
-                                }
-                                .tint(swipeActionTint)
-                                Button("Cancel action", systemImage: "xmark", role: .destructive) {
-                                    presentedSheet = .cancel(item)
-                                }
-                                .tint(.red)
-                            }
+    private func listRow(for entry: ActionListEntry) -> some View {
+        switch entry {
+        case .header(let status):
+            Text(status.sectionTitle)
+                .font(.headline)
+                .foregroundStyle(.primary)
+                .padding(.top, 18)
+                .listRowInsets(.init(top: 0, leading: 18, bottom: 4, trailing: 18))
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
+        case .row(let row):
+            ActionCard(item: row.item, status: row.status)
+                .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                    switch row.status {
+                    case .abandoned:
+                        Button("Restore", systemImage: "arrow.uturn.backward") {
+                            withAnimation { row.item.restore() }
                         }
-                        .listRowInsets(.init(top: 8, leading: 18, bottom: 8, trailing: 18))
-                        .listRowSeparator(.hidden)
-                        .listRowBackground(Color.clear)
+                        .tint(swipeActionTint)
+                        Button("Delete", systemImage: "trash", role: .destructive) {
+                            guard row.item.isCancelled else { return }
+                            withAnimation { modelContext.delete(row.item) }
+                        }
+                        .tint(.red)
+                    case .completed:
+                        Button("Reopen", systemImage: "arrow.uturn.backward") {
+                            withAnimation { row.item.reopen() }
+                        }
+                        .tint(swipeActionTint)
+                    case .active, .paused:
+                        Button("Mark complete", systemImage: "checkmark") {
+                            withAnimation { row.item.markComplete() }
+                        }
+                        .tint(swipeActionTint)
+                        Button("Abandon action", systemImage: "xmark") {
+                            presentedSheet = .abandon(row.item)
+                        }
+                        .tint(.red)
+                    }
                 }
-            } header: {
-                Text(title)
-                    .font(.headline)
-                    .foregroundStyle(.primary)
-                    .textCase(nil)
-            }
+                .listRowInsets(.init(top: 8, leading: 18, bottom: 8, trailing: 18))
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
+        }
+    }
+}
+
+private extension ActionStatus {
+    var sectionTitle: LocalizedStringKey {
+        switch self {
+        case .active: "Active"
+        case .completed: "Completed"
+        case .paused: "Paused"
+        case .abandoned: "Abandoned"
         }
     }
 }
 
 private struct ActionCard: View {
     @Bindable var item: ActionItem
+    let status: ActionStatus
 
     var body: some View {
         HStack(alignment: .top, spacing: 13) {
             Button {
                 withAnimation {
-                    if item.isComplete {
-                        item.markInProgress()
+                    if status == .completed {
+                        item.reopen()
                     } else {
                         item.markComplete()
                     }
@@ -163,21 +249,28 @@ private struct ActionCard: View {
             } label: {
                 Image(systemName: statusIcon)
                     .font(.title2)
-                    .foregroundStyle(item.isComplete || item.isCancelled ? Color.primary : Color.secondary)
+                    .foregroundStyle(status == .active || status == .paused ? Color.secondary : Color.primary)
             }
-            .disabled(item.isCancelled)
+            .disabled(status == .abandoned)
             VStack(alignment: .leading, spacing: 8) {
                 Text(item.title)
                     .font(.subheadline.weight(.medium))
-                    .strikethrough(item.isComplete || item.isCancelled, color: .secondary)
-                statusLabel
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                if item.isCancelled {
+                    .strikethrough(status == .abandoned, color: .secondary)
+                HStack(spacing: 4) {
+                    Image(systemName: "calendar")
+                    Text(displayDate, format: .relative(presentation: .numeric, unitsStyle: .wide))
+                }
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                if status == .abandoned {
                     Text(item.cancellationReason)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 8)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 10))
                 }
             }
             Spacer(minLength: 4)
@@ -187,21 +280,22 @@ private struct ActionCard: View {
     }
 
     private var statusIcon: String {
-        if item.isCancelled { return "xmark.circle.fill" }
-        return item.isComplete ? "checkmark.circle.fill" : "circle"
+        switch status {
+        case .active: "circle"
+        case .completed: "checkmark.circle.fill"
+        case .paused: "pause.circle.fill"
+        case .abandoned: "xmark.circle.fill"
+        }
     }
 
-    private var statusLabel: some View {
-        Label {
-            if item.isCancelled {
-                Text("Cancelled")
-            } else if item.isComplete {
-                Text("Completed \(item.dueDate.formatted(date: .abbreviated, time: .omitted))")
-            } else {
-                Text("Due \(item.dueDate.formatted(date: .abbreviated, time: .omitted))")
-            }
-        } icon: {
-            Image(systemName: item.isCancelled ? "xmark.circle" : "calendar")
+    private var displayDate: Date {
+        switch status {
+        case .active, .paused:
+            item.dueDate
+        case .completed:
+            item.completionDate
+        case .abandoned:
+            item.abandonmentDate
         }
     }
 }
@@ -234,7 +328,7 @@ private struct AddActionView: View {
     }
 }
 
-private struct CancelActionView: View {
+private struct AbandonActionView: View {
     @Environment(\.dismiss) private var dismiss
     @Bindable var item: ActionItem
     @State private var reason = ""
@@ -249,7 +343,7 @@ private struct CancelActionView: View {
             Form {
                 Section {
                     TextField(
-                        "Why are you cancelling this action?",
+                        "Why are you abandoning this action?",
                         text: $reason,
                         axis: .vertical
                     )
@@ -259,22 +353,22 @@ private struct CancelActionView: View {
                     Text("The reason will stay with this action until you delete it.")
                 }
             }
-            .navigationTitle("Cancel action")
+            .navigationTitle("Abandon action")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Back") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Cancel Action", role: .destructive) {
-                        item.cancel(reason: trimmedReason)
+                    Button("Abandon Action", role: .destructive) {
+                        item.abandon(reason: trimmedReason)
                         dismiss()
                     }
                     .disabled(trimmedReason.isEmpty)
                 }
             }
         }
-        .presentationDetents([.medium])
+        .presentationDetents([.large])
         .task { isReasonFocused = true }
     }
 }
