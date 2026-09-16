@@ -14,8 +14,7 @@ struct SessionView: View {
     @Environment(\.modelContext) private var modelContext
     @Query private var profiles: [ReflectionProfile]
 
-    let lens: ReflectionLens
-    var startingPrompt: String?
+    let startingPrompt: String
     var isOnboarding = false
     var onComplete: (() -> Void)?
 
@@ -46,17 +45,14 @@ struct SessionView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .safeAreaInset(edge: .bottom) { controls }
-        .navigationTitle(isOnboarding ? String(localized: "Getting to know yourself") : lens.localizedTitle)
+        .navigationTitle(isOnboarding ? String(localized: "Getting to know yourself") : String(localized: "Reflection"))
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(isOnboarding || phase == .ending)
         .toolbarVisibility(.hidden, for: .tabBar)
         .task {
             guard !hasStarted else { return }
             hasStarted = true
-            await send(
-                startingPrompt
-                    ?? String(localized: "I'd like to explore my situation through \(lens.localizedTitle).")
-            )
+            await send(startingPrompt)
         }
         .sheet(item: $summaryForConfirmation) { summary in
             ActionConfirmationView(summary: summary) {
@@ -72,11 +68,11 @@ struct SessionView: View {
     private var progress: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
-                Text(isOnboarding
-                     ? String(localized: "Who you are, what you want, and where you are now")
-                     : lens.localizedSubtitle)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                if isOnboarding {
+                    Text("Who you are, what you want, and where you are now")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
                 Spacer()
                 Text(step <= 6 ? "\(step) / 6" : "\(step)")
                     .font(.subheadline.monospacedDigit())
@@ -444,7 +440,7 @@ private struct ActionConfirmationView: View {
 
 #Preview {
     NavigationStack {
-        SessionView(lens: .samples[0], startingPrompt: "I'm facing a decision")
+        SessionView(startingPrompt: "I'm facing a decision")
     }
     .modelContainer(for: [ActionItem.self, MemoryEntry.self], inMemory: true)
 }

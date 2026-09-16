@@ -4,7 +4,6 @@ struct HomeView: View {
     @State private var explorationText = ""
     @State private var submittedPrompt = ""
     @State private var isSessionPresented = false
-    @State private var selectedLens: ReflectionLens?
     @FocusState private var isExplorationFocused: Bool
 
     var body: some View {
@@ -19,25 +18,7 @@ struct HomeView: View {
         }
         .navigationTitle("Sovia")
         .navigationDestination(isPresented: $isSessionPresented) {
-            SessionView(lens: .samples[0], startingPrompt: submittedPrompt)
-        }
-        .navigationDestination(item: $selectedLens) { lens in
-            SessionView(lens: lens)
-        }
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    ForEach(ReflectionLens.samples) { lens in
-                        Button {
-                            selectedLens = lens
-                        } label: {
-                            Label(lens.localizedTitle, systemImage: lens.icon)
-                        }
-                    }
-                } label: {
-                    Label("Different lenses", systemImage: "camera.filters")
-                }
-            }
+            SessionView(startingPrompt: submittedPrompt)
         }
     }
 
@@ -94,7 +75,7 @@ struct HomeView: View {
         VStack(spacing: 0) {
             ForEach(ExplorationPrompt.samples) { prompt in
                 NavigationLink {
-                    SessionView(lens: .samples[0], startingPrompt: prompt.localizedTitle)
+                    SessionView(startingPrompt: prompt.localizedTitle)
                 } label: {
                     HStack(spacing: 13) {
                         Image(systemName: prompt.icon)

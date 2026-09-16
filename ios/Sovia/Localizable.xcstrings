@@ -300,16 +300,6 @@
         }
       }
     },
-    "Different lenses" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "不同视角"
-          }
-        }
-      }
-    },
     "Done" : {
       "localizations" : {
         "zh-Hans" : {
@@ -367,46 +357,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "结束"
-          }
-        }
-      }
-    },
-    "Existentialism" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "存在主义"
-          }
-        }
-      }
-    },
-    "First Principles" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "第一性原理"
-          }
-        }
-      }
-    },
-    "Focus on what you can control" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "专注于你能控制的事"
-          }
-        }
-      }
-    },
-    "Get to what's essential" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "回到问题的本质"
           }
         }
       }
@@ -578,16 +528,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "我的"
-          }
-        }
-      }
-    },
-    "Meaning, choice, and responsibility" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "意义、选择与责任"
           }
         }
       }
@@ -803,16 +743,6 @@
         }
       }
     },
-    "See the bigger picture" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "看见更大的图景"
-          }
-        }
-      }
-    },
     "Server returned %lld." : {
       "localizations" : {
         "zh-Hans" : {
@@ -846,16 +776,6 @@
     "Sovia" : {
 
     },
-    "Stoicism" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "斯多葛主义"
-          }
-        }
-      }
-    },
     "Strengths" : {
       "localizations" : {
         "zh-Hans" : {
@@ -872,16 +792,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "总结"
-          }
-        }
-      }
-    },
-    "Systems Thinking" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "系统思维"
           }
         }
       }

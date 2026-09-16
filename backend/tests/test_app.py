@@ -86,7 +86,7 @@ class AppTests(unittest.TestCase):
                     {"title", "due_in_days"},
                 )
 
-    def test_onboarding_and_profile_context_are_reused_until_summary(self) -> None:
+    def test_profile_context_and_onboarding_summary_are_reused(self) -> None:
         thread_id = str(uuid4())
         fake_model = FakeModel()
         with patch("app.reflection.model.get_model", return_value=fake_model):
@@ -116,7 +116,8 @@ class AppTests(unittest.TestCase):
                 self.assertEqual(summary.status_code, 200)
 
         for history in fake_model.chat_messages:
-            self.assertIn("第一次使用", history[0].content)
+            self.assertIn("苏格拉底提问", history[0].content)
+            self.assertNotIn("第一次使用", history[0].content)
             self.assertIn("I build things", history[0].content)
             self.assertIn("Create meaningful work", history[0].content)
         self.assertIn("I build things", fake_model.summary_messages[0].content)
