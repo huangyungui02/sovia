@@ -1,6 +1,13 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "A place to begin" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : { "state" : "translated", "value" : "从这里开始" }
+        }
+      }
+    },
     "Add item" : {
       "localizations" : {
         "zh-Hans" : {
@@ -638,16 +645,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "目标"
-          }
-        }
-      }
-    },
-    "Good morning." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "早上好。"
           }
         }
       }
@@ -1380,16 +1377,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你准备做什么？"
-          }
-        }
-      }
-    },
-    "What would you like to explore today?" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今天你想探索什么？"
           }
         }
       }

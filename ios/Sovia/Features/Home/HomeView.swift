@@ -8,15 +8,20 @@ struct HomeView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
-                greeting
+            VStack(alignment: .leading, spacing: 24) {
+                Text("A place to begin")
+                    .font(.title3.weight(.semibold))
+                    .accessibilityAddTraits(.isHeader)
                 promptList
             }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 24)
+            .padding(.horizontal, 28)
+            .padding(.top, 28)
+            .padding(.bottom, 32)
         }
+        .scrollIndicators(.hidden)
         .safeAreaInset(edge: .bottom) { reflectionActions }
         .navigationTitle("Sovia")
+        .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $inputMode, onDismiss: {
             if !submittedPrompt.isEmpty {
                 isSessionPresented = true
@@ -28,15 +33,6 @@ struct HomeView: View {
         }
         .navigationDestination(isPresented: $isSessionPresented) {
             SessionView(startingPrompt: submittedPrompt)
-        }
-    }
-
-    private var greeting: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Text("Good morning.")
-                .font(.title3.weight(.semibold))
-            Text("What would you like to explore today?")
-                .foregroundStyle(.secondary)
         }
     }
 
@@ -86,31 +82,40 @@ struct HomeView: View {
     }
 
     private var promptList: some View {
-        VStack(spacing: 0) {
+        VStack(spacing: 12) {
             ForEach(ExplorationPrompt.samples) { prompt in
                 NavigationLink {
                     SessionView(startingPrompt: prompt.localizedTitle)
                 } label: {
-                    HStack(spacing: 13) {
+                    HStack(spacing: 16) {
                         Image(systemName: prompt.icon)
-                            .frame(width: 20)
+                            .font(.title3.weight(.regular))
+                            .frame(width: 24)
+                            .accessibilityHidden(true)
                         Text(prompt.localizedTitle)
-                            .font(.subheadline)
-                        Spacer()
-                        Image(systemName: "chevron.right")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .font(.subheadline.weight(.medium))
+                            .lineSpacing(4)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 8)
+                        Image(systemName: "arrow.up.right")
+                            .font(.caption.weight(.medium))
+                            .accessibilityHidden(true)
                     }
                     .foregroundStyle(.primary)
-                    .padding(.horizontal, 14)
-                    .frame(height: 48)
+                    .padding(.horizontal, 18)
+                    .padding(.vertical, 20)
+                    .frame(maxWidth: .infinity, minHeight: 68, alignment: .leading)
+                    .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 20))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 20)
+                            .strokeBorder(.primary.opacity(0.12), lineWidth: 1)
+                    }
+                    .contentShape(RoundedRectangle(cornerRadius: 20))
                 }
-                if prompt.id != ExplorationPrompt.samples.last?.id {
-                    Divider().padding(.leading, 47)
-                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("home.prompt." + prompt.id)
             }
         }
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
     }
 
 }
