@@ -205,17 +205,21 @@ struct ActionsView: View {
                         }
                         .tint(.red)
                     case .completed:
+                        Button("Reopen", systemImage: "arrow.uturn.backward") {
+                            withAnimation { row.item.reopen() }
+                        }
+                        .tint(swipeActionTint)
                         Button("Delete", systemImage: "trash", role: .destructive) {
                             guard row.item.isComplete else { return }
                             withAnimation { modelContext.delete(row.item) }
                         }
                         .tint(.red)
                     case .active, .paused:
-                        Button("Mark complete", systemImage: "checkmark") {
+                        Button("Complete", systemImage: "checkmark") {
                             withAnimation { row.item.markComplete() }
                         }
                         .tint(swipeActionTint)
-                        Button("Abandon action", systemImage: "xmark") {
+                        Button("Abandon", systemImage: "xmark") {
                             presentedSheet = .abandon(row.item)
                         }
                         .tint(.red)
@@ -418,13 +422,16 @@ private struct ActionDetailView: View {
     private var statusActions: some View {
         switch status {
         case .active, .paused:
-            Button("Mark complete", systemImage: "checkmark.circle") {
+            Button("Complete", systemImage: "checkmark.circle") {
                 withAnimation { item.markComplete() }
             }
-            Button("Abandon action", systemImage: "xmark.circle", role: .destructive) {
+            Button("Abandon", systemImage: "xmark.circle", role: .destructive) {
                 showAbandonSheet = true
             }
         case .completed:
+            Button("Reopen", systemImage: "arrow.uturn.backward") {
+                withAnimation { item.reopen() }
+            }
             Button("Delete", systemImage: "trash", role: .destructive) {
                 showDeleteConfirmation = true
             }

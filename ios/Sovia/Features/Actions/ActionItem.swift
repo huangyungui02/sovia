@@ -62,6 +62,12 @@ final class ActionItem {
         completedAt = date
     }
 
+    func reopen() {
+        guard isComplete, !isCancelled else { return }
+        isComplete = false
+        completedAt = nil
+    }
+
     func abandon(reason: String, at date: Date = .now) {
         let trimmedReason = reason.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !isComplete, !isCancelled, !trimmedReason.isEmpty else { return }
