@@ -8,7 +8,6 @@ final class ReflectionProfile {
     var chapterDetail: String
     var matters: [String]
     var goals: [String]
-    var goalHorizons: [String] = []
     var belief: String = ""
     var patterns: [String] = []
     var strengths: [String] = []
@@ -21,7 +20,6 @@ final class ReflectionProfile {
         chapterDetail: String,
         matters: [String],
         goals: [String],
-        goalHorizons: [String] = [],
         belief: String = "",
         patterns: [String] = [],
         strengths: [String] = [],
@@ -33,7 +31,6 @@ final class ReflectionProfile {
         self.chapterDetail = chapterDetail
         self.matters = matters
         self.goals = goals
-        self.goalHorizons = goalHorizons
         self.belief = belief
         self.patterns = patterns
         self.strengths = strengths

@@ -6,7 +6,7 @@ from uuid import uuid4
 from fastapi.testclient import TestClient
 from langchain_core.messages import AIMessageChunk, HumanMessage
 
-from app.reflection.schemas import MemoryDraft, ProfilePatch, SessionSummary, SuggestedAction
+from app.reflection.schemas import MemoryDraft, ProfileContext, ProfilePatch, SessionSummary, SuggestedAction
 from main import app
 
 
@@ -56,6 +56,15 @@ class FakeModel:
 
 
 class AppTests(unittest.TestCase):
+    def test_profile_goals_have_no_time_classification(self) -> None:
+        profile = ProfileContext.model_validate({
+            "goals": ["Create meaningful work"],
+            "goal_horizons": ["Long-term"],
+        })
+        self.assertEqual(profile.goals, ["Create meaningful work"])
+        self.assertNotIn("goal_horizons", profile.model_dump())
+        self.assertNotIn("goal_horizons", ProfileContext.model_json_schema()["properties"])
+
     def test_chat_stream_and_summary_share_thread_state(self) -> None:
         thread_id = str(uuid4())
         fake_model = FakeModel()

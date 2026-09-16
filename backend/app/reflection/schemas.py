@@ -9,7 +9,6 @@ class ProfileContext(BaseModel):
     chapter_detail: str = ""
     matters: list[str] = Field(default_factory=list)
     goals: list[str] = Field(default_factory=list)
-    goal_horizons: list[str] = Field(default_factory=list)
     belief: str = ""
     patterns: list[str] = Field(default_factory=list)
     strengths: list[str] = Field(default_factory=list)

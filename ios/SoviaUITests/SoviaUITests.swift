@@ -23,6 +23,51 @@ final class SoviaUITests: XCTestCase {
     }
 
     @MainActor
+    func testProfileSectionsEditDirectlyAndShowEveryObservation() throws {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-hasCompletedSelfReflectionOnboarding", "YES",
+            "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+        ]
+        app.launch()
+        let me = app.tabBars.buttons["Me"]
+        XCTAssertTrue(me.waitForExistence(timeout: 10))
+        me.tap()
+
+        let sections = [
+            ("chapter", "Current Chapter"), ("biography", "Who I Am"),
+            ("values", "Core Values"), ("goals", "Goals"),
+            ("patterns", "Patterns"), ("strengths", "Strengths"),
+            ("challenges", "Challenges"), ("belief", "Beliefs & Philosophy"),
+        ]
+        for (section, title) in sections {
+            let button = app.buttons["profile.section." + section]
+            XCTAssertTrue(button.exists, "Empty sections must retain an edit entry point")
+            for _ in 0..<8 {
+                if button.isHittable { break }
+                app.swipeUp()
+            }
+            XCTAssertTrue(button.isHittable)
+            button.tap()
+            XCTAssertTrue(app.navigationBars[title].waitForExistence(timeout: 3))
+            XCTAssertTrue(app.buttons["Save"].exists, "A section must open its editor directly")
+
+            if section == "patterns" || section == "strengths" || section == "challenges" {
+                let field = app.textViews.firstMatch.exists ? app.textViews.firstMatch : app.textFields.firstMatch
+                XCTAssertTrue(field.exists)
+                field.tap()
+                field.typeText("\nFirst UI regression " + section + "\nSecond UI regression " + section)
+                app.buttons["Save"].tap()
+                XCTAssertTrue(button.waitForExistence(timeout: 3))
+                XCTAssertTrue(button.label.contains("First UI regression " + section))
+                XCTAssertTrue(button.label.contains("Second UI regression " + section))
+            } else {
+                app.buttons["Cancel"].tap()
+            }
+        }
+    }
+
+    @MainActor
     func testExample() throws {
         // UI tests must launch the application that they test.
         let app = XCUIApplication()

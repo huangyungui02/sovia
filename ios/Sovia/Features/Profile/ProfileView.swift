@@ -38,387 +38,173 @@ struct ProfileView: View {
     @Query private var profiles: [ReflectionProfile]
     @State private var editingDestination: ProfileEditingDestination?
 
+    private var profile: ReflectionProfile? { profiles.first }
+
     var body: some View {
-        Group {
-            if let profile = profiles.first {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 0) {
-                        if !profile.chapter.isEmpty || !profile.chapterDetail.isEmpty {
-                            chapterCard(profile: profile)
-                        }
-
-                        if !profile.biography.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                            NavigationLink {
-                                ProfileDetailView(profile: profile, editingDestination: $editingDestination)
-                            } label: {
-                                ProfileOverviewSection(title: "Who I Am", showsChevron: true) {
-                                    Text(profile.biography)
-                                        .foregroundStyle(.secondary)
-                                        .frame(maxWidth: .infinity, alignment: .leading)
-                                }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 32) {
+                editableSection(.chapter) {
+                    if let profile, !profile.chapter.isEmpty || !profile.chapterDetail.isEmpty {
+                        VStack(alignment: .leading, spacing: 14) {
+                            if !profile.chapter.isEmpty {
+                                Text(profile.chapter)
+                                    .font(.title2.weight(.medium))
                             }
-                            .buttonStyle(.plain)
-                        }
-
-                        if !profile.matters.isEmpty {
-                            NavigationLink {
-                                ProfileDetailView(profile: profile, editingDestination: $editingDestination)
-                            } label: {
-                                ProfileOverviewSection(title: "Core Values", showsChevron: true) {
-                                    ProfileFlowLayout(spacing: 8) {
-                                        ForEach(profile.matters, id: \.self) { value in
-                                            ProfileTag(value: value)
-                                        }
-                                    }
-                                }
+                            if !profile.chapterDetail.isEmpty {
+                                Text(profile.chapterDetail)
+                                    .font(.subheadline)
+                                    .lineSpacing(5)
                             }
-                            .buttonStyle(.plain)
                         }
-
-                        if !profile.goals.isEmpty {
-                            NavigationLink {
-                                ProfileDetailView(profile: profile, editingDestination: $editingDestination)
-                            } label: {
-                                ProfileOverviewSection(title: "Goals", showsChevron: true) {
-                                    ProfileGoals(profile: profile)
-                                }
-                            }
-                            .buttonStyle(.plain)
-                        }
-
-                        if !profile.patterns.isEmpty {
-                            NavigationLink {
-                                ProfileDetailView(profile: profile, editingDestination: $editingDestination)
-                            } label: {
-                                ProfileOverviewSection(title: "Patterns", showsChevron: true) {
-                                    ProfileObservationRows(values: Array(profile.patterns.prefix(2)))
-                                }
-                            }
-                            .buttonStyle(.plain)
-                        }
-
-                        if !profile.strengths.isEmpty {
-                            NavigationLink {
-                                ProfileDetailView(profile: profile, editingDestination: $editingDestination)
-                            } label: {
-                                ProfileOverviewSection(title: "Strengths", showsChevron: true) {
-                                    ProfileObservationRows(values: Array(profile.strengths.prefix(2)))
-                                }
-                            }
-                            .buttonStyle(.plain)
-                        }
-
-                        if !profile.challenges.isEmpty {
-                            NavigationLink {
-                                ProfileDetailView(profile: profile, editingDestination: $editingDestination)
-                            } label: {
-                                ProfileOverviewSection(title: "Challenges", showsChevron: true) {
-                                    ProfileObservationRows(values: Array(profile.challenges.prefix(2)))
-                                }
-                            }
-                            .buttonStyle(.plain)
-                        }
+                    } else {
+                        placeholder
                     }
-                    .padding(.horizontal, 18)
-                    .padding(.bottom, 24)
                 }
-                .scrollIndicators(.hidden)
-            } else {
-                ContentUnavailableView(
-                    "Your profile is taking shape",
-                    systemImage: "person.crop.circle",
-                    description: Text("Complete a reflection to begin building a clearer picture of yourself.")
-                )
+
+                editableSection(.biography) {
+                    if let profile, !profile.biography.isEmpty {
+                        Text(profile.biography)
+                            .font(.body)
+                            .lineSpacing(6)
+                    } else {
+                        placeholder
+                    }
+                }
+
+                editableSection(.values) {
+                    if let profile, !profile.matters.isEmpty {
+                        ProfileFlowLayout(spacing: 8) {
+                            ForEach(Array(profile.matters.enumerated()), id: \.offset) { _, value in
+                                Text(value)
+                                    .font(.subheadline.weight(.medium))
+                                    .padding(.horizontal, 14)
+                                    .padding(.vertical, 8)
+                                    .overlay {
+                                        Capsule().strokeBorder(.primary.opacity(0.2), lineWidth: 1)
+                                    }
+                            }
+                        }
+                    } else {
+                        placeholder
+                    }
+                }
+
+                editableSection(.goals) {
+                    if let profile, !profile.goals.isEmpty {
+                        VStack(alignment: .leading, spacing: 18) {
+                            ForEach(Array(profile.goals.enumerated()), id: \.offset) { _, goal in
+                                observationRow {
+                                    Text(goal)
+                                        .font(.subheadline)
+                                        .lineSpacing(4)
+                                }
+                            }
+                        }
+                    } else {
+                        placeholder
+                    }
+                }
+
+                editableSection(.patterns) {
+                    observations(profile?.patterns ?? [])
+                }
+                editableSection(.strengths) {
+                    observations(profile?.strengths ?? [])
+                }
+                editableSection(.challenges) {
+                    observations(profile?.challenges ?? [])
+                }
+                editableSection(.belief) {
+                    if let profile, !profile.belief.isEmpty {
+                        Text(profile.belief)
+                            .font(.body)
+                            .lineSpacing(6)
+                    } else {
+                        placeholder
+                    }
+                }
             }
+            .padding(.horizontal, 28)
+            .padding(.top, 24)
+            .padding(.bottom, 40)
         }
+        .scrollIndicators(.hidden)
+        .foregroundStyle(.primary)
         .navigationTitle("Me")
+        .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $editingDestination) { destination in
             ProfileSectionEditorView(profile: destination.profile, section: destination.section)
         }
     }
 
-    private func chapterCard(profile: ReflectionProfile) -> some View {
-        NavigationLink {
-            ProfileDetailView(profile: profile, editingDestination: $editingDestination)
-        } label: {
-            HStack(alignment: .top, spacing: 12) {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("Current Chapter")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                    if !profile.chapter.isEmpty {
-                        Text(profile.chapter)
-                            .font(.title3.weight(.semibold))
-                    }
-                    if !profile.chapterDetail.isEmpty {
-                        Text(profile.chapterDetail)
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
+    private var placeholder: some View {
+        Text("Tap to add")
+            .font(.subheadline)
+    }
 
-                Image(systemName: "chevron.right")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                    .padding(.top, 3)
+    private func editableSection<Content: View>(
+        _ section: ProfileSection,
+        @ViewBuilder content: () -> Content
+    ) -> some View {
+        Button {
+            let editingProfile: ReflectionProfile
+            if let profile {
+                editingProfile = profile
+            } else {
+                editingProfile = ReflectionProfile()
             }
+            editingDestination = ProfileEditingDestination(profile: editingProfile, section: section)
+        } label: {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack {
+                    Text(section.title).font(.title3.weight(.semibold))
+                    Spacer()
+                    Image(systemName: "chevron.right").font(.caption.weight(.medium))
+                }
+                content()
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             .foregroundStyle(.primary)
-            .padding(18)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 18))
-            .overlay {
-                RoundedRectangle(cornerRadius: 18)
-                    .stroke(Color.primary.opacity(0.12), lineWidth: 1)
-            }
+            .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .padding(.bottom, 4)
-    }
-}
-
-private struct ProfileDetailView: View {
-    let profile: ReflectionProfile
-    @Binding var editingDestination: ProfileEditingDestination?
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                ProfileDetailSection(title: "Who I Am", edit: { edit(.biography) }) {
-                    Text(profile.biography)
-                        .foregroundStyle(.secondary)
-                }
-
-                ProfileDetailSection(title: "Current Chapter", edit: { edit(.chapter) }) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        if !profile.chapter.isEmpty {
-                            Text(profile.chapter)
-                                .font(.title3.weight(.semibold))
-                        }
-                        if !profile.chapterDetail.isEmpty {
-                            Text(profile.chapterDetail)
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        if profile.chapter.isEmpty && profile.chapterDetail.isEmpty {
-                            Text("Nothing added yet.")
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                    .padding(16)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
-                }
-
-                ProfileDetailSection(title: "Core Values", edit: { edit(.values) }) {
-                    ProfileFlowLayout(spacing: 8) {
-                        ForEach(profile.matters, id: \.self) { value in
-                            ProfileTag(value: value)
-                        }
-                    }
-                }
-
-                ProfileDetailSection(title: "Goals", edit: { edit(.goals) }) {
-                    ProfileGoals(profile: profile)
-                }
-
-                ProfileDetailSection(title: "Patterns", edit: { edit(.patterns) }) {
-                    ProfileObservationRows(values: profile.patterns)
-                }
-
-                ProfileDetailSection(title: "Strengths", edit: { edit(.strengths) }) {
-                    ProfileObservationRows(values: profile.strengths)
-                }
-
-                ProfileDetailSection(title: "Challenges", edit: { edit(.challenges) }) {
-                    ProfileObservationRows(values: profile.challenges)
-                }
-
-                ProfileDetailSection(title: "Beliefs & Philosophy", edit: { edit(.belief) }) {
-                    if !profile.belief.isEmpty {
-                        HStack(alignment: .top, spacing: 14) {
-                            Image(systemName: "quote.opening")
-                                .font(.title2.weight(.semibold))
-                                .foregroundStyle(.secondary)
-                            Text(profile.belief)
-                                .font(.body.italic())
-                                .foregroundStyle(.secondary)
-                                .frame(maxWidth: .infinity, alignment: .center)
-                                .multilineTextAlignment(.center)
-                        }
-                        .padding(16)
-                        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14))
-                    } else {
-                        Text("Nothing added yet.")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-            }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 28)
-        }
-        .scrollIndicators(.hidden)
-        .navigationTitle("Me")
-        .navigationBarTitleDisplayMode(.inline)
+        .accessibilityIdentifier("profile.section." + section.rawValue)
     }
 
-    private func edit(_ section: ProfileSection) {
-        editingDestination = ProfileEditingDestination(profile: profile, section: section)
-    }
-}
-
-private struct ProfileOverviewSection<Content: View>: View {
-    let title: LocalizedStringKey
-    var trailingTitle: LocalizedStringKey?
-    var showsChevron = false
-    @ViewBuilder let content: Content
-
-    init(
-        title: LocalizedStringKey,
-        trailingTitle: LocalizedStringKey? = nil,
-        showsChevron: Bool = false,
-        @ViewBuilder content: () -> Content
-    ) {
-        self.title = title
-        self.trailingTitle = trailingTitle
-        self.showsChevron = showsChevron
-        self.content = content()
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    Text(title).font(.headline)
-                    Spacer()
-                    if let trailingTitle {
-                        Text(trailingTitle).font(.subheadline).foregroundStyle(.secondary)
-                    }
-                    if showsChevron {
-                        Image(systemName: "chevron.right")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                content
-            }
-            .padding(.vertical, 18)
-            Divider()
-        }
-    }
-}
-
-private struct ProfileDetailSection<Content: View>: View {
-    let title: LocalizedStringKey
-    var trailingTitle: LocalizedStringKey?
-    var edit: (() -> Void)?
-    @ViewBuilder let content: Content
-
-    init(
-        title: LocalizedStringKey,
-        trailingTitle: LocalizedStringKey? = nil,
-        edit: (() -> Void)? = nil,
-        @ViewBuilder content: () -> Content
-    ) {
-        self.title = title
-        self.trailingTitle = trailingTitle
-        self.edit = edit
-        self.content = content()
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack {
-                    Text(title).font(.headline)
-                    Spacer()
-                    if let trailingTitle {
-                        Text(trailingTitle).font(.subheadline).foregroundStyle(.secondary)
-                    }
-                    if let edit {
-                        Button("Edit", action: edit)
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                content
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .padding(.vertical, 20)
-            Divider()
-        }
-    }
-}
-
-private struct ProfileGoals: View {
-    let profile: ReflectionProfile
-
-    var body: some View {
-        VStack(spacing: 10) {
-            ForEach(Array(profile.goals.enumerated()), id: \.offset) { index, goal in
-                HStack(spacing: 10) {
-                    Circle()
-                        .fill(Color.secondary)
-                        .frame(width: 6, height: 6)
-                    Text(goal)
-                        .font(.subheadline)
-                    Spacer(minLength: 12)
-                    if profile.goalHorizons.indices.contains(index) {
-                        Text(profile.goalHorizons[index])
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-            }
-        }
-    }
-}
-
-private struct ProfileObservationRows: View {
-    let values: [String]
-
-    var body: some View {
+    @ViewBuilder
+    private func observations(_ values: [String]) -> some View {
         if values.isEmpty {
-            Text("Nothing added yet.")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+            placeholder
         } else {
-            VStack(alignment: .leading, spacing: 10) {
-                ForEach(values, id: \.self) { value in
-                    HStack(alignment: .top, spacing: 10) {
-                        Circle()
-                            .fill(Color.secondary)
-                            .frame(width: 5, height: 5)
-                            .padding(.top, 7)
+            VStack(alignment: .leading, spacing: 16) {
+                ForEach(Array(values.enumerated()), id: \.offset) { _, value in
+                    observationRow {
                         Text(value)
                             .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
+                            .lineSpacing(4)
                     }
                 }
             }
         }
     }
-}
 
-private struct ProfileTag: View {
-    let value: String
-
-    var body: some View {
-        Text(value)
-            .font(.caption)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 7)
-            .background(Color(.secondarySystemFill), in: Capsule())
+    private func observationRow<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Text("•")
+                .font(.subheadline)
+                .frame(width: 8)
+                .accessibilityHidden(true)
+            content()
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 }
 
 private struct ProfileSectionEditorView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
     let profile: ReflectionProfile
     let section: ProfileSection
     @State private var draft: String
@@ -510,6 +296,9 @@ private struct ProfileSectionEditorView: View {
             profile.challenges = lines
         case .belief:
             profile.belief = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        if profile.modelContext == nil {
+            modelContext.insert(profile)
         }
         dismiss()
     }

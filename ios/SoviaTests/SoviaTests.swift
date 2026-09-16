@@ -5,10 +5,23 @@
 //  Created by Bruce Huang on 2026/9/11.
 //
 
+import Foundation
 import Testing
 @testable import Sovia
 
 struct SoviaTests {
+
+    @MainActor @Test func profileContextIncludesGoalsWithoutTimeClassification() throws {
+        let profile = ReflectionProfile()
+        profile.goals = ["Create meaningful work"]
+        let data = try JSONEncoder().encode(SessionProfileContext(profile: profile))
+        let context = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        #expect(context["goals"] as? [String] == profile.goals)
+        #expect(Set(context.keys) == [
+            "biography", "chapter", "chapter_detail", "matters", "goals", "belief",
+            "patterns", "strengths", "challenges", "tensions"
+        ])
+    }
 
     @MainActor @Test func emptyRecognitionResultPreservesWords() {
         let speech = SpeechInput()

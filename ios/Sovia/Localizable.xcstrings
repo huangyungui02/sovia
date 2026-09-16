@@ -323,6 +323,7 @@
       }
     },
     "Complete a reflection to begin building a clearer picture of yourself." : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -789,17 +790,6 @@
         }
       }
     },
-    "Long-term goals" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "长期目标"
-          }
-        }
-      }
-    },
     "Mark complete" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -923,6 +913,7 @@
       }
     },
     "Nothing added yet." : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -1296,6 +1287,16 @@
         }
       }
     },
+    "Tap to add" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点添加"
+          }
+        }
+      }
+    },
     "The coach could not respond." : {
       "localizations" : {
         "zh-Hans" : {
@@ -1511,6 +1512,7 @@
       }
     },
     "Your profile is taking shape" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {

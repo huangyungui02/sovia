@@ -29,7 +29,6 @@ struct SessionProfileContext: Encodable {
     let chapterDetail: String
     let matters: [String]
     let goals: [String]
-    let goalHorizons: [String]
     let belief: String
     let patterns: [String]
     let strengths: [String]
@@ -42,7 +41,6 @@ struct SessionProfileContext: Encodable {
         chapterDetail = profile.chapterDetail
         matters = profile.matters
         goals = profile.goals
-        goalHorizons = profile.goalHorizons
         belief = profile.belief
         patterns = profile.patterns
         strengths = profile.strengths
@@ -53,7 +51,6 @@ struct SessionProfileContext: Encodable {
     enum CodingKeys: String, CodingKey {
         case biography, chapter, matters, goals, belief, patterns, strengths, challenges, tensions
         case chapterDetail = "chapter_detail"
-        case goalHorizons = "goal_horizons"
     }
 }
 
