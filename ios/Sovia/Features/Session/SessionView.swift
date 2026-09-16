@@ -36,13 +36,14 @@ struct SessionView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
-                progress
+                if isOnboarding { progress }
                 conversation
             }
-            .padding(.horizontal, 24)
-            .padding(.top, 16)
+            .padding(.horizontal, 28)
+            .padding(.top, 24)
             .padding(.bottom, 32)
         }
+        .scrollIndicators(.hidden)
         .scrollDismissesKeyboard(.interactively)
         .safeAreaInset(edge: .bottom) { controls }
         .navigationTitle(isOnboarding ? String(localized: "Getting to know yourself") : String(localized: "Reflection"))
@@ -66,20 +67,22 @@ struct SessionView: View {
     }
 
     private var progress: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline) {
                 if isOnboarding {
                     Text("Who you are, what you want, and where you are now")
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.primary)
                 }
                 Spacer()
                 Text(step <= 6 ? "\(step) / 6" : "\(step)")
                     .font(.subheadline.monospacedDigit())
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.primary)
             }
-            ProgressView(value: min(Double(step), 6), total: 6)
-                .tint(.primary)
+            if isOnboarding {
+                ProgressView(value: min(Double(step), 6), total: 6)
+                    .tint(.primary)
+            }
         }
     }
 
@@ -111,66 +114,40 @@ struct SessionView: View {
     }
 
     private var coachResponse: some View {
-        VStack(alignment: .leading, spacing: 24) {
-            if !lastPrompt.isEmpty && !(isOnboarding && lastPrompt == startingPrompt) {
-                VStack(alignment: .leading, spacing: 7) {
-                    Text("You")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.tertiary)
-                    Text(lastPrompt)
-                        .font(.body)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-
+        VStack(alignment: .leading, spacing: 32) {
             if response.isEmpty {
                 HStack(spacing: 10) {
                     ProgressView()
                     Text("Thinking with you…")
-                        .foregroundStyle(.secondary)
+                        .font(.subheadline)
+                        .foregroundStyle(.primary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.vertical, 24)
             } else {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("A question to sit with")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.tertiary)
-                    Text(formattedResponse)
-                        .font(.body)
-                        .lineSpacing(7)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .textSelection(.enabled)
-                }
+                Text(formattedResponse)
+                    .font(.title3)
+                    .lineSpacing(8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .textSelection(.enabled)
+                    .foregroundStyle(.primary)
             }
 
-            if phase == .ready {
-                VStack(alignment: .leading, spacing: 12) {
+            if phase == .ready && !options.isEmpty {
+                VStack(alignment: .leading, spacing: 14) {
                     Text("What feels closest?")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(.secondary)
 
-                    ForEach(options, id: \.self) { option in
-                        answerButton(option)
-                    }
-                }
-
-                TextField("Share my own thoughts…", text: $note, axis: .vertical)
-                    .lineLimit(2...6)
-                    .focused($isNoteFocused)
-                    .onChange(of: note) { _, newValue in
-                        if !newValue.isEmpty {
-                            selectedAnswer = nil
+                    VStack(spacing: 0) {
+                        ForEach(Array(options.enumerated()), id: \.offset) { _, option in
+                            answerButton(option)
                         }
                     }
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 15)
-                    .background(.background, in: RoundedRectangle(cornerRadius: 18))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 18)
-                            .stroke(Color.primary.opacity(0.12), lineWidth: 1)
-                    }
+                }
             }
+            if phase == .ready { customAnswerInput }
         }
     }
 
@@ -180,58 +157,74 @@ struct SessionView: View {
             note = ""
             isNoteFocused = false
         } label: {
-            Text(answer)
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .font(.body)
-                .foregroundStyle(selectedAnswer == answer ? Color(.systemBackground) : Color.primary)
-                .padding(.horizontal, 18)
-                .padding(.vertical, 16)
-                .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
-                .background(selectedAnswer == answer ? Color.primary : Color.clear, in: RoundedRectangle(cornerRadius: 18))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 18)
-                        .stroke(
-                            selectedAnswer == answer ? Color.primary : Color.primary.opacity(0.14),
-                            lineWidth: 1
-                        )
-                }
-                .contentShape(.rect)
+            HStack(alignment: .firstTextBaseline, spacing: 14) {
+                Image(systemName: selectedAnswer == answer ? "checkmark.circle.fill" : "circle")
+                    .font(.subheadline)
+                    .accessibilityHidden(true)
+                Text(answer)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .font(.subheadline)
+                    .lineSpacing(4)
+            }
+            .foregroundStyle(.primary)
+            .padding(.vertical, 14)
+            .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+            .contentShape(.rect)
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(selectedAnswer == answer ? .isSelected : [])
+    }
+
+    private var customAnswerInput: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            TextField("Share my own thoughts…", text: $note, axis: .vertical)
+                .font(.body)
+                .lineLimit(2...6)
+                .focused($isNoteFocused)
+                .onChange(of: note) { _, newValue in
+                    if !newValue.isEmpty { selectedAnswer = nil }
+                }
+                .accessibilityIdentifier("session.input")
+        }
     }
 
     private var controls: some View {
         GlassEffectContainer(spacing: 12) {
             HStack(spacing: 12) {
                 Button {
+                    isNoteFocused = false
                     Task { await endSession() }
                 } label: {
-                    Label("End", systemImage: "xmark")
-                        .labelStyle(.titleAndIcon)
-                        .frame(minWidth: 72)
+                    Text("End")
+                        .font(.subheadline.weight(.medium))
+                        .frame(minWidth: 64, minHeight: 44)
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(.plain)
+                .foregroundStyle(.primary)
                 .disabled(phase != .ready)
 
                 Spacer(minLength: 20)
 
                 Button {
+                    isNoteFocused = false
                     Task { await send(currentAnswer) }
                 } label: {
                     Label("Next", systemImage: "arrow.right")
                         .labelStyle(.titleAndIcon)
-                        .frame(minWidth: 96)
-                        .foregroundStyle(Color(.systemBackground))
+                        .font(.subheadline.weight(.semibold))
+                        .frame(minWidth: 104, minHeight: 44)
                 }
-                .buttonStyle(.glassProminent)
-                .tint(.primary)
+                .buttonStyle(.glass)
+                .buttonBorderShape(.capsule)
                 .disabled(phase != .ready || currentAnswer.isEmpty)
             }
         }
-        .padding(.horizontal, 24)
-        .padding(.vertical, 10)
+        .padding(.horizontal, 28)
+        .padding(.top, 16)
+        .padding(.bottom, 12)
+        .background(.background)
     }
 
     private var formattedResponse: AttributedString {
@@ -247,6 +240,23 @@ struct SessionView: View {
         let customAnswer = note.trimmingCharacters(in: .whitespacesAndNewlines)
         return customAnswer.isEmpty ? selectedAnswer ?? "" : customAnswer
     }
+
+    #if DEBUG
+    fileprivate static func preview(loading: Bool) -> SessionView {
+        var view = SessionView(startingPrompt: "I'm facing a decision")
+        view._hasStarted = State(initialValue: true)
+        view._lastPrompt = State(initialValue: "I want to make a change, but I'm not sure where to start.")
+        view._response = State(initialValue: loading ? "" : "You don't have to decide everything at once.\n\n**What matters most to you about making this change?**")
+        view._options = State(initialValue: [
+            "Having more freedom in my everyday life",
+            "Doing something that feels meaningful",
+            "Finding room to grow, even if the next step is small",
+        ])
+        view._selectedAnswer = State(initialValue: loading ? nil : "Doing something that feels meaningful")
+        view._phase = State(initialValue: loading ? .loading : .ready)
+        return view
+    }
+    #endif
 
     @MainActor
     private func send(_ message: String) async {
@@ -438,9 +448,18 @@ private struct ActionConfirmationView: View {
     }
 }
 
-#Preview {
+#if DEBUG
+#Preview("Reflection") {
     NavigationStack {
-        SessionView(startingPrompt: "I'm facing a decision")
+        SessionView.preview(loading: false)
     }
-    .modelContainer(for: [ActionItem.self, MemoryEntry.self], inMemory: true)
+    .modelContainer(for: [ActionItem.self, MemoryEntry.self, ReflectionProfile.self], inMemory: true)
 }
+
+#Preview("Thinking") {
+    NavigationStack {
+        SessionView.preview(loading: true)
+    }
+    .modelContainer(for: [ActionItem.self, MemoryEntry.self, ReflectionProfile.self], inMemory: true)
+}
+#endif
