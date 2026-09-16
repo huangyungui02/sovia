@@ -13,6 +13,18 @@ private enum ProfileSection: String, Identifiable {
 
     var id: Self { self }
 
+    var symbol: String {
+        switch self {
+        case .biography: "person.crop.circle"
+        case .chapter: "book.closed"
+        case .values: "heart"
+        case .goals: "scope"
+        case .patterns: "arrow.triangle.2.circlepath"
+        case .strengths: "sparkles"
+        case .challenges: "flag"
+        }
+    }
+
     var title: LocalizedStringKey {
         switch self {
         case .biography: "Who I Am"
@@ -47,7 +59,7 @@ struct ProfileView: View {
                         VStack(alignment: .leading, spacing: 14) {
                             if !profile.chapter.isEmpty {
                                 Text(profile.chapter)
-                                    .font(.title2.weight(.medium))
+                                    .font(.body.weight(.medium))
                             }
                             if !profile.chapterDetail.isEmpty {
                                 Text(profile.chapterDetail)
@@ -146,7 +158,11 @@ struct ProfileView: View {
             editingDestination = ProfileEditingDestination(profile: editingProfile, section: section)
         } label: {
             VStack(alignment: .leading, spacing: 14) {
-                HStack {
+                HStack(spacing: 10) {
+                    Image(systemName: section.symbol)
+                        .font(.body.weight(.medium))
+                        .frame(width: 24)
+                        .accessibilityHidden(true)
                     Text(section.title).font(.title3.weight(.semibold))
                     Spacer()
                     Image(systemName: "chevron.right").font(.caption.weight(.medium))
