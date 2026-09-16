@@ -1095,6 +1095,16 @@
     "Sovia" : {
 
     },
+    "Speak" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "说一说"
+          }
+        }
+      }
+    },
     "Status" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1298,6 +1308,16 @@
         }
       }
     },
+    "Write" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写一写"
+          }
+        }
+      }
+    },
     "You" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1324,6 +1344,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的反思会显示在这里。"
+          }
+        }
+      }
+    },
+    "Guide me through today's reflection, one question at a time. Start with something that mattered most to me today." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请带我进行今日反思，一次问一个问题，先从今天最让我在意的一件事开始。"
+          }
+        }
+      }
+    },
+    "Start reflection" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开始反思"
+          }
+        }
+      }
+    },
+    "Tap the microphone on your keyboard to dictate your thoughts, or type them directly." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点击键盘上的麦克风，使用系统听写说出你的想法；也可以直接输入。"
           }
         }
       }

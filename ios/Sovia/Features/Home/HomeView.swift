@@ -1,22 +1,30 @@
 import SwiftUI
 
 struct HomeView: View {
-    @State private var explorationText = ""
     @State private var submittedPrompt = ""
     @State private var isSessionPresented = false
-    @FocusState private var isExplorationFocused: Bool
+    @State private var inputMode: ReflectionInputMode?
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 greeting
-                explorationInput
                 promptList
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
         }
+        .safeAreaInset(edge: .bottom) { reflectionActions }
         .navigationTitle("Sovia")
+        .sheet(item: $inputMode, onDismiss: {
+            if !submittedPrompt.isEmpty {
+                isSessionPresented = true
+            }
+        }) { mode in
+            ReflectionInputSheet(mode: mode) { prompt in
+                submittedPrompt = prompt
+            }
+        }
         .navigationDestination(isPresented: $isSessionPresented) {
             SessionView(startingPrompt: submittedPrompt)
         }
@@ -31,44 +39,49 @@ struct HomeView: View {
         }
     }
 
-    private var explorationInput: some View {
-        ZStack(alignment: .bottomTrailing) {
-            TextField("Ask yourself a braver question…", text: $explorationText, axis: .vertical)
-                .textInputAutocapitalization(.sentences)
-                .lineLimit(3...)
-                .submitLabel(.go)
-                .onSubmit(startSession)
-                .focused($isExplorationFocused)
-                .padding(.trailing, 44)
+    private var reflectionActions: some View {
+        GlassEffectContainer(spacing: 8) {
+            HStack(spacing: 12) {
+                Button {
+                    submittedPrompt = ""
+                    inputMode = .speak
+                } label: {
+                    actionLabel("Speak", icon: "mic")
+                }
+                .buttonStyle(.glass)
 
-            Button(action: startSession) {
-                Image(systemName: "arrow.up")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Color(.systemBackground))
-                    .frame(width: 32, height: 32)
-                    .background(Color.primary, in: Circle())
+                Button {
+                    submittedPrompt = String(localized: "Guide me through today's reflection, one question at a time. Start with something that mattered most to me today.")
+                    isSessionPresented = true
+                } label: {
+                    actionLabel("Reflection", icon: "sparkles")
+                }
+                .buttonStyle(.glass)
+
+                Button {
+                    submittedPrompt = ""
+                    inputMode = .write
+                } label: {
+                    actionLabel("Write", icon: "square.and.pencil")
+                }
+                .buttonStyle(.glass)
             }
-            .buttonStyle(.plain)
-            .disabled(trimmedExplorationText.isEmpty)
-            .opacity(trimmedExplorationText.isEmpty ? 0.35 : 1)
+            .buttonBorderShape(.capsule)
         }
-        .padding(14)
-        .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 18))
-        .overlay {
-            RoundedRectangle(cornerRadius: 18)
-                .stroke(Color.primary.opacity(isExplorationFocused ? 0.42 : 0.16), lineWidth: 1)
-        }
-        .animation(.easeOut(duration: 0.18), value: isExplorationFocused)
+        .padding(.horizontal, 20)
+        .padding(.top, 12)
+        .padding(.bottom, 16)
     }
 
-    private var trimmedExplorationText: String {
-        explorationText.trimmingCharacters(in: .whitespacesAndNewlines)
-    }
-
-    private func startSession() {
-        guard !trimmedExplorationText.isEmpty else { return }
-        submittedPrompt = trimmedExplorationText
-        isSessionPresented = true
+    private func actionLabel(_ title: LocalizedStringKey, icon: String) -> some View {
+        VStack(spacing: 6) {
+            Image(systemName: icon)
+                .font(.body.weight(.medium))
+            Text(title)
+                .font(.caption.weight(.medium))
+        }
+        .frame(maxWidth: .infinity, minHeight: 56)
+        .padding(.vertical, 4)
     }
 
     private var promptList: some View {
@@ -99,6 +112,59 @@ struct HomeView: View {
         .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
     }
 
+}
+
+private enum ReflectionInputMode: String, Identifiable {
+    case speak, write
+
+    var id: String { rawValue }
+    var title: String { self == .speak ? String(localized: "Speak") : String(localized: "Write") }
+}
+
+private struct ReflectionInputSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var text = ""
+    @FocusState private var isFocused: Bool
+
+    let mode: ReflectionInputMode
+    let onSubmit: (String) -> Void
+
+    private var trimmedText: String {
+        text.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    var body: some View {
+        NavigationStack {
+            VStack(alignment: .leading, spacing: 20) {
+                if mode == .speak {
+                    Text("Tap the microphone on your keyboard to dictate your thoughts, or type them directly.")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+                TextField("Ask yourself a braver question…", text: $text, axis: .vertical)
+                    .textInputAutocapitalization(.sentences)
+                    .lineLimit(5...10)
+                    .focused($isFocused)
+                Spacer()
+            }
+            .padding(24)
+            .navigationTitle(mode.title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Start reflection") {
+                        onSubmit(trimmedText)
+                        dismiss()
+                    }
+                    .disabled(trimmedText.isEmpty)
+                }
+            }
+            .task { isFocused = true }
+        }
+    }
 }
 
 #Preview {
