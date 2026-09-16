@@ -123,7 +123,6 @@ enum PreviewData {
             chapterDetail: "Exploring new possibilities, building skills, and getting closer to the life I want.",
             matters: ["Freedom", "Creativity", "Growth", "Meaning", "Positive Impact"],
             goals: ["Build something meaningful", "Improve physical and mental health", "Achieve financial independence"],
-            belief: "Meaning comes from creating something valuable, not just achieving success.",
             patterns: [
                 "I analyze possibilities for a long time before taking a first step.",
                 "When I get real feedback, I make decisions with more confidence.",

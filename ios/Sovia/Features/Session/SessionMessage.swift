@@ -29,7 +29,6 @@ struct SessionProfileContext: Encodable {
     let chapterDetail: String
     let matters: [String]
     let goals: [String]
-    let belief: String
     let patterns: [String]
     let strengths: [String]
     let challenges: [String]
@@ -41,7 +40,6 @@ struct SessionProfileContext: Encodable {
         chapterDetail = profile.chapterDetail
         matters = profile.matters
         goals = profile.goals
-        belief = profile.belief
         patterns = profile.patterns
         strengths = profile.strengths
         challenges = profile.challenges
@@ -49,7 +47,7 @@ struct SessionProfileContext: Encodable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case biography, chapter, matters, goals, belief, patterns, strengths, challenges, tensions
+        case biography, chapter, matters, goals, patterns, strengths, challenges, tensions
         case chapterDetail = "chapter_detail"
     }
 }
@@ -58,7 +56,6 @@ struct ProfilePatch: Decodable {
     let biography: String?
     let chapter: String?
     let chapterDetail: String?
-    let belief: String?
     let mattersToAdd: [String]
     let goalsToAdd: [String]
     let patternsToAdd: [String]
@@ -67,7 +64,7 @@ struct ProfilePatch: Decodable {
     let tensionsToAdd: [String]
 
     enum CodingKeys: String, CodingKey {
-        case biography, chapter, belief
+        case biography, chapter
         case chapterDetail = "chapter_detail"
         case mattersToAdd = "matters_to_add"
         case goalsToAdd = "goals_to_add"
@@ -82,7 +79,6 @@ struct ProfilePatch: Decodable {
         biography = try values.decodeIfPresent(String.self, forKey: .biography)
         chapter = try values.decodeIfPresent(String.self, forKey: .chapter)
         chapterDetail = try values.decodeIfPresent(String.self, forKey: .chapterDetail)
-        belief = try values.decodeIfPresent(String.self, forKey: .belief)
         mattersToAdd = try values.decodeIfPresent([String].self, forKey: .mattersToAdd) ?? []
         goalsToAdd = try values.decodeIfPresent([String].self, forKey: .goalsToAdd) ?? []
         patternsToAdd = try values.decodeIfPresent([String].self, forKey: .patternsToAdd) ?? []
@@ -92,7 +88,7 @@ struct ProfilePatch: Decodable {
     }
 
     var hasChanges: Bool {
-        [biography, chapter, chapterDetail, belief]
+        [biography, chapter, chapterDetail]
             .contains { !($0?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true) }
             || !mattersToAdd.isEmpty || !goalsToAdd.isEmpty || !patternsToAdd.isEmpty
             || !strengthsToAdd.isEmpty || !challengesToAdd.isEmpty || !tensionsToAdd.isEmpty

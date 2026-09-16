@@ -8,7 +8,6 @@ final class ReflectionProfile {
     var chapterDetail: String
     var matters: [String]
     var goals: [String]
-    var belief: String = ""
     var patterns: [String] = []
     var strengths: [String] = []
     var challenges: [String] = []
@@ -20,7 +19,6 @@ final class ReflectionProfile {
         chapterDetail: String,
         matters: [String],
         goals: [String],
-        belief: String = "",
         patterns: [String] = [],
         strengths: [String] = [],
         challenges: [String] = [],
@@ -31,7 +29,6 @@ final class ReflectionProfile {
         self.chapterDetail = chapterDetail
         self.matters = matters
         self.goals = goals
-        self.belief = belief
         self.patterns = patterns
         self.strengths = strengths
         self.challenges = challenges
@@ -53,9 +50,6 @@ extension ReflectionProfile {
         }
         if let value = patch.chapterDetail?.trimmingCharacters(in: .whitespacesAndNewlines), !value.isEmpty {
             chapterDetail = value
-        }
-        if let value = patch.belief?.trimmingCharacters(in: .whitespacesAndNewlines), !value.isEmpty {
-            belief = value
         }
 
         Self.appendNew(patch.mattersToAdd, to: &matters)

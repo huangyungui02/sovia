@@ -18,9 +18,14 @@ struct SoviaTests {
         let context = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
         #expect(context["goals"] as? [String] == profile.goals)
         #expect(Set(context.keys) == [
-            "biography", "chapter", "chapter_detail", "matters", "goals", "belief",
+            "biography", "chapter", "chapter_detail", "matters", "goals",
             "patterns", "strengths", "challenges", "tensions"
         ])
+    }
+
+    @MainActor @Test func removedBeliefDoesNotCreateAProfileUpdate() throws {
+        let patch = try JSONDecoder().decode(ProfilePatch.self, from: Data(#"{"belief":"Old content"}"#.utf8))
+        #expect(!patch.hasChanges)
     }
 
     @MainActor @Test func emptyRecognitionResultPreservesWords() {

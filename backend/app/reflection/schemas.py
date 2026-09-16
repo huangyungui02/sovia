@@ -9,7 +9,6 @@ class ProfileContext(BaseModel):
     chapter_detail: str = ""
     matters: list[str] = Field(default_factory=list)
     goals: list[str] = Field(default_factory=list)
-    belief: str = ""
     patterns: list[str] = Field(default_factory=list)
     strengths: list[str] = Field(default_factory=list)
     challenges: list[str] = Field(default_factory=list)
@@ -26,7 +25,6 @@ class ProfilePatch(BaseModel):
     biography: str | None = Field(default=None, description="Only if the user clearly described who they are")
     chapter: str | None = Field(default=None, description="A short current-chapter title, only if supported")
     chapter_detail: str | None = Field(default=None, description="What the user is currently doing, only if supported")
-    belief: str | None = Field(default=None, description="A belief explicitly expressed by the user")
     matters_to_add: list[str] = Field(default_factory=list, max_length=5)
     goals_to_add: list[str] = Field(default_factory=list, max_length=5)
     patterns_to_add: list[str] = Field(default_factory=list, max_length=5)

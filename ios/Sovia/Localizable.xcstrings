@@ -31,16 +31,6 @@
     "•" : {
 
     },
-    "A belief that guides you" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "一条指引你的信念"
-          }
-        }
-      }
-    },
     "A question to sit with" : {
       "localizations" : {
         "zh-Hans" : {
@@ -229,16 +219,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "返回"
-          }
-        }
-      }
-    },
-    "Beliefs & Philosophy" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "信念与人生哲学"
           }
         }
       }

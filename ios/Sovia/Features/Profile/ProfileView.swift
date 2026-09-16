@@ -10,7 +10,6 @@ private enum ProfileSection: String, Identifiable {
     case patterns
     case strengths
     case challenges
-    case belief
 
     var id: Self { self }
 
@@ -23,7 +22,6 @@ private enum ProfileSection: String, Identifiable {
         case .patterns: "Patterns"
         case .strengths: "Strengths"
         case .challenges: "Challenges"
-        case .belief: "Beliefs & Philosophy"
         }
     }
 }
@@ -114,15 +112,6 @@ struct ProfileView: View {
                 }
                 editableSection(.challenges) {
                     observations(profile?.challenges ?? [])
-                }
-                editableSection(.belief) {
-                    if let profile, !profile.belief.isEmpty {
-                        Text(profile.belief)
-                            .font(.body)
-                            .lineSpacing(6)
-                    } else {
-                        placeholder
-                    }
                 }
             }
             .padding(.horizontal, 28)
@@ -253,9 +242,6 @@ private struct ProfileSectionEditorView: View {
                         .lineLimit(2...6)
                 case .values, .goals, .patterns, .strengths, .challenges:
                     itemEditor
-                case .belief:
-                    TextField("A belief that guides you", text: $draft, axis: .vertical)
-                        .lineLimit(2...6)
                 }
             }
             .navigationTitle(section.title)
@@ -312,7 +298,6 @@ private struct ProfileSectionEditorView: View {
         case .biography: profile.biography
         case .chapter: profile.chapter
         case .values, .goals, .patterns, .strengths, .challenges: ""
-        case .belief: profile.belief
         }
     }
 
@@ -333,8 +318,6 @@ private struct ProfileSectionEditorView: View {
             profile.strengths = itemValues
         case .challenges:
             profile.challenges = itemValues
-        case .belief:
-            profile.belief = draft.trimmingCharacters(in: .whitespacesAndNewlines)
         }
         if profile.modelContext == nil {
             modelContext.insert(profile)

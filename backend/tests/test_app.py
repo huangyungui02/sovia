@@ -56,6 +56,12 @@ class FakeModel:
 
 
 class AppTests(unittest.TestCase):
+    def test_removed_belief_is_ignored_in_legacy_payloads_and_absent_from_schemas(self) -> None:
+        for schema in (ProfileContext, ProfilePatch):
+            payload = schema.model_validate({"belief": "Old content"}).model_dump()
+            self.assertNotIn("belief", payload)
+            self.assertNotIn("belief", schema.model_json_schema()["properties"])
+
     def test_profile_goals_have_no_time_classification(self) -> None:
         profile = ProfileContext.model_validate({
             "goals": ["Create meaningful work"],
@@ -92,6 +98,7 @@ class AppTests(unittest.TestCase):
                 self.assertEqual(summary.json()["memory"]["category"], "Self")
                 self.assertEqual(summary.json()["actions"][0]["due_in_days"], 2)
                 self.assertEqual(summary.json()["profile_patch"]["matters_to_add"], ["Freedom"])
+                self.assertNotIn("belief", summary.json()["profile_patch"])
                 self.assertEqual(
                     set(summary.json()["actions"][0]),
                     {"title", "due_in_days"},

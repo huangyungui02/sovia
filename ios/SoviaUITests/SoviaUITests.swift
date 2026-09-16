@@ -33,12 +33,13 @@ final class SoviaUITests: XCTestCase {
         let me = app.tabBars.buttons["Me"]
         XCTAssertTrue(me.waitForExistence(timeout: 10))
         me.tap()
+        XCTAssertFalse(app.buttons["profile.section.belief"].exists)
 
         let sections = [
             ("chapter", "Current Chapter"), ("biography", "Who I Am"),
             ("values", "Core Values"), ("goals", "Goals"),
             ("patterns", "Patterns"), ("strengths", "Strengths"),
-            ("challenges", "Challenges"), ("belief", "Beliefs & Philosophy"),
+            ("challenges", "Challenges"),
         ]
         for (section, title) in sections {
             let button = app.buttons["profile.section." + section]
