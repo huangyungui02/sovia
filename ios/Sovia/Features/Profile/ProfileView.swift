@@ -1,3 +1,4 @@
+import Observation
 import SwiftData
 import SwiftUI
 
@@ -202,6 +203,16 @@ struct ProfileView: View {
     }
 }
 
+@Observable
+private final class ProfileItemDraft: Identifiable {
+    let id = UUID()
+    var text: String
+
+    init(text: String) {
+        self.text = text
+    }
+}
+
 private struct ProfileSectionEditorView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
@@ -209,12 +220,24 @@ private struct ProfileSectionEditorView: View {
     let section: ProfileSection
     @State private var draft: String
     @State private var chapterDetailDraft: String
+    @State private var items: [ProfileItemDraft]
+    @FocusState private var focusedItem: UUID?
 
     init(profile: ReflectionProfile, section: ProfileSection) {
         self.profile = profile
         self.section = section
         _draft = State(initialValue: Self.initialDraft(for: section, profile: profile))
         _chapterDetailDraft = State(initialValue: profile.chapterDetail)
+        let values: [String]
+        switch section {
+        case .values: values = profile.matters
+        case .goals: values = profile.goals
+        case .patterns: values = profile.patterns
+        case .strengths: values = profile.strengths
+        case .challenges: values = profile.challenges
+        default: values = []
+        }
+        _items = State(initialValue: values.map { ProfileItemDraft(text: $0) })
     }
 
     var body: some View {
@@ -228,24 +251,11 @@ private struct ProfileSectionEditorView: View {
                     TextField("Chapter", text: $draft)
                     TextField("Description", text: $chapterDetailDraft, axis: .vertical)
                         .lineLimit(2...6)
-                case .values:
-                    TextField("Comma-separated values", text: $draft, axis: .vertical)
-                        .lineLimit(2...8)
-                case .goals:
-                    TextField("One goal per line", text: $draft, axis: .vertical)
-                        .lineLimit(3...8)
+                case .values, .goals, .patterns, .strengths, .challenges:
+                    itemEditor
                 case .belief:
                     TextField("A belief that guides you", text: $draft, axis: .vertical)
                         .lineLimit(2...6)
-                case .patterns:
-                    TextField("One pattern per line", text: $draft, axis: .vertical)
-                        .lineLimit(2...8)
-                case .strengths:
-                    TextField("One strength per line", text: $draft, axis: .vertical)
-                        .lineLimit(2...8)
-                case .challenges:
-                    TextField("One challenge per line", text: $draft, axis: .vertical)
-                        .lineLimit(2...8)
                 }
             }
             .navigationTitle(section.title)
@@ -261,15 +271,47 @@ private struct ProfileSectionEditorView: View {
         }
     }
 
+    private var itemEditor: some View {
+        Section {
+            ForEach(items) { item in
+                @Bindable var item = item
+                HStack(alignment: .top, spacing: 12) {
+                    TextField("Item", text: $item.text, axis: .vertical)
+                        .lineLimit(1...6)
+                        .focused($focusedItem, equals: item.id)
+                        .padding(.vertical, 10)
+                        .accessibilityIdentifier("profile.item." + item.id.uuidString)
+                    Button {
+                        if focusedItem == item.id { focusedItem = nil }
+                        items.removeAll { $0.id == item.id }
+                    } label: {
+                        Image(systemName: "minus.circle")
+                            .frame(width: 44, height: 44)
+                    }
+                    .buttonStyle(.borderless)
+                    .foregroundStyle(.primary)
+                    .accessibilityLabel("Delete item")
+                    .accessibilityIdentifier("profile.delete." + item.id.uuidString)
+                }
+            }
+            Button {
+                let item = ProfileItemDraft(text: "")
+                items.append(item)
+                focusedItem = item.id
+            } label: {
+                Label("Add item", systemImage: "plus")
+                    .frame(minHeight: 44)
+            }
+            .foregroundStyle(.primary)
+            .accessibilityIdentifier("profile.addItem")
+        }
+    }
+
     private static func initialDraft(for section: ProfileSection, profile: ReflectionProfile) -> String {
         switch section {
         case .biography: profile.biography
         case .chapter: profile.chapter
-        case .values: profile.matters.joined(separator: ", ")
-        case .goals: profile.goals.joined(separator: "\n")
-        case .patterns: profile.patterns.joined(separator: "\n")
-        case .strengths: profile.strengths.joined(separator: "\n")
-        case .challenges: profile.challenges.joined(separator: "\n")
+        case .values, .goals, .patterns, .strengths, .challenges: ""
         case .belief: profile.belief
         }
     }
@@ -282,18 +324,15 @@ private struct ProfileSectionEditorView: View {
             profile.chapter = draft.trimmingCharacters(in: .whitespacesAndNewlines)
             profile.chapterDetail = chapterDetailDraft.trimmingCharacters(in: .whitespacesAndNewlines)
         case .values:
-            profile.matters = draft
-                .split(separator: ",")
-                .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-                .filter { !$0.isEmpty }
+            profile.matters = itemValues
         case .goals:
-            profile.goals = lines
+            profile.goals = itemValues
         case .patterns:
-            profile.patterns = lines
+            profile.patterns = itemValues
         case .strengths:
-            profile.strengths = lines
+            profile.strengths = itemValues
         case .challenges:
-            profile.challenges = lines
+            profile.challenges = itemValues
         case .belief:
             profile.belief = draft.trimmingCharacters(in: .whitespacesAndNewlines)
         }
@@ -303,10 +342,9 @@ private struct ProfileSectionEditorView: View {
         dismiss()
     }
 
-    private var lines: [String] {
-        draft
-            .split(whereSeparator: \.isNewline)
-            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+    private var itemValues: [String] {
+        items
+            .map { $0.text.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
     }
 }

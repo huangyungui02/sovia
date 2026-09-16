@@ -52,15 +52,32 @@ final class SoviaUITests: XCTestCase {
             XCTAssertTrue(app.navigationBars[title].waitForExistence(timeout: 3))
             XCTAssertTrue(app.buttons["Save"].exists, "A section must open its editor directly")
 
-            if section == "patterns" || section == "strengths" || section == "challenges" {
-                let field = app.textViews.firstMatch.exists ? app.textViews.firstMatch : app.textFields.firstMatch
-                XCTAssertTrue(field.exists)
-                field.tap()
-                field.typeText("\nFirst UI regression " + section + "\nSecond UI regression " + section)
+            if ["values", "goals", "patterns", "strengths", "challenges"].contains(section) {
+                let deleteButtons = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'profile.delete.'"))
+                while deleteButtons.count > 0 {
+                    deleteButtons.firstMatch.tap()
+                }
+                let fields = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'profile.item.'"))
+                for prefix in ["First", "Second", "Deleted"] {
+                    let add = app.buttons["profile.addItem"]
+                    for _ in 0..<8 {
+                        if add.isHittable { break }
+                        app.swipeUp()
+                    }
+                    add.tap()
+                    let field = fields.element(boundBy: fields.count - 1)
+                    XCTAssertTrue(field.exists)
+                    field.typeText(prefix + " UI regression " + section)
+                }
+                deleteButtons.element(boundBy: deleteButtons.count - 1).tap()
+                fields.firstMatch.tap()
+                fields.firstMatch.typeText(" edited")
                 app.buttons["Save"].tap()
                 XCTAssertTrue(button.waitForExistence(timeout: 3))
                 XCTAssertTrue(button.label.contains("First UI regression " + section))
                 XCTAssertTrue(button.label.contains("Second UI regression " + section))
+                XCTAssertTrue(button.label.contains("edited"))
+                XCTAssertFalse(button.label.contains("Deleted UI regression " + section))
             } else {
                 app.buttons["Cancel"].tap()
             }
