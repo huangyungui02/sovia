@@ -158,6 +158,16 @@
         }
       }
     },
+    "Category" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分类"
+          }
+        }
+      }
+    },
     "Challenges" : {
       "localizations" : {
         "zh-Hans" : {
@@ -198,12 +208,42 @@
         }
       }
     },
+    "Connection" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连接"
+          }
+        }
+      }
+    },
     "Complete a reflection to begin building a clearer picture of yourself." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "完成一次反思，开始更清晰地认识自己。"
+          }
+        }
+      }
+    },
+    "Couldn't delete memory" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法删除记忆"
+          }
+        }
+      }
+    },
+    "Couldn't save memory" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法保存记忆"
           }
         }
       }
@@ -290,12 +330,32 @@
         }
       }
     },
+    "Delete this memory?" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除这条记忆？"
+          }
+        }
+      }
+    },
     "Description" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "描述"
+          }
+        }
+      }
+    },
+    "Dialogue" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "对话"
           }
         }
       }
@@ -336,6 +396,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "编辑"
+          }
+        }
+      }
+    },
+    "Edit memory" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑记忆"
           }
         }
       }
@@ -432,6 +502,7 @@
       }
     },
     "I'd like to explore my situation through %@." : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -477,6 +548,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "进行中"
+          }
+        }
+      }
+    },
+    "Insight" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "洞察"
           }
         }
       }
@@ -542,6 +623,16 @@
         }
       }
     },
+    "Memory actions" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "记忆操作"
+          }
+        }
+      }
+    },
     "New action" : {
       "localizations" : {
         "zh-Hans" : {
@@ -582,12 +673,32 @@
         }
       }
     },
+    "No memories in this category" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此分类下暂无记忆"
+          }
+        }
+      }
+    },
     "Not now" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "暂不添加"
+          }
+        }
+      }
+    },
+    "OK" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "好"
           }
         }
       }
@@ -732,6 +843,16 @@
         }
       }
     },
+    "Self" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自我"
+          }
+        }
+      }
+    },
     "See all" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -791,7 +912,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "总结"
+            "value" : "摘要"
           }
         }
       }
@@ -822,6 +943,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "服务器返回了无效响应。"
+          }
+        }
+      }
+    },
+    "Title" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "标题"
           }
         }
       }
@@ -958,22 +1089,22 @@
         }
       }
     },
-    "Your reflections will appear here." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的反思会显示在这里。"
-          }
-        }
-      }
-    },
     "Your profile is taking shape" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的个人画像正在形成"
+          }
+        }
+      }
+    },
+    "Your reflections will appear here." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的反思会显示在这里。"
           }
         }
       }

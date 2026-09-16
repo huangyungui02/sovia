@@ -24,6 +24,7 @@ class FakeStructuredModel:
             memory=MemoryDraft(
                 title="I value agency",
                 summary="Agency matters.",
+                category="Self",
             ),
             actions=[
                 SuggestedAction(
@@ -77,8 +78,9 @@ class AppTests(unittest.TestCase):
                 self.assertEqual(summary.status_code, 200)
                 self.assertEqual(
                     set(summary.json()["memory"]),
-                    {"title", "summary"},
+                    {"title", "summary", "category"},
                 )
+                self.assertEqual(summary.json()["memory"]["category"], "Self")
                 self.assertEqual(summary.json()["actions"][0]["due_in_days"], 2)
                 self.assertEqual(summary.json()["profile_patch"]["matters_to_add"], ["Freedom"])
                 self.assertEqual(
@@ -122,6 +124,11 @@ class AppTests(unittest.TestCase):
             self.assertIn("Create meaningful work", history[0].content)
         self.assertIn("I build things", fake_model.summary_messages[0].content)
         self.assertIn("首次自我审视", fake_model.summary_messages[0].content)
+        self.assertIn("Connection", fake_model.summary_messages[0].content)
+
+    def test_memory_category_rejects_unknown_values(self) -> None:
+        with self.assertRaises(ValueError):
+            MemoryDraft(title="A thought", summary="A summary", category="Other")
 
     def test_turn_counter_is_not_capped_at_six(self) -> None:
         thread_id = str(uuid4())

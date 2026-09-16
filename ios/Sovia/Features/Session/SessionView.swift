@@ -308,7 +308,7 @@ struct SessionView: View {
                     date: .now,
                     title: summary.memory.title,
                     detail: summary.memory.summary,
-                    artwork: step % 4,
+                    category: summary.memory.category,
                     conversation: conversationTurns
                 )
             )

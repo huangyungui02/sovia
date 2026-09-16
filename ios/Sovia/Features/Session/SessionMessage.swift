@@ -102,9 +102,21 @@ struct ProfilePatch: Decodable {
     }
 }
 
-struct MemoryDraft: Codable {
+struct MemoryDraft: Decodable {
     let title: String
     let summary: String
+    let category: MemoryCategory
+
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        title = try values.decode(String.self, forKey: .title)
+        summary = try values.decode(String.self, forKey: .summary)
+        category = try values.decodeIfPresent(MemoryCategory.self, forKey: .category) ?? .insight
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case title, summary, category
+    }
 }
 
 struct SuggestedAction: Codable, Identifiable, Hashable {

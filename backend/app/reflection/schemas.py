@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import BaseModel, Field
 
 
@@ -42,6 +44,9 @@ class SuggestedAction(BaseModel):
 class MemoryDraft(BaseModel):
     title: str = Field(description="A concise reflection title written in the user's voice")
     summary: str = Field(description="A brief summary of the reflection")
+    category: Literal["Self", "Insight", "Connection"] = Field(
+        description="Classify the central theme: Self for identity, values, desires, or personal patterns; Insight for a new realization or decision; Connection for relationships and interactions with others"
+    )
 
 
 class SessionSummary(BaseModel):
