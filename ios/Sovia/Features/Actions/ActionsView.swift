@@ -71,6 +71,7 @@ struct ActionsView: View {
     @Query(sort: \ActionItem.createdAt) private var items: [ActionItem]
     @State private var filter: ActionFilter = .all
     @State private var presentedSheet: ActionSheet?
+    @State private var selectedAction: ActionItem?
 
     private func filteredItems(at date: Date) -> [ActionItem] {
         switch filter {
@@ -105,6 +106,9 @@ struct ActionsView: View {
             case .abandon(let item):
                 AbandonActionView(item: item)
             }
+        }
+        .navigationDestination(item: $selectedAction) { item in
+            ActionDetailView(item: item)
         }
     }
 
@@ -185,7 +189,9 @@ struct ActionsView: View {
                 .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)
         case .row(let row):
-            ActionCard(item: row.item, status: row.status)
+            ActionCard(item: row.item, status: row.status) {
+                selectedAction = row.item
+            }
                 .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                     switch row.status {
                     case .abandoned:
@@ -214,7 +220,7 @@ struct ActionsView: View {
                         .tint(.red)
                     }
                 }
-                .listRowInsets(.init(top: 8, leading: 18, bottom: 8, trailing: 18))
+                .listRowInsets(.init(top: 8, leading: 18, bottom: 8, trailing: 10))
                 .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)
         }
@@ -235,6 +241,7 @@ private extension ActionStatus {
 private struct ActionCard: View {
     @Bindable var item: ActionItem
     let status: ActionStatus
+    let onOpen: () -> Void
 
     var body: some View {
         HStack(alignment: .top, spacing: 13) {
@@ -251,31 +258,41 @@ private struct ActionCard: View {
                     .font(.title2)
                     .foregroundStyle(status == .active || status == .paused ? Color.secondary : Color.primary)
             }
+            .buttonStyle(.plain)
             .disabled(status == .abandoned)
-            VStack(alignment: .leading, spacing: 8) {
-                Text(item.title)
-                    .font(.subheadline.weight(.medium))
-                    .strikethrough(status == .abandoned, color: .secondary)
-                HStack(spacing: 4) {
-                    Image(systemName: "calendar")
-                    Text(displayDate, format: .relative(presentation: .numeric, unitsStyle: .wide))
-                }
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                if status == .abandoned {
-                    Text(item.cancellationReason)
+            Button(action: onOpen) {
+                HStack(alignment: .top, spacing: 0) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(item.title)
+                            .font(.subheadline.weight(.medium))
+                            .strikethrough(status == .abandoned, color: .secondary)
+                        HStack(spacing: 4) {
+                            Image(systemName: "calendar")
+                            Text(displayDate, format: .relative(presentation: .numeric, unitsStyle: .wide))
+                        }
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 8)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 10))
+                        if status == .abandoned {
+                            Text(item.cancellationReason)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 8)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 10))
+                        }
+                    }
+                    Spacer(minLength: 0)
                 }
+                .contentShape(Rectangle())
             }
-            Spacer(minLength: 4)
+            .buttonStyle(.plain)
         }
-        .padding(15)
+        .padding(.leading, 15)
+        .padding(.vertical, 15)
+        .padding(.trailing, 10)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
     }
 
@@ -296,6 +313,131 @@ private struct ActionCard: View {
             item.completionDate
         case .abandoned:
             item.abandonmentDate
+        }
+    }
+}
+
+private struct ActionDetailView: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
+    @Bindable var item: ActionItem
+    @State private var title: String
+    @State private var dueDate: Date
+    @State private var showAbandonSheet = false
+    @State private var showSaveError = false
+    @State private var saveError = ""
+
+    init(item: ActionItem) {
+        self.item = item
+        _title = State(initialValue: item.title)
+        _dueDate = State(initialValue: item.dueDate)
+    }
+
+    private var trimmedTitle: String {
+        title.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private var status: ActionStatus {
+        item.status()
+    }
+
+    var body: some View {
+        Form {
+            Section("Action") {
+                TextField("Title", text: $title, axis: .vertical)
+                    .lineLimit(1...4)
+            }
+
+            Section("Schedule") {
+                DatePicker("Due date", selection: $dueDate, displayedComponents: .date)
+                LabeledContent("Created") {
+                    Text(item.createdAt, format: .dateTime.year().month().day().hour().minute())
+                }
+            }
+
+            Section("Status") {
+                LabeledContent("Current status") {
+                    Text(status.sectionTitle)
+                }
+
+                if let completedAt = item.completedAt {
+                    LabeledContent("Completed at") {
+                        Text(completedAt, format: .dateTime.year().month().day().hour().minute())
+                    }
+                }
+
+                if let abandonedAt = item.abandonedAt {
+                    LabeledContent("Abandoned at") {
+                        Text(abandonedAt, format: .dateTime.year().month().day().hour().minute())
+                    }
+                }
+
+                if status == .abandoned, !item.cancellationReason.isEmpty {
+                    LabeledContent("Reason") {
+                        Text(item.cancellationReason)
+                            .multilineTextAlignment(.trailing)
+                    }
+                }
+            }
+
+            Section {
+                statusActions
+            }
+        }
+        .navigationTitle("Action details")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button("Save") { save() }
+                    .disabled(trimmedTitle.isEmpty)
+            }
+        }
+        .sheet(isPresented: $showAbandonSheet) {
+            AbandonActionView(item: item)
+        }
+        .alert("Couldn't save action", isPresented: $showSaveError) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(saveError)
+        }
+    }
+
+    @ViewBuilder
+    private var statusActions: some View {
+        switch status {
+        case .active, .paused:
+            Button("Mark complete", systemImage: "checkmark.circle") {
+                withAnimation { item.markComplete() }
+            }
+            Button("Abandon action", systemImage: "xmark.circle", role: .destructive) {
+                showAbandonSheet = true
+            }
+        case .completed:
+            Button("Reopen", systemImage: "arrow.uturn.backward") {
+                withAnimation { item.reopen() }
+            }
+        case .abandoned:
+            Button("Restore", systemImage: "arrow.uturn.backward") {
+                withAnimation { item.restore() }
+            }
+        }
+    }
+
+    private func save() {
+        guard !trimmedTitle.isEmpty else { return }
+        let previousTitle = item.title
+        let previousDueDate = item.dueDate
+        item.title = trimmedTitle
+        item.dueDate = dueDate
+
+        do {
+            try modelContext.save()
+            dismiss()
+        } catch {
+            item.title = previousTitle
+            item.dueDate = previousDueDate
+            saveError = error.localizedDescription
+            showSaveError = true
         }
     }
 }
