@@ -1,3 +1,4 @@
+import AVFoundation
 import SwiftUI
 
 struct HomeView: View {
@@ -123,47 +124,146 @@ private enum ReflectionInputMode: String, Identifiable {
 
 private struct ReflectionInputSheet: View {
     @Environment(\.dismiss) private var dismiss
-    @State private var text = ""
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.openURL) private var openURL
+    @State private var speech = SpeechInput()
     @FocusState private var isFocused: Bool
 
     let mode: ReflectionInputMode
     let onSubmit: (String) -> Void
 
     private var trimmedText: String {
-        text.trimmingCharacters(in: .whitespacesAndNewlines)
+        speech.transcript.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     var body: some View {
+        @Bindable var speech = speech
         NavigationStack {
-            VStack(alignment: .leading, spacing: 20) {
-                if mode == .speak {
-                    Text("Tap the microphone on your keyboard to dictate your thoughts, or type them directly.")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
+            ZStack(alignment: .topLeading) {
+                if trimmedText.isEmpty {
+                    Text(mode == .speak ? String(localized: "Say what's on your mind…") : String(localized: "What's on your mind?"))
+                        .foregroundStyle(.tertiary)
+                        .padding(.horizontal, 5)
+                        .padding(.top, 8)
+                        .allowsHitTesting(false)
                 }
-                TextField("Ask yourself a braver question…", text: $text, axis: .vertical)
+                TextEditor(text: $speech.transcript)
+                    .scrollContentBackground(.hidden)
                     .textInputAutocapitalization(.sentences)
-                    .lineLimit(5...10)
                     .focused($isFocused)
-                Spacer()
+                    .allowsHitTesting(!speech.isBusy)
+                    .foregroundStyle(.primary)
+                    .accessibilityLabel("Your thoughts")
             }
-            .padding(24)
+            .font(.title3)
+            .lineSpacing(8)
+            .padding(.horizontal, 28)
+            .padding(.top, 28)
+            .safeAreaInset(edge: .bottom) { inputActions }
             .navigationTitle(mode.title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Start reflection") {
-                        onSubmit(trimmedText)
+                    Button {
                         dismiss()
+                    } label: {
+                        Image(systemName: "xmark")
                     }
-                    .disabled(trimmedText.isEmpty)
+                    .accessibilityLabel("Cancel")
                 }
             }
-            .task { isFocused = true }
+            .task {
+                if mode == .speak {
+                    await speech.start()
+                } else {
+                    isFocused = true
+                }
+            }
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .background { speech.cancel() }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.interruptionNotification)) { _ in
+                speech.cancel()
+            }
+            .onDisappear { speech.cancel() }
         }
+    }
+
+    private var inputActions: some View {
+        VStack(spacing: 20) {
+            if let message = speech.errorMessage {
+                Text(message)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                if speech.needsSettings {
+                    Button("Open Settings") {
+                        if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                    }
+                }
+            } else if mode == .speak {
+                Text(voiceStatus)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            GlassEffectContainer(spacing: 12) {
+                HStack(spacing: 16) {
+                    if mode == .speak {
+                        Button {
+                            isFocused = false
+                            if speech.isRecording {
+                                speech.finish()
+                            } else {
+                                Task { await speech.start() }
+                            }
+                        } label: {
+                            Group {
+                                if speech.isPreparing || speech.isFinishing {
+                                    ProgressView()
+                                } else {
+                                    Image(systemName: speech.isRecording ? "stop.fill" : "mic")
+                                        .font(.title3)
+                                }
+                            }
+                            .frame(width: 48, height: 48)
+                        }
+                        .buttonStyle(.glass)
+                        .buttonBorderShape(.circle)
+                        .disabled(speech.isPreparing || speech.isFinishing)
+                        .accessibilityLabel(speech.isRecording ? String(localized: "Stop listening") : String(localized: "Start listening"))
+                    }
+
+                    Button {
+                        speech.cancel()
+                        onSubmit(trimmedText)
+                        dismiss()
+                    } label: {
+                        HStack {
+                            Text("Start reflection")
+                            Spacer()
+                            Image(systemName: "arrow.right")
+                        }
+                        .font(.subheadline.weight(.medium))
+                        .padding(.horizontal, 16)
+                        .frame(height: 48)
+                    }
+                    .buttonStyle(.glass)
+                    .buttonBorderShape(.capsule)
+                    .disabled(trimmedText.isEmpty || speech.isBusy)
+                }
+            }
+        }
+        .padding(.horizontal, 28)
+        .padding(.top, 20)
+        .padding(.bottom, 24)
+    }
+
+    private var voiceStatus: String {
+        if speech.isPreparing { return String(localized: "Preparing voice input…") }
+        if speech.isFinishing { return String(localized: "Finishing transcription…") }
+        if speech.isRecording { return String(localized: "Listening…") }
+        return String(localized: "Tap the text to edit, or keep speaking.")
     }
 }
 

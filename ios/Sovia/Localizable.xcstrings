@@ -168,7 +168,28 @@
         }
       }
     },
+    "Allow microphone access in Settings to use voice input. You can also type your thoughts." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在设置中允许麦克风访问，以使用语音输入。你也可以直接输入想法。"
+          }
+        }
+      }
+    },
+    "Allow speech recognition in Settings to use voice input. You can also type your thoughts." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在设置中允许语音识别，以使用语音输入。你也可以直接输入想法。"
+          }
+        }
+      }
+    },
     "Ask yourself a braver question…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -412,6 +433,16 @@
         }
       }
     },
+    "Couldn't start voice input. Try again, or type your thoughts." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法启动语音输入。请重试，或直接输入想法。"
+          }
+        }
+      }
+    },
     "Created" : {
       "localizations" : {
         "zh-Hans" : {
@@ -586,6 +617,16 @@
         }
       }
     },
+    "Finishing transcription…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在完成转写…"
+          }
+        }
+      }
+    },
     "Getting to know yourself" : {
       "localizations" : {
         "zh-Hans" : {
@@ -612,6 +653,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "早上好。"
+          }
+        }
+      }
+    },
+    "Guide me through today's reflection, one question at a time. Start with something that mattered most to me today." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请带我进行今日反思，一次问一个问题，先从今天最让我在意的一件事开始。"
           }
         }
       }
@@ -724,6 +775,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "随便探索一下"
+          }
+        }
+      }
+    },
+    "Listening…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在聆听…"
           }
         }
       }
@@ -841,6 +902,16 @@
         }
       }
     },
+    "No microphone is available. You can type your thoughts instead." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有可用的麦克风。你可以直接输入想法。"
+          }
+        }
+      }
+    },
     "Not now" : {
       "localizations" : {
         "zh-Hans" : {
@@ -911,6 +982,16 @@
         }
       }
     },
+    "Open Settings" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开设置"
+          }
+        }
+      }
+    },
     "Patterns" : {
       "localizations" : {
         "zh-Hans" : {
@@ -927,6 +1008,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已暂停"
+          }
+        }
+      }
+    },
+    "Preparing voice input…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在准备语音输入…"
           }
         }
       }
@@ -997,6 +1088,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "保存"
+          }
+        }
+      }
+    },
+    "Say what's on your mind…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "说说此刻的想法…"
           }
         }
       }
@@ -1105,12 +1206,62 @@
         }
       }
     },
+    "Speech recognition is unavailable. Check your connection and try again, or type your thoughts." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "语音识别暂不可用。请检查网络后重试，或直接输入想法。"
+          }
+        }
+      }
+    },
+    "Speech recognition stopped. Try again, or edit the text below." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "语音识别已停止。可以重试，或修改下方文字。"
+          }
+        }
+      }
+    },
+    "Start listening" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开始聆听"
+          }
+        }
+      }
+    },
+    "Start reflection" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开始反思"
+          }
+        }
+      }
+    },
     "Status" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "状态"
+          }
+        }
+      }
+    },
+    "Stop listening" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止聆听"
           }
         }
       }
@@ -1131,6 +1282,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "摘要"
+          }
+        }
+      }
+    },
+    "Tap the text to edit, or keep speaking." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点文字修改，或继续说。"
           }
         }
       }
@@ -1215,6 +1376,17 @@
         }
       }
     },
+    "Voice input" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "语音输入"
+          }
+        }
+      }
+    },
     "What feels closest?" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1263,6 +1435,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "今天你想探索什么？"
+          }
+        }
+      }
+    },
+    "What's on your mind?" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此刻，你在想什么？"
           }
         }
       }
@@ -1348,32 +1530,23 @@
         }
       }
     },
-    "Guide me through today's reflection, one question at a time. Start with something that mattered most to me today." : {
+    "Your thoughts" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请带我进行今日反思，一次问一个问题，先从今天最让我在意的一件事开始。"
+            "value" : "你的想法"
           }
         }
       }
     },
-    "Start reflection" : {
+    "Your words appear below. Stop listening to review or edit them before starting a reflection. Speech may be processed by Apple when on-device recognition isn't available." : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "开始反思"
-          }
-        }
-      }
-    },
-    "Tap the microphone on your keyboard to dictate your thoughts, or type them directly." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "点击键盘上的麦克风，使用系统听写说出你的想法；也可以直接输入。"
+            "value" : "识别文字会显示在下方。停止聆听后，可以检查或修改，再开始反思。不支持设备端识别时，语音可能由 Apple 在线处理。"
           }
         }
       }

@@ -10,6 +10,26 @@ import Testing
 
 struct SoviaTests {
 
+    @MainActor @Test func emptyRecognitionResultPreservesWords() {
+        let speech = SpeechInput()
+        speech.applyRecognitionText("今天我想聊聊自己的选择。")
+        speech.applyRecognitionText("")
+        speech.applyRecognitionText("  \n")
+        #expect(speech.transcript == "今天我想聊聊自己的选择。")
+    }
+
+    @MainActor @Test func stoppingAndCleanupPreserveEditableWords() {
+        let speech = SpeechInput()
+        speech.applyRecognitionText("Something that mattered today.")
+        speech.finish()
+        speech.cancel()
+        #expect(speech.transcript == "Something that mattered today.")
+        speech.transcript = "My edited thoughts."
+        speech.cancel()
+        #expect(speech.transcript == "My edited thoughts.")
+        #expect(!speech.isBusy)
+    }
+
     @Test func example() async throws {
         // Write your test here and use APIs like `#expect(...)` to check expected conditions.
         // Swift Testing Documentation
