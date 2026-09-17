@@ -24,12 +24,10 @@ Endpoints:
 
 - `POST /v1/sessions/{thread_id}/messages` streams NDJSON events.
   Send `message` and, when available, the complete locally saved `profile` object.
-  The iOS client also sends `actions`: up to three active actions with the nearest
-  deadlines, plus all actions completed, automatically paused (expired), or
-  cancelled on the current day in the device's local calendar. Completed and
-  cancelled actions are selected by their event dates; paused actions by their
-  deadline dates. `memories` contains the five latest entries with only their
-  title, summary, date, and category, never their saved conversation.
+  Ordinary text and voice reflections supply only the complete profile as saved
+  context, sending empty `actions` and `memories` lists to clear any earlier context.
+  Daily Reflection supplies action and memory context as described below. Memory
+  context includes only title, summary, date, and category, never saved conversations.
   Set `onboarding: true` for a new user's first self-reflection. The profile
   context remains available for later turns and summarization in the same
   in-memory thread. Supplied action and memory lists replace earlier context;

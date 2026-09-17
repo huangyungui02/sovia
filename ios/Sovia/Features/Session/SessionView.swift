@@ -14,7 +14,6 @@ struct SessionView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @Query private var profiles: [ReflectionProfile]
-    @Query private var actions: [ActionItem]
 
     let startingPrompt: String
     var isOnboarding = false
@@ -308,10 +307,8 @@ struct SessionView: View {
                 contextActions = dailySnapshot.actions
                 memories = dailySnapshot.memories
             } else {
-                contextActions = SessionActionContext.select(from: actions)
-                var memoriesQuery = FetchDescriptor<MemoryEntry>(sortBy: [SortDescriptor(\MemoryEntry.date, order: .reverse)])
-                memoriesQuery.fetchLimit = 5
-                memories = try modelContext.fetch(memoriesQuery).map { SessionMemoryContext(memory: $0) }
+                contextActions = []
+                memories = []
             }
             for try await event in client.streamMessage(
                 threadID: threadID,
