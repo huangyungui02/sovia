@@ -35,6 +35,7 @@ struct SessionView: View {
     @State private var dailySnapshot: DailyReflectionSnapshot?
     @State private var shouldRetrySummary = false
     @FocusState private var isNoteFocused: Bool
+    @ScaledMetric(relativeTo: .body) private var responseFontSize = 19
 
     private let client = SessionClient()
 
@@ -119,41 +120,50 @@ struct SessionView: View {
     }
 
     private var coachResponse: some View {
-        VStack(alignment: .leading, spacing: 32) {
-            if response.isEmpty {
-                HStack(spacing: 10) {
-                    ProgressView()
-                    Text("Thinking with you…")
-                        .font(.subheadline)
+        VStack(alignment: .leading, spacing: 44) {
+            VStack(alignment: .leading, spacing: 20) {
+                speakerMark("Sovia", isUser: false)
+
+                if response.isEmpty {
+                    HStack(spacing: 10) {
+                        ProgressView()
+                        Text("Thinking with you…")
+                            .font(.system(size: responseFontSize, weight: .regular))
+                            .foregroundStyle(.secondary)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                } else {
+                    Text(formattedResponse)
+                        .font(.system(size: responseFontSize, weight: .regular))
+                        .lineSpacing(5)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .textSelection(.enabled)
                         .foregroundStyle(.primary)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.vertical, 24)
-            } else {
-                Text(formattedResponse)
-                    .font(.body)
-                    .lineSpacing(8)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .textSelection(.enabled)
-                    .foregroundStyle(.primary)
             }
 
-            if phase == .ready && !options.isEmpty {
-                VStack(alignment: .leading, spacing: 14) {
-                    Text("What feels closest?")
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(.secondary)
+            if phase == .ready {
+                VStack(alignment: .trailing, spacing: 20) {
+                    speakerMark(String(localized: "session.speaker.me", defaultValue: "Me", comment: "Speaker label above the user's reflection answers"), isUser: true)
 
-                    VStack(spacing: 0) {
+                    VStack(spacing: 12) {
                         ForEach(Array(options.enumerated()), id: \.offset) { _, option in
                             answerButton(option)
                         }
+                        customAnswerInput
                     }
                 }
             }
-            if phase == .ready { customAnswerInput }
         }
+    }
+
+    private func speakerMark(_ name: String, isUser: Bool) -> some View {
+        Text(verbatim: name)
+            .font(.body.weight(.medium))
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity, alignment: isUser ? .trailing : .leading)
+            .accessibilityAddTraits(.isHeader)
     }
 
     private func answerButton(_ answer: String) -> some View {
@@ -162,21 +172,21 @@ struct SessionView: View {
             note = ""
             isNoteFocused = false
         } label: {
-            HStack(alignment: .firstTextBaseline, spacing: 14) {
-                Image(systemName: selectedAnswer == answer ? "checkmark.circle.fill" : "circle")
-                    .font(.subheadline)
-                    .accessibilityHidden(true)
-                Text(answer)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .font(.subheadline)
-                    .lineSpacing(4)
-            }
+            Text(answer)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .font(.subheadline)
+                .lineSpacing(4)
             .foregroundStyle(.primary)
+            .padding(.horizontal, 18)
             .padding(.vertical, 14)
-            .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
-            .contentShape(.rect)
+            .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+            .overlay {
+                RoundedRectangle(cornerRadius: 24)
+                    .strokeBorder(selectedAnswer == answer ? Color.primary : Color.primary.opacity(0.12), lineWidth: 1)
+            }
+            .contentShape(RoundedRectangle(cornerRadius: 24))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selectedAnswer == answer ? .isSelected : [])
@@ -185,13 +195,21 @@ struct SessionView: View {
     private var customAnswerInput: some View {
         VStack(alignment: .leading, spacing: 12) {
             TextField("Share my own thoughts…", text: $note, axis: .vertical)
-                .font(.body)
-                .lineLimit(2...6)
+                .font(.subheadline)
+                .lineLimit(1...6)
+                .lineSpacing(4)
                 .focused($isNoteFocused)
                 .onChange(of: note) { _, newValue in
                     if !newValue.isEmpty { selectedAnswer = nil }
                 }
                 .accessibilityIdentifier("session.input")
+        }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 14)
+        .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+        .overlay {
+            RoundedRectangle(cornerRadius: 24)
+                .strokeBorder(isNoteFocused || !note.isEmpty ? Color.primary : Color.primary.opacity(0.12), lineWidth: 1)
         }
     }
 
@@ -202,12 +220,13 @@ struct SessionView: View {
                     isNoteFocused = false
                     Task { await endSession() }
                 } label: {
-                    Text("End")
-                        .font(.subheadline.weight(.medium))
-                        .frame(minWidth: 64, minHeight: 44)
+                    Label("Finish", systemImage: "stop.circle")
+                        .labelStyle(.titleAndIcon)
+                        .font(.subheadline.weight(.semibold))
+                        .frame(minWidth: 104, minHeight: 44)
                 }
-                .buttonStyle(.plain)
-                .foregroundStyle(.primary)
+                .buttonStyle(.glass)
+                .buttonBorderShape(.capsule)
                 .disabled(phase != .ready)
 
                 Spacer(minLength: 20)
@@ -235,10 +254,10 @@ struct SessionView: View {
     private var formattedResponse: AttributedString {
         (
             try? AttributedString(
-                markdown: response,
+                markdown: response.trimmingCharacters(in: .whitespacesAndNewlines),
                 options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)
             )
-        ) ?? AttributedString(response)
+        ) ?? AttributedString(response.trimmingCharacters(in: .whitespacesAndNewlines))
     }
 
     private var currentAnswer: String {
