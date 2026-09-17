@@ -13,18 +13,6 @@ private enum ProfileSection: String, Identifiable {
 
     var id: Self { self }
 
-    var symbol: String {
-        switch self {
-        case .biography: "person.crop.circle"
-        case .chapter: "book.closed"
-        case .values: "heart"
-        case .goals: "scope"
-        case .patterns: "arrow.triangle.2.circlepath"
-        case .strengths: "sparkles"
-        case .challenges: "flag"
-        }
-    }
-
     var title: LocalizedStringKey {
         switch self {
         case .biography: "Who I Am"
@@ -46,7 +34,6 @@ private struct ProfileEditingDestination: Identifiable {
 }
 
 struct ProfileView: View {
-    @Environment(\.colorScheme) private var colorScheme
     @Query private var profiles: [ReflectionProfile]
     @State private var editingDestination: ProfileEditingDestination?
 
@@ -54,7 +41,7 @@ struct ProfileView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 28) {
                 editableSection(.biography) {
                     if let profile, !profile.biography.isEmpty {
                         Text(profile.biography)
@@ -65,6 +52,8 @@ struct ProfileView: View {
                     }
                 }
 
+                Divider()
+
                 editableSection(.chapter) {
                     if let profile, !profile.chapter.isEmpty || !profile.chapterDetail.isEmpty {
                         VStack(alignment: .leading, spacing: 14) {
@@ -74,7 +63,7 @@ struct ProfileView: View {
                             }
                             if !profile.chapterDetail.isEmpty {
                                 Text(profile.chapterDetail)
-                                    .font(.subheadline)
+                                    .font(.body)
                                     .lineSpacing(5)
                             }
                         }
@@ -82,6 +71,8 @@ struct ProfileView: View {
                         placeholder
                     }
                 }
+
+                Divider()
 
                 editableSection(.values) {
                     if let profile, !profile.matters.isEmpty {
@@ -101,13 +92,15 @@ struct ProfileView: View {
                     }
                 }
 
+                Divider()
+
                 editableSection(.goals) {
                     if let profile, !profile.goals.isEmpty {
                         VStack(alignment: .leading, spacing: 18) {
                             ForEach(Array(profile.goals.enumerated()), id: \.offset) { _, goal in
                                 observationRow {
                                     Text(goal)
-                                        .font(.subheadline)
+                                        .font(.body)
                                         .lineSpacing(4)
                                 }
                             }
@@ -117,17 +110,23 @@ struct ProfileView: View {
                     }
                 }
 
+                Divider()
+
                 editableSection(.patterns) {
                     observations(profile?.patterns ?? [])
                 }
+                Divider()
+
                 editableSection(.strengths) {
                     observations(profile?.strengths ?? [])
                 }
+                Divider()
+
                 editableSection(.challenges) {
                     observations(profile?.challenges ?? [])
                 }
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, 28)
             .padding(.top, 24)
             .padding(.bottom, 40)
         }
@@ -160,10 +159,6 @@ struct ProfileView: View {
         } label: {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 10) {
-                    Image(systemName: section.symbol)
-                        .font(.body.weight(.medium))
-                        .frame(width: 24)
-                        .accessibilityHidden(true)
                     Text(section.title).font(.title3.weight(.semibold))
                     Spacer()
                     Image(systemName: "chevron.right").font(.caption.weight(.medium))
@@ -174,23 +169,7 @@ struct ProfileView: View {
             }
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             .foregroundStyle(.primary)
-            .padding(28)
-            .background {
-                RoundedRectangle(cornerRadius: 28)
-                    .fill(.ultraThinMaterial)
-                    .opacity(0.55)
-            }
-            .overlay {
-                RoundedRectangle(cornerRadius: 28)
-                    .strokeBorder(
-                        colorScheme == .dark
-                            ? Color.white.opacity(0.08)
-                            : Color.black.opacity(0.035),
-                        lineWidth: 1
-                    )
-                    .allowsHitTesting(false)
-            }
-            .contentShape(RoundedRectangle(cornerRadius: 28))
+            .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("profile.section." + section.rawValue)
@@ -205,7 +184,7 @@ struct ProfileView: View {
                 ForEach(Array(values.enumerated()), id: \.offset) { _, value in
                     observationRow {
                         Text(value)
-                            .font(.subheadline)
+                            .font(.body)
                             .lineSpacing(4)
                     }
                 }
@@ -216,7 +195,7 @@ struct ProfileView: View {
     private func observationRow<Content: View>(@ViewBuilder content: () -> Content) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Text("•")
-                .font(.subheadline)
+                .font(.body)
                 .frame(width: 8)
                 .accessibilityHidden(true)
             content()
