@@ -1,34 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "A place to begin" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : { "state" : "translated", "value" : "从这里开始" }
-        }
-      }
-    },
-    "Add item" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : { "state" : "translated", "value" : "添加一项" }
-        }
-      }
-    },
-    "Delete item" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : { "state" : "translated", "value" : "删除此项" }
-        }
-      }
-    },
-    "Item" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : { "state" : "translated", "value" : "内容" }
-        }
-      }
-    },
     "%lld" : {
 
     },
@@ -38,7 +10,18 @@
     "•" : {
 
     },
+    "A place to begin" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从这里开始"
+          }
+        }
+      }
+    },
     "A question to sit with" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -175,6 +158,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "添加行动"
+          }
+        }
+      }
+    },
+    "Add item" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加一项"
           }
         }
       }
@@ -507,6 +500,16 @@
         }
       }
     },
+    "Delete item" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除此项"
+          }
+        }
+      }
+    },
     "Delete this action?" : {
       "localizations" : {
         "zh-Hans" : {
@@ -757,6 +760,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "洞察"
+          }
+        }
+      }
+    },
+    "Item" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "内容"
           }
         }
       }

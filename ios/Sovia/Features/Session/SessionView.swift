@@ -126,7 +126,7 @@ struct SessionView: View {
                 .padding(.vertical, 24)
             } else {
                 Text(formattedResponse)
-                    .font(.title3)
+                    .font(.body)
                     .lineSpacing(8)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
