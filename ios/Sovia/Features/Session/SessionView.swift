@@ -294,7 +294,7 @@ struct SessionView: View {
 
         do {
             if isDailyReflection && dailySnapshot == nil {
-                if try DailyReflection.completed(on: .now, in: modelContext) != nil {
+                if try MemoryEntry.dailyReflection(on: .now, in: modelContext) != nil {
                     dismiss()
                     return
                 }
@@ -363,7 +363,7 @@ struct SessionView: View {
         do {
             let summary = try await client.endSession(threadID: threadID)
             let completedAt = Date.now
-            if isDailyReflection, try DailyReflection.completed(on: completedAt, in: modelContext) != nil {
+            if isDailyReflection, try MemoryEntry.dailyReflection(on: completedAt, in: modelContext) != nil {
                 dismiss()
                 return
             }
@@ -373,17 +373,10 @@ struct SessionView: View {
                     title: summary.memory.title,
                     detail: summary.memory.summary,
                     category: summary.memory.category,
-                    conversation: conversationTurns
+                    conversation: conversationTurns,
+                    kind: isDailyReflection ? .dailyReflection : .chat
                 )
             )
-            if let dailySnapshot {
-                modelContext.insert(DailyReflection(
-                    startedAt: dailySnapshot.startedAt,
-                    completedAt: completedAt,
-                    title: summary.title,
-                    summary: summary.summary
-                ))
-            }
             if summary.profilePatch?.hasChanges == true {
                 let profile = profiles.first ?? ReflectionProfile()
                 if profiles.first == nil {
@@ -521,13 +514,13 @@ private struct ActionConfirmationView: View {
     NavigationStack {
         SessionView.preview(loading: false)
     }
-    .modelContainer(for: [ActionItem.self, MemoryEntry.self, ReflectionProfile.self, DailyReflection.self], inMemory: true)
+    .modelContainer(for: [ActionItem.self, MemoryEntry.self, ReflectionProfile.self], inMemory: true)
 }
 
 #Preview("Thinking") {
     NavigationStack {
         SessionView.preview(loading: true)
     }
-    .modelContainer(for: [ActionItem.self, MemoryEntry.self, ReflectionProfile.self, DailyReflection.self], inMemory: true)
+    .modelContainer(for: [ActionItem.self, MemoryEntry.self, ReflectionProfile.self], inMemory: true)
 }
 #endif

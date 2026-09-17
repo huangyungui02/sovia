@@ -6,7 +6,7 @@ import Testing
 @MainActor
 struct DailyReflectionTests {
     private func makeContainer() throws -> ModelContainer {
-        let schema = Schema([ActionItem.self, MemoryEntry.self, ReflectionProfile.self, DailyReflection.self])
+        let schema = Schema([ActionItem.self, MemoryEntry.self, ReflectionProfile.self])
         return try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)])
     }
 
@@ -51,13 +51,12 @@ struct DailyReflectionTests {
         let context = container.mainContext
         let previous = Date(timeIntervalSince1970: 1_800_000_000)
         let now = previous.addingTimeInterval(3600)
-        context.insert(DailyReflection(startedAt: previous.addingTimeInterval(-60), completedAt: previous, title: "Previous daily", summary: "Saved result"))
         for (title, date) in [
             ("Too old", previous.addingTimeInterval(-1)), ("Previous daily memory", previous),
             ("New memory", previous.addingTimeInterval(1)), ("At start", now),
             ("Future memory", now.addingTimeInterval(1)),
         ] {
-            context.insert(MemoryEntry(date: date, title: title, detail: "Summary"))
+            context.insert(MemoryEntry(date: date, title: title, detail: "Summary", kind: date == previous ? .dailyReflection : .chat))
         }
         try context.save()
         let snapshot = try DailyReflectionSnapshot.load(in: context, at: now)
@@ -91,16 +90,40 @@ struct DailyReflectionTests {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = try #require(TimeZone(secondsFromGMT: 8 * 3600))
         let completedAt = try #require(ISO8601DateFormatter().date(from: "2026-09-17T00:30:00+08:00"))
-        #expect(try DailyReflection.completed(on: completedAt, in: context, calendar: calendar) == nil)
-        context.insert(DailyReflection(startedAt: completedAt.addingTimeInterval(-600), completedAt: completedAt, title: "Today's result", summary: "What I learned"))
+        #expect(try MemoryEntry.dailyReflection(on: completedAt, in: context, calendar: calendar) == nil)
+        context.insert(MemoryEntry(date: completedAt, title: "Today's result", detail: "What I learned", kind: .dailyReflection))
         try context.save()
         let reloaded = ModelContext(container)
-        let result = try #require(try DailyReflection.completed(on: completedAt.addingTimeInterval(600), in: reloaded, calendar: calendar))
+        let result = try #require(try MemoryEntry.dailyReflection(on: completedAt.addingTimeInterval(600), in: reloaded, calendar: calendar))
         #expect(result.title == "Today's result")
-        #expect(result.completedAt == completedAt)
+        #expect(result.date == completedAt)
         let yesterday = calendar.startOfDay(for: completedAt).addingTimeInterval(-1)
         let tomorrow = try #require(calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: completedAt)))
-        #expect(try DailyReflection.completed(on: yesterday, in: reloaded, calendar: calendar) == nil)
-        #expect(try DailyReflection.completed(on: tomorrow, in: reloaded, calendar: calendar) == nil)
+        #expect(try MemoryEntry.dailyReflection(on: yesterday, in: reloaded, calendar: calendar) == nil)
+        #expect(try MemoryEntry.dailyReflection(on: tomorrow, in: reloaded, calendar: calendar) == nil)
     }
+}
+
+@MainActor
+struct DailyReflectionMemoryTests {
+    @Test func deletingDailyMemoryRemovesDayLockAndRestoresPreviousCompletion() throws {
+        let container = try ModelContainer(for: MemoryEntry.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = container.mainContext
+        let now = Date.now
+        let previous = now.addingTimeInterval(-86_400)
+        context.insert(MemoryEntry(date: previous, title: "Yesterday", detail: "Summary", kind: .dailyReflection))
+        let today = MemoryEntry(date: now, title: "Today", detail: "Summary", kind: .dailyReflection)
+        context.insert(today)
+        context.insert(MemoryEntry(date: now.addingTimeInterval(1), title: "Ordinary chat", detail: "Summary"))
+        try context.save()
+        #expect(try MemoryEntry.latestDailyReflection(in: context)?.date == now)
+        #expect(try MemoryEntry.dailyReflection(on: now, in: context) != nil)
+        context.delete(today)
+        try context.save()
+        let reloaded = ModelContext(container)
+        #expect(try MemoryEntry.dailyReflection(on: now, in: reloaded) == nil)
+        #expect(try MemoryEntry.latestDailyReflection(in: reloaded)?.date == previous)
+        #expect(try reloaded.fetch(FetchDescriptor<MemoryEntry>()).count == 2)
+    }
+
 }

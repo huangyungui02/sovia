@@ -33,7 +33,6 @@ enum PreviewData {
             ActionItem.self,
             MemoryEntry.self,
             ReflectionProfile.self,
-            DailyReflection.self,
         ])
         let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
         let container: ModelContainer

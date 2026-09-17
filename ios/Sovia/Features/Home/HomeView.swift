@@ -8,7 +8,7 @@ private enum HomeSession: Hashable {
 }
 
 struct HomeView: View {
-    @Query(sort: \DailyReflection.completedAt, order: .reverse) private var dailyReflections: [DailyReflection]
+    @Query(filter: #Predicate<MemoryEntry> { $0.kindRawValue == "dailyReflection" }, sort: \MemoryEntry.date, order: .reverse) private var dailyReflections: [MemoryEntry]
     @State private var submittedPrompt = ""
     @State private var selectedSession: HomeSession?
     @State private var inputMode: ReflectionInputMode?
@@ -17,13 +17,13 @@ struct HomeView: View {
     var body: some View {
         TimelineView(.periodic(from: .now, by: 60)) { timeline in
             ScrollView {
-                HomeCalendarView(selectedDate: $selectedDate, today: timeline.date, completedDates: dailyReflections.map(\.completedAt))
+                HomeCalendarView(selectedDate: $selectedDate, today: timeline.date, completedDates: dailyReflections.map(\.date))
                     .padding(.horizontal, 28)
 
                 DailyReflectionCard(
                     date: selectedDate,
                     isToday: Calendar.current.isDate(selectedDate, inSameDayAs: timeline.date),
-                    completed: dailyReflections.first { Calendar.current.isDate($0.completedAt, inSameDayAs: selectedDate) }
+                    completed: dailyReflections.first { Calendar.current.isDate($0.date, inSameDayAs: selectedDate) }
                 ) {
                     selectedSession = .daily
                 }
@@ -104,7 +104,7 @@ struct HomeView: View {
 private struct DailyReflectionCard: View {
     let date: Date
     let isToday: Bool
-    let completed: DailyReflection?
+    let completed: MemoryEntry?
     let onStart: () -> Void
 
     var body: some View {
@@ -123,7 +123,7 @@ private struct DailyReflectionCard: View {
         }
     }
 
-    private func content(completed: DailyReflection?) -> some View {
+    private func content(completed: MemoryEntry?) -> some View {
         VStack(alignment: .leading, spacing: 28) {
             HStack(alignment: .center) {
                 Text(date.formatted(.dateTime.weekday(.wide).month(.wide).day()))
@@ -142,7 +142,7 @@ private struct DailyReflectionCard: View {
                 if let completed {
                     Text(completed.title)
                         .font(.headline)
-                    Text(completed.summary)
+                    Text(completed.detail)
                         .font(.body)
                         .lineSpacing(6)
                         .foregroundStyle(.secondary)
@@ -162,7 +162,7 @@ private struct DailyReflectionCard: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Label(isToday ? String(localized: "Completed today") : String(localized: "Reflection completed"), systemImage: "checkmark")
                         .font(.subheadline.weight(.semibold))
-                    Text(completed.completedAt, style: .time)
+                    Text(completed.date, style: .time)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     if isToday {
@@ -351,11 +351,11 @@ private struct ReflectionInputSheet: View {
 #Preview("Daily Reflection — completed") {
     let container = PreviewData.makeModelContainer()
     let completedAt = Date.now
-    container.mainContext.insert(DailyReflection(
-        startedAt: completedAt.addingTimeInterval(-600),
-        completedAt: completedAt,
+    container.mainContext.insert(MemoryEntry(
+        date: completedAt,
         title: "I can make progress without having every answer.",
-        summary: "Today's actions reminded me that a small step and an honest conversation can be more useful than waiting for certainty."
+        detail: "Today's actions reminded me that a small step and an honest conversation can be more useful than waiting for certainty.",
+        kind: .dailyReflection
     ))
     return NavigationStack { HomeView() }
         .modelContainer(container)

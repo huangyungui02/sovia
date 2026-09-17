@@ -11,14 +11,23 @@ private extension MemoryCategory {
     }
 }
 
+private enum MemoryFilter: Hashable {
+    case all
+    case dailyReflection
+    case category(MemoryCategory)
+}
+
 struct MemoryView: View {
     @Query(sort: \MemoryEntry.date, order: .reverse) private var entries: [MemoryEntry]
     @State private var showSearch = false
-    @State private var selectedCategory: MemoryCategory?
+    @State private var selectedFilter: MemoryFilter = .all
 
     private var visibleEntries: [MemoryEntry] {
-        guard let selectedCategory else { return entries }
-        return entries.filter { $0.category == selectedCategory }
+        switch selectedFilter {
+        case .all: return entries
+        case .dailyReflection: return entries.filter(\.isDailyReflection)
+        case .category(let category): return entries.filter { $0.category == category }
+        }
     }
 
     var body: some View {
@@ -63,9 +72,10 @@ struct MemoryView: View {
     private var filters: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                filterButton(title: "All", category: nil)
+                filterButton(title: "All", filter: .all)
+                filterButton(title: "Daily Reflection", filter: .dailyReflection)
                 ForEach(MemoryCategory.allCases) { category in
-                    filterButton(title: category.title, category: category)
+                    filterButton(title: category.title, filter: .category(category))
                 }
             }
         }
@@ -85,14 +95,14 @@ struct MemoryView: View {
         .padding(.top, 48)
     }
 
-    private func filterButton(title: LocalizedStringKey, category: MemoryCategory?) -> some View {
-        Button { withAnimation { selectedCategory = category } } label: {
+    private func filterButton(title: LocalizedStringKey, filter: MemoryFilter) -> some View {
+        Button { withAnimation { selectedFilter = filter } } label: {
             Text(title)
                 .font(.caption)
-                .foregroundStyle(selectedCategory == category ? Color(.systemBackground) : Color.primary)
+                .foregroundStyle(selectedFilter == filter ? Color(.systemBackground) : Color.primary)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 7)
-                .background(selectedCategory == category ? Color.primary : Color(.secondarySystemFill), in: Capsule())
+                .background(selectedFilter == filter ? Color.primary : Color(.secondarySystemFill), in: Capsule())
         }
         .buttonStyle(.plain)
     }
@@ -110,7 +120,7 @@ private struct MemoryRow: View {
 
                 Spacer(minLength: 8)
 
-                Text(entry.category.title)
+                Text(entry.isDailyReflection ? "Daily Reflection" : entry.category.title)
                     .lineLimit(1)
             }
             .font(.caption)
