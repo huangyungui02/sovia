@@ -27,7 +27,7 @@ struct HomeView: View {
                 ) {
                     selectedSession = .daily
                 }
-                .padding(.horizontal, 28)
+                .padding(.horizontal, 20)
                 .padding(.top, 20)
                 .padding(.bottom, 32)
             }
@@ -102,6 +102,8 @@ struct HomeView: View {
 }
 
 private struct DailyReflectionCard: View {
+    @Environment(\.colorScheme) private var colorScheme
+
     let date: Date
     let isToday: Bool
     let completed: MemoryEntry?
@@ -178,15 +180,29 @@ private struct DailyReflectionCard: View {
                     Spacer()
                     Image(systemName: "arrow.right")
                 }
-                .foregroundStyle(Color(.systemBackground))
+                .foregroundStyle(.primary)
                 .padding(.horizontal, 20)
                 .padding(.vertical, 18)
-                .background(Color.primary, in: Capsule())
+                .glassEffect(.regular.interactive(), in: Capsule())
             }
         }
         .padding(28)
         .frame(maxWidth: .infinity, minHeight: 360, alignment: .leading)
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 28))
+        .background {
+            RoundedRectangle(cornerRadius: 28)
+                .fill(.ultraThinMaterial)
+                .opacity(0.5)
+        }
+        .overlay {
+            RoundedRectangle(cornerRadius: 28)
+                .strokeBorder(
+                    colorScheme == .dark
+                        ? Color.white.opacity(0.08)
+                        : Color.black.opacity(0.035),
+                    lineWidth: 1
+                )
+                .allowsHitTesting(false)
+        }
         .contentShape(RoundedRectangle(cornerRadius: 28))
     }
 }
