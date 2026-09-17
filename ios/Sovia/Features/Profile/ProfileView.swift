@@ -46,6 +46,7 @@ private struct ProfileEditingDestination: Identifiable {
 }
 
 struct ProfileView: View {
+    @Environment(\.colorScheme) private var colorScheme
     @Query private var profiles: [ReflectionProfile]
     @State private var editingDestination: ProfileEditingDestination?
 
@@ -53,7 +54,17 @@ struct ProfileView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 32) {
+            VStack(alignment: .leading, spacing: 16) {
+                editableSection(.biography) {
+                    if let profile, !profile.biography.isEmpty {
+                        Text(profile.biography)
+                            .font(.body)
+                            .lineSpacing(6)
+                    } else {
+                        placeholder
+                    }
+                }
+
                 editableSection(.chapter) {
                     if let profile, !profile.chapter.isEmpty || !profile.chapterDetail.isEmpty {
                         VStack(alignment: .leading, spacing: 14) {
@@ -67,16 +78,6 @@ struct ProfileView: View {
                                     .lineSpacing(5)
                             }
                         }
-                    } else {
-                        placeholder
-                    }
-                }
-
-                editableSection(.biography) {
-                    if let profile, !profile.biography.isEmpty {
-                        Text(profile.biography)
-                            .font(.body)
-                            .lineSpacing(6)
                     } else {
                         placeholder
                     }
@@ -126,7 +127,7 @@ struct ProfileView: View {
                     observations(profile?.challenges ?? [])
                 }
             }
-            .padding(.horizontal, 28)
+            .padding(.horizontal, 20)
             .padding(.top, 24)
             .padding(.bottom, 40)
         }
@@ -173,7 +174,23 @@ struct ProfileView: View {
             }
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             .foregroundStyle(.primary)
-            .contentShape(.rect)
+            .padding(28)
+            .background {
+                RoundedRectangle(cornerRadius: 28)
+                    .fill(.ultraThinMaterial)
+                    .opacity(0.55)
+            }
+            .overlay {
+                RoundedRectangle(cornerRadius: 28)
+                    .strokeBorder(
+                        colorScheme == .dark
+                            ? Color.white.opacity(0.08)
+                            : Color.black.opacity(0.035),
+                        lineWidth: 1
+                    )
+                    .allowsHitTesting(false)
+            }
+            .contentShape(RoundedRectangle(cornerRadius: 28))
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("profile.section." + section.rawValue)
