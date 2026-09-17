@@ -44,13 +44,13 @@ struct SoviaTests {
     }
 
     @MainActor @Test func memoryContextExcludesSavedConversation() throws {
-        let memory = MemoryEntry(date: .now, title: "An insight", detail: "A concise summary",
+        let memory = MemoryEntry(date: .now, title: "An insight", summary: "A concise summary",
                                  category: .connection,
                                  conversation: [ReflectionTurn(userMessage: "Private full dialogue", coachResponse: "A question")])
         let data = try JSONEncoder().encode(SessionMemoryContext(memory: memory))
         let context = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
         #expect(Set(context.keys) == ["title", "summary", "date", "category"])
-        #expect(context["summary"] as? String == memory.detail)
+        #expect(context["summary"] as? String == memory.summary)
         #expect(context["category"] as? String == "Connection")
         #expect(!String(decoding: data, as: UTF8.self).contains("Private full dialogue"))
     }

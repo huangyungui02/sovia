@@ -24,8 +24,7 @@ final class MemoryEntry {
     #Index<MemoryEntry>([\.kindRawValue, \.date])
     var date: Date
     var title: String
-    var detail: String
-    var artwork: Int // Retained for existing SwiftData records; no longer displayed.
+    var summary: String
     var categoryRawValue: String?
     var conversationData: Data = Data()
     var kindRawValue: String = "chat"
@@ -33,16 +32,14 @@ final class MemoryEntry {
     init(
         date: Date,
         title: String,
-        detail: String,
-        artwork: Int = 0,
+        summary: String,
         category: MemoryCategory = .insight,
         conversation: [ReflectionTurn] = [],
         kind: MemoryKind = .chat
     ) {
         self.date = date
         self.title = title
-        self.detail = detail
-        self.artwork = artwork
+        self.summary = summary
         categoryRawValue = category.rawValue
         conversationData = (try? JSONEncoder().encode(conversation)) ?? Data()
         kindRawValue = kind.rawValue

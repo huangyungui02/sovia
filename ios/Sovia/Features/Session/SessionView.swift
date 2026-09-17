@@ -371,7 +371,7 @@ struct SessionView: View {
                 MemoryEntry(
                     date: completedAt,
                     title: summary.memory.title,
-                    detail: summary.memory.summary,
+                    summary: summary.memory.summary,
                     category: summary.memory.category,
                     conversation: conversationTurns,
                     kind: isDailyReflection ? .dailyReflection : .chat

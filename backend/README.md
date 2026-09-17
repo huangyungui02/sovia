@@ -41,7 +41,7 @@ Endpoints:
   through the current start, newest first, limited to five. The first daily
   reflection uses all history with the same limits. The complete profile is
   still supplied. Daily Reflection is a memory kind with an indexed kind/date
-  pair, using the memory's existing date, title, and detail for completion time
+  pair, using the memory's existing date, title, and summary for completion time
   and result. A successful save locks Daily Reflection for the current local
   calendar day; deleting that daily memory removes its home result and day lock. Exiting without ending or a failed summary does not count.
 - `POST /v1/sessions/{thread_id}/end` runs the summary node and returns a

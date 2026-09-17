@@ -15,7 +15,7 @@ struct EditMemoryView: View {
     init(entry: MemoryEntry) {
         self.entry = entry
         _title = State(initialValue: entry.title)
-        _summary = State(initialValue: entry.detail)
+        _summary = State(initialValue: entry.summary)
         _category = State(initialValue: entry.category)
     }
 
@@ -67,11 +67,11 @@ struct EditMemoryView: View {
     private func save() {
         guard canSave else { return }
         let previousTitle = entry.title
-        let previousSummary = entry.detail
+        let previousSummary = entry.summary
         let previousCategory = entry.categoryRawValue
 
         entry.title = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        entry.detail = summary.trimmingCharacters(in: .whitespacesAndNewlines)
+        entry.summary = summary.trimmingCharacters(in: .whitespacesAndNewlines)
         entry.categoryRawValue = category.rawValue
 
         do {
@@ -79,7 +79,7 @@ struct EditMemoryView: View {
             dismiss()
         } catch {
             entry.title = previousTitle
-            entry.detail = previousSummary
+            entry.summary = previousSummary
             entry.categoryRawValue = previousCategory
             saveError = error.localizedDescription
             showSaveError = true
@@ -93,7 +93,7 @@ struct EditMemoryView: View {
         entry: MemoryEntry(
             date: .now,
             title: "I can ask for support",
-            detail: "A conversation with someone I trust could help me see the choice more clearly.",
+            summary: "A conversation with someone I trust could help me see the choice more clearly.",
             category: .connection
         )
     )

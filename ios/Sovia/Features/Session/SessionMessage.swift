@@ -126,7 +126,7 @@ struct SessionMemoryContext: Encodable {
 
     init(memory: MemoryEntry) {
         title = memory.title
-        summary = memory.detail
+        summary = memory.summary
         date = memory.date.ISO8601Format()
         category = memory.category.rawValue
     }

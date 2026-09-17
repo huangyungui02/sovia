@@ -168,7 +168,7 @@ private struct MemoryDetailView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     Text("Summary")
                         .font(.headline)
-                    Text(entry.detail)
+                    Text(entry.summary)
                         .font(.body)
                         .lineSpacing(6)
                         .fixedSize(horizontal: false, vertical: true)
@@ -296,7 +296,7 @@ private struct MemorySearchView: View {
 
     private var results: [MemoryEntry] {
         guard !query.isEmpty else { return entries }
-        return entries.filter { $0.title.localizedCaseInsensitiveContains(query) || $0.detail.localizedCaseInsensitiveContains(query) }
+        return entries.filter { $0.title.localizedCaseInsensitiveContains(query) || $0.summary.localizedCaseInsensitiveContains(query) }
     }
 
     var body: some View {

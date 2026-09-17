@@ -142,7 +142,7 @@ private struct DailyReflectionCard: View {
                 if let completed {
                     Text(completed.title)
                         .font(.headline)
-                    Text(completed.detail)
+                    Text(completed.summary)
                         .font(.body)
                         .lineSpacing(6)
                         .foregroundStyle(.secondary)
@@ -354,7 +354,7 @@ private struct ReflectionInputSheet: View {
     container.mainContext.insert(MemoryEntry(
         date: completedAt,
         title: "I can make progress without having every answer.",
-        detail: "Today's actions reminded me that a small step and an honest conversation can be more useful than waiting for certainty.",
+        summary: "Today's actions reminded me that a small step and an honest conversation can be more useful than waiting for certainty.",
         kind: .dailyReflection
     ))
     return NavigationStack { HomeView() }
