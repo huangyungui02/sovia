@@ -1,8 +1,7 @@
-import json
-
 from langchain_core.messages import HumanMessage, SystemMessage
 
 from .. import model
+from ..context import saved_context
 from ..schemas import SessionSummary
 from ..state import ReflectionState
 
@@ -27,11 +26,7 @@ SUMMARY_REQUEST = "请现在总结以上反思对话，并严格返回要求的�
 
 async def summarize_node(state: ReflectionState) -> dict:
     structured_model = model.get_model().with_structured_output(SessionSummary)
-    instructions = SUMMARY_PROMPT
-    if state.get("profile"):
-        instructions += "\n当前已保存的个人档案：\n" + json.dumps(
-            state["profile"], ensure_ascii=False
-        )
+    instructions = SUMMARY_PROMPT + saved_context(state)
     if state.get("onboarding"):
         instructions += "\n这是首次自我审视，请优先提取用户已表达的身份、愿望和当前行动，但允许档案更新为空。"
     summary = await structured_model.ainvoke(

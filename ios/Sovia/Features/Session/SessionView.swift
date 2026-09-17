@@ -7,15 +7,18 @@ struct SessionView: View {
         case loading
         case ready
         case ending
+        case saved
         case failed(String)
     }
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @Query private var profiles: [ReflectionProfile]
+    @Query private var actions: [ActionItem]
 
     let startingPrompt: String
     var isOnboarding = false
+    var isDailyReflection = false
     var onComplete: (() -> Void)?
 
     @State private var threadID = UUID()
@@ -29,6 +32,8 @@ struct SessionView: View {
     @State private var conversationTurns: [ReflectionTurn] = []
     @State private var hasStarted = false
     @State private var summaryForConfirmation: SessionSummary?
+    @State private var dailySnapshot: DailyReflectionSnapshot?
+    @State private var shouldRetrySummary = false
     @FocusState private var isNoteFocused: Bool
 
     private let client = SessionClient()
@@ -46,7 +51,7 @@ struct SessionView: View {
         .scrollIndicators(.hidden)
         .scrollDismissesKeyboard(.interactively)
         .safeAreaInset(edge: .bottom) { controls }
-        .navigationTitle(isOnboarding ? String(localized: "Getting to know yourself") : String(localized: "Reflection"))
+        .navigationTitle(isOnboarding ? String(localized: "Getting to know yourself") : isDailyReflection ? String(localized: "Daily Reflection") : String(localized: "Reflection"))
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(isOnboarding || phase == .ending)
         .toolbarVisibility(.hidden, for: .tabBar)
@@ -89,7 +94,7 @@ struct SessionView: View {
     @ViewBuilder
     private var conversation: some View {
         switch phase {
-        case .idle, .loading, .ready:
+        case .idle, .loading, .ready, .saved:
             coachResponse
         case .ending:
             VStack(spacing: 14) {
@@ -261,6 +266,7 @@ struct SessionView: View {
     @MainActor
     private func send(_ message: String) async {
         guard !message.isEmpty else { return }
+        shouldRetrySummary = false
         lastPrompt = message
         response = ""
         options = []
@@ -269,11 +275,32 @@ struct SessionView: View {
         phase = .loading
 
         do {
-            let profile = profiles.first.map(SessionProfileContext.init(profile:))
+            if isDailyReflection && dailySnapshot == nil {
+                if try DailyReflection.completed(on: .now, in: modelContext) != nil {
+                    dismiss()
+                    return
+                }
+                dailySnapshot = try DailyReflectionSnapshot.load(in: modelContext)
+            }
+            let profile = profiles.first.map { SessionProfileContext(profile: $0) }
+            let contextActions: [SessionActionContext]
+            let memories: [SessionMemoryContext]
+            if let dailySnapshot {
+                contextActions = dailySnapshot.actions
+                memories = dailySnapshot.memories
+            } else {
+                contextActions = SessionActionContext.select(from: actions)
+                var memoriesQuery = FetchDescriptor<MemoryEntry>(sortBy: [SortDescriptor(\MemoryEntry.date, order: .reverse)])
+                memoriesQuery.fetchLimit = 5
+                memories = try modelContext.fetch(memoriesQuery).map { SessionMemoryContext(memory: $0) }
+            }
             for try await event in client.streamMessage(
                 threadID: threadID,
                 message: message,
                 profile: profile,
+                actions: contextActions,
+                memories: memories,
+                dailyReflection: dailySnapshot?.context,
                 onboarding: isOnboarding
             ) {
                 switch event.type {
@@ -305,23 +332,42 @@ struct SessionView: View {
 
     @MainActor
     private func retry() async {
-        await send(lastPrompt)
+        if shouldRetrySummary {
+            await endSession()
+        } else {
+            await send(lastPrompt)
+        }
     }
 
     @MainActor
     private func endSession() async {
+        guard phase != .ending && phase != .saved else { return }
+        shouldRetrySummary = true
         phase = .ending
         do {
             let summary = try await client.endSession(threadID: threadID)
+            let completedAt = Date.now
+            if isDailyReflection, try DailyReflection.completed(on: completedAt, in: modelContext) != nil {
+                dismiss()
+                return
+            }
             modelContext.insert(
                 MemoryEntry(
-                    date: .now,
+                    date: completedAt,
                     title: summary.memory.title,
                     detail: summary.memory.summary,
                     category: summary.memory.category,
                     conversation: conversationTurns
                 )
             )
+            if let dailySnapshot {
+                modelContext.insert(DailyReflection(
+                    startedAt: dailySnapshot.startedAt,
+                    completedAt: completedAt,
+                    title: summary.title,
+                    summary: summary.summary
+                ))
+            }
             if summary.profilePatch?.hasChanges == true {
                 let profile = profiles.first ?? ReflectionProfile()
                 if profiles.first == nil {
@@ -331,9 +377,15 @@ struct SessionView: View {
                     profile.apply(patch)
                 }
             }
-            try modelContext.save()
+            do {
+                try modelContext.save()
+            } catch {
+                modelContext.rollback()
+                throw error
+            }
             summaryForConfirmation = summary
-            phase = .ready
+            shouldRetrySummary = false
+            phase = .saved
         } catch is CancellationError {
             phase = .ready
         } catch {
@@ -453,13 +505,13 @@ private struct ActionConfirmationView: View {
     NavigationStack {
         SessionView.preview(loading: false)
     }
-    .modelContainer(for: [ActionItem.self, MemoryEntry.self, ReflectionProfile.self], inMemory: true)
+    .modelContainer(for: [ActionItem.self, MemoryEntry.self, ReflectionProfile.self, DailyReflection.self], inMemory: true)
 }
 
 #Preview("Thinking") {
     NavigationStack {
         SessionView.preview(loading: true)
     }
-    .modelContainer(for: [ActionItem.self, MemoryEntry.self, ReflectionProfile.self], inMemory: true)
+    .modelContainer(for: [ActionItem.self, MemoryEntry.self, ReflectionProfile.self, DailyReflection.self], inMemory: true)
 }
 #endif

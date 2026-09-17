@@ -52,6 +52,86 @@ struct SessionProfileContext: Encodable {
     }
 }
 
+struct SessionActionContext: Encodable {
+    let title: String
+    let status: String
+    let dueDate: String
+    let completedAt: String?
+    let abandonedAt: String?
+    let cancellationReason: String?
+
+    init(action: ActionItem, at date: Date) {
+        title = action.title
+        status = action.status(at: date).rawValue
+        dueDate = action.dueDate.ISO8601Format()
+        completedAt = action.isComplete ? action.completionDate.ISO8601Format() : nil
+        abandonedAt = action.isCancelled ? action.abandonmentDate.ISO8601Format() : nil
+        cancellationReason = action.isCancelled ? action.cancellationReason : nil
+    }
+
+    static func select(from actions: [ActionItem], at date: Date = .now, calendar: Calendar = .current) -> [SessionActionContext] {
+        let sorted = actions.sorted { $0.dueDate < $1.dueDate }
+        let active = sorted.filter { $0.status(at: date) == .active }.prefix(3)
+        let today = sorted.filter { action in
+            switch action.status(at: date) {
+            case .active: false
+            case .completed: calendar.isDate(action.completionDate, inSameDayAs: date)
+            case .paused: calendar.isDate(action.dueDate, inSameDayAs: date)
+            case .abandoned: calendar.isDate(action.abandonmentDate, inSameDayAs: date)
+            }
+        }
+        return (Array(active) + today).map { SessionActionContext(action: $0, at: date) }
+    }
+
+    static func selectForDailyReflection(from actions: [ActionItem], since previous: Date?, at date: Date) -> [SessionActionContext] {
+        let active = actions.filter { $0.status(at: date) == .active && $0.createdAt <= date }
+            .sorted { $0.dueDate < $1.dueDate }.prefix(3)
+        let completed = recent(.completed, date: \.completionDate)
+        let paused = recent(.paused, date: \.dueDate)
+        let cancelled = recent(.abandoned, date: \.abandonmentDate)
+        return (Array(active) + completed + paused + cancelled).map { SessionActionContext(action: $0, at: date) }
+
+        func recent(_ status: ActionStatus, date eventDate: KeyPath<ActionItem, Date>) -> [ActionItem] {
+            Array(actions.filter {
+                let event = $0[keyPath: eventDate]
+                return $0.status(at: date) == status && event <= date && (previous.map { event > $0 } ?? true)
+            }.sorted { $0[keyPath: eventDate] > $1[keyPath: eventDate] }.prefix(3))
+        }
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case title, status
+        case dueDate = "due_date"
+        case completedAt = "completed_at"
+        case abandonedAt = "abandoned_at"
+        case cancellationReason = "cancellation_reason"
+    }
+}
+
+struct SessionDailyReflectionContext: Encodable {
+    let previousCompletedAt: String?
+    let startedAt: String
+
+    enum CodingKeys: String, CodingKey {
+        case previousCompletedAt = "previous_completed_at"
+        case startedAt = "started_at"
+    }
+}
+
+struct SessionMemoryContext: Encodable {
+    let title: String
+    let summary: String
+    let date: String
+    let category: String
+
+    init(memory: MemoryEntry) {
+        title = memory.title
+        summary = memory.detail
+        date = memory.date.ISO8601Format()
+        category = memory.category.rawValue
+    }
+}
+
 struct ProfilePatch: Decodable {
     let biography: String?
     let chapter: String?

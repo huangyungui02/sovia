@@ -15,9 +15,33 @@ class ProfileContext(BaseModel):
     tensions: list[str] = Field(default_factory=list)
 
 
+class ActionContext(BaseModel):
+    title: str
+    status: Literal["active", "paused", "abandoned", "completed"]
+    due_date: str
+    completed_at: str | None = None
+    abandoned_at: str | None = None
+    cancellation_reason: str | None = None
+
+
+class MemoryContext(BaseModel):
+    title: str
+    summary: str
+    date: str
+    category: Literal["Self", "Insight", "Connection"]
+
+
+class DailyReflectionContext(BaseModel):
+    previous_completed_at: str | None = None
+    started_at: str
+
+
 class MessageRequest(BaseModel):
     message: str = Field(min_length=1, max_length=8_000)
     profile: ProfileContext | None = None
+    actions: list[ActionContext] | None = None
+    memories: list[MemoryContext] | None = Field(default=None, max_length=5)
+    daily_reflection: DailyReflectionContext | None = None
     onboarding: bool = False
 
 

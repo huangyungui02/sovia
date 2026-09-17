@@ -1,9 +1,8 @@
-import json
-
 from langchain_core.messages import AIMessage, SystemMessage
 from langgraph.config import get_stream_writer
 
 from .. import model
+from ..context import saved_context
 from ..output_parser import split_coach_stream
 from ..state import ReflectionState
 
@@ -24,8 +23,6 @@ COACH_PROMPT = """# Task
 {"options":["option1","option2","option3"]}
 """
 
-PROFILE_CONTEXT_PROMPT = """以下是用户已保存的个人档案，仅供理解其背景。它可能不完整或过时，不要把它当作事实来替用户下结论；如果本轮回答与档案冲突，以用户现在的表述为准。不要在回复中重复整份档案。\n"""
-
 
 def _chunk_text(content: object) -> str:
     if isinstance(content, str):
@@ -43,11 +40,7 @@ def _chunk_text(content: object) -> str:
 
 async def chat_node(state: ReflectionState) -> dict:
     writer = get_stream_writer()
-    instructions = COACH_PROMPT
-    if state.get("profile"):
-        instructions += "\n" + PROFILE_CONTEXT_PROMPT + json.dumps(
-            state["profile"], ensure_ascii=False
-        )
+    instructions = COACH_PROMPT + saved_context(state)
     history = [SystemMessage(content=instructions), *state.get("messages", [])]
     full_body = ""
     options: list[str] = []

@@ -142,6 +142,87 @@ class AppTests(unittest.TestCase):
         self.assertIn("首次自我审视", fake_model.summary_messages[0].content)
         self.assertIn("Connection", fake_model.summary_messages[0].content)
 
+    def test_saved_actions_and_memories_are_reused_replaced_and_cleared(self) -> None:
+        thread_id = str(uuid4())
+        fake_model = FakeModel()
+        with patch("app.reflection.model.get_model", return_value=fake_model):
+            with TestClient(app) as client:
+                initial = {
+                    "message": "Think with me",
+                    "profile": {"biography": "Complete profile background"},
+                    "actions": [{
+                        "title": "An existing action", "status": "active",
+                        "due_date": "2026-09-18T00:00:00Z",
+                    }],
+                    "memories": [{
+                        "title": "A past insight", "summary": "A saved summary",
+                        "date": "2026-09-16T00:00:00Z", "category": "Insight",
+                        "conversation": [{"userMessage": "Do not send this dialogue"}],
+                    }],
+                }
+                for payload in (initial, {"message": "Continue"}):
+                    response = client.post(f"/v1/sessions/{thread_id}/messages", json=payload)
+                    self.assertEqual(response.status_code, 200)
+                self.assertEqual(client.post(f"/v1/sessions/{thread_id}/end").status_code, 200)
+                for history in [*fake_model.chat_messages, fake_model.summary_messages]:
+                    self.assertIn("An existing action", history[0].content)
+                    self.assertIn("A saved summary", history[0].content)
+                    self.assertIn("Complete profile background", history[0].content)
+                    self.assertNotIn("Do not send this dialogue", history[0].content)
+
+                client.post(f"/v1/sessions/{thread_id}/messages", json={
+                    "message": "Update", "actions": [],
+                    "memories": [{
+                        "title": "Replacement", "summary": "New saved summary",
+                        "date": "2026-09-17T00:00:00Z", "category": "Self",
+                    }],
+                })
+                prompt = fake_model.chat_messages[-1][0].content
+                self.assertNotIn("An existing action", prompt)
+                self.assertNotIn("A saved summary", prompt)
+                self.assertIn("New saved summary", prompt)
+
+                client.post(f"/v1/sessions/{thread_id}/messages", json={
+                    "message": "Clear", "actions": [], "memories": [],
+                })
+                self.assertEqual(client.post(f"/v1/sessions/{thread_id}/end").status_code, 200)
+                self.assertNotIn("New saved summary", fake_model.summary_messages[0].content)
+                self.assertIn("Complete profile background", fake_model.summary_messages[0].content)
+
+    def test_daily_reflection_window_is_available_to_chat_and_summary(self) -> None:
+        fake_model = FakeModel()
+        thread_id = str(uuid4())
+        with patch("app.reflection.model.get_model", return_value=fake_model):
+            with TestClient(app) as client:
+                for payload in ({
+                    "message": "My daily reflection",
+                    "daily_reflection": {
+                        "previous_completed_at": "2026-09-15T12:00:00Z",
+                        "started_at": "2026-09-17T12:00:00Z",
+                    },
+                    "actions": [{"title": "Recent completion", "status": "completed",
+                                 "due_date": "2026-09-16T00:00:00Z", "completed_at": "2026-09-16T12:00:00Z"}],
+                }, {"message": "Continue reflecting"}):
+                    response = client.post(f"/v1/sessions/{thread_id}/messages", json=payload)
+                    self.assertEqual(response.status_code, 200)
+                self.assertEqual(client.post(f"/v1/sessions/{thread_id}/end").status_code, 200)
+        for history in [*fake_model.chat_messages, fake_model.summary_messages]:
+            self.assertIn("Daily Reflection", history[0].content)
+            self.assertIn("2026-09-15T12:00:00Z", history[0].content)
+            self.assertIn("2026-09-17T12:00:00Z", history[0].content)
+            self.assertIn("每类按发生时间倒序最多三条", history[0].content)
+            self.assertNotIn("用户本地当天", history[0].content)
+
+    def test_request_rejects_more_than_five_memories(self) -> None:
+        with TestClient(app) as client:
+            response = client.post(f"/v1/sessions/{uuid4()}/messages", json={
+                "message": "Hello", "memories": [{
+                    "title": "Memory", "summary": "Summary",
+                    "date": "2026-09-17", "category": "Insight",
+                }] * 6,
+            })
+        self.assertEqual(response.status_code, 422)
+
     def test_memory_category_rejects_unknown_values(self) -> None:
         with self.assertRaises(ValueError):
             MemoryDraft(title="A thought", summary="A summary", category="Other")

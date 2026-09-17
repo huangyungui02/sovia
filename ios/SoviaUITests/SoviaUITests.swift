@@ -86,14 +86,47 @@ final class SoviaUITests: XCTestCase {
     }
 
     @MainActor
-    func testExample() throws {
-        // UI tests must launch the application that they test.
+    func testDailyReflectionHomeReplacesExplorationPrompts() throws {
         let app = XCUIApplication()
+        app.launchArguments = [
+            "-hasCompletedSelfReflectionOnboarding", "YES",
+            "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+        ]
         app.launch()
+        XCTAssertTrue(app.tabBars.buttons["Home"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Daily Reflection"].exists)
+        XCTAssertTrue(app.buttons["Speak"].exists)
+        XCTAssertTrue(app.buttons["Write"].exists)
+        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'home.prompt.'")).firstMatch.exists)
+        assertDailyCard(app)
+        let english = XCTAttachment(screenshot: app.screenshot())
+        english.name = "Daily Reflection home — English"
+        english.lifetime = .keepAlways
+        add(english)
 
-        // Use XCTAssert and related functions to verify your tests produce the correct results.
-        // XCUIAutomation Documentation
-        // https://developer.apple.com/documentation/xcuiautomation
+        app.terminate()
+        app.launchArguments = [
+            "-hasCompletedSelfReflectionOnboarding", "YES",
+            "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN",
+        ]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["每日反思"].waitForExistence(timeout: 10))
+        assertDailyCard(app)
+        let chinese = XCTAttachment(screenshot: app.screenshot())
+        chinese.name = "Daily Reflection home — Chinese"
+        chinese.lifetime = .keepAlways
+        add(chinese)
+    }
+
+    @MainActor
+    private func assertDailyCard(_ app: XCUIApplication) {
+        if app.buttons["home.daily.start"].exists {
+            XCTAssertTrue(app.buttons["home.daily.start"].isHittable)
+            XCTAssertFalse(app.staticTexts["home.daily.result"].exists)
+        } else {
+            XCTAssertTrue(app.staticTexts["home.daily.result"].exists)
+            XCTAssertFalse(app.buttons["home.daily.start"].exists)
+        }
     }
 
     @MainActor

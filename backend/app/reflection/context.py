@@ -1,0 +1,27 @@
+import json
+
+from .state import ReflectionState
+
+
+def saved_context(state: ReflectionState) -> str:
+    context = ""
+    daily = state.get("daily_reflection")
+    if daily:
+        context += "\n这是用户的 Daily Reflection（每日反思）。以下时间由设备提供，previous_completed_at 为上次每日反思成功结束并保存的时间，started_at 为本次开始时间；上次时间为空时表示首次每日反思。围绕这段时间的经历、行动与认识逐步提问，一次一个问题，不要逐条盘问或制造打卡压力：\n"
+        context += json.dumps(daily, ensure_ascii=False)
+    if state.get("profile"):
+        context += "\n当前已保存的个人档案，仅供理解背景，可能不完整或过时；与用户当前表述冲突时，以当前表述为准，不要重复整份档案：\n"
+        context += json.dumps(state["profile"], ensure_ascii=False)
+    if state.get("actions"):
+        if daily:
+            context += "\n用户的相关行动：本次开始时截止时间最近的最多三条进行中行动；上次完成之后至本次开始之间已完成、已暂停、已取消的行动，每类按发生时间倒序最多三条。首次每日反思从全部历史中选取，每类仍最多三条。\n"
+        else:
+            context += "\n用户的相关行动：截止时间最近的最多三条进行中行动，以及用户本地当天完成、暂停、取消的行动。\n"
+        context += "paused 表示截止时间已过，不代表用户主动放弃。仅在与当前话题有关时自然参考，不要催促或根据状态推断人格；不要重复建议已保存的行动：\n"
+        context += json.dumps(state["actions"], ensure_ascii=False)
+    if state.get("memories"):
+        if daily:
+            context += "\n以下摘要来自上次每日反思完成时（含该时刻的记忆）至本次开始的时间段；首次从全部历史中选取。按日期倒序最多五条。\n"
+        context += "\n用户最近最多五条历史反思摘要，不包含原始对话。仅作为历史背景，不代表本次对话的新证据；不要把历史内容写成本次新发现，或据此重复更新档案：\n"
+        context += json.dumps(state["memories"], ensure_ascii=False)
+    return context

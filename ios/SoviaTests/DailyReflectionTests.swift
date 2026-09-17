@@ -1,0 +1,106 @@
+import Foundation
+import SwiftData
+import Testing
+@testable import Sovia
+
+@MainActor
+struct DailyReflectionTests {
+    private func makeContainer() throws -> ModelContainer {
+        let schema = Schema([ActionItem.self, MemoryEntry.self, ReflectionProfile.self, DailyReflection.self])
+        return try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)])
+    }
+
+    @Test func firstReflectionCapsEveryActionCategoryAndSortsByItsOwnDate() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        var actions: [ActionItem] = []
+        for index in (1...4).reversed() {
+            let event = now.addingTimeInterval(-Double(index) * 60)
+            actions.append(ActionItem(title: "Active \(index)", dueDate: now.addingTimeInterval(Double(index) * 60), createdAt: .distantPast))
+            actions.append(ActionItem(title: "Completed \(index)", dueDate: .distantPast, isComplete: true, completedAt: event, createdAt: .distantPast))
+            actions.append(ActionItem(title: "Paused \(index)", dueDate: event, createdAt: .distantPast))
+            actions.append(ActionItem(title: "Cancelled \(index)", dueDate: .distantFuture, isAbandoned: true,
+                                      cancellationReason: "Changed priorities", abandonedAt: event, createdAt: .distantPast))
+        }
+        let selected = SessionActionContext.selectForDailyReflection(from: actions, since: nil, at: now)
+        #expect(selected.count == 12)
+        for (status, prefix) in [("active", "Active"), ("completed", "Completed"), ("paused", "Paused"), ("abandoned", "Cancelled")] {
+            #expect(selected.filter { $0.status == status }.map(\.title) == (1...3).map { "\(prefix) \($0)" })
+        }
+    }
+
+    @Test func subsequentReflectionExcludesEventsAtOrBeforePreviousCompletionAndAfterStart() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let previous = now.addingTimeInterval(-3600)
+        let dates = [previous.addingTimeInterval(-1), previous, previous.addingTimeInterval(1), now, now.addingTimeInterval(1)]
+        var actions: [ActionItem] = []
+        for (index, date) in dates.enumerated() {
+            actions.append(ActionItem(title: "Completed \(index)", dueDate: .distantPast, isComplete: true, completedAt: date, createdAt: .distantPast))
+            actions.append(ActionItem(title: "Cancelled \(index)", dueDate: .distantFuture, isAbandoned: true,
+                                      cancellationReason: "Changed plans", abandonedAt: date, createdAt: .distantPast))
+        }
+        actions.append(ActionItem(title: "Old pause", dueDate: previous, createdAt: .distantPast))
+        actions.append(ActionItem(title: "Recent pause", dueDate: previous.addingTimeInterval(1), createdAt: .distantPast))
+        let selected = SessionActionContext.selectForDailyReflection(from: actions, since: previous, at: now)
+        #expect(selected.filter { $0.status == "completed" }.map(\.title) == ["Completed 3", "Completed 2"])
+        #expect(selected.filter { $0.status == "abandoned" }.map(\.title) == ["Cancelled 3", "Cancelled 2"])
+        #expect(selected.filter { $0.status == "paused" }.map(\.title) == ["Recent pause"])
+    }
+
+    @Test func memoryWindowIncludesPreviousDailyMemoryAndLimitsNewestFive() throws {
+        let container = try makeContainer()
+        let context = container.mainContext
+        let previous = Date(timeIntervalSince1970: 1_800_000_000)
+        let now = previous.addingTimeInterval(3600)
+        context.insert(DailyReflection(startedAt: previous.addingTimeInterval(-60), completedAt: previous, title: "Previous daily", summary: "Saved result"))
+        for (title, date) in [
+            ("Too old", previous.addingTimeInterval(-1)), ("Previous daily memory", previous),
+            ("New memory", previous.addingTimeInterval(1)), ("At start", now),
+            ("Future memory", now.addingTimeInterval(1)),
+        ] {
+            context.insert(MemoryEntry(date: date, title: title, detail: "Summary"))
+        }
+        try context.save()
+        let snapshot = try DailyReflectionSnapshot.load(in: context, at: now)
+        #expect(snapshot.previousCompletedAt == previous)
+        #expect(snapshot.memories.map(\.title) == ["At start", "New memory", "Previous daily memory"])
+        for index in 1...6 {
+            context.insert(MemoryEntry(date: previous.addingTimeInterval(Double(index) * 60), title: "Recent \(index)", detail: "Summary"))
+        }
+        try context.save()
+        let capped = try DailyReflectionSnapshot.load(in: context, at: now)
+        #expect(capped.memories.map(\.title) == ["At start", "Recent 6", "Recent 5", "Recent 4", "Recent 3"])
+        #expect(snapshot.memories.count == 3, "The snapshot must stay unchanged during the conversation")
+    }
+
+    @Test func firstReflectionLoadsLatestHistoricalMemories() throws {
+        let container = try makeContainer()
+        let context = container.mainContext
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        for index in 1...7 {
+            context.insert(MemoryEntry(date: now.addingTimeInterval(-Double(index) * 86_400), title: "Memory \(index)", detail: "Summary"))
+        }
+        try context.save()
+        let snapshot = try DailyReflectionSnapshot.load(in: context, at: now)
+        #expect(snapshot.previousCompletedAt == nil)
+        #expect(snapshot.memories.map(\.title) == (1...5).map { "Memory \($0)" })
+    }
+
+    @Test func completionPersistsLocksLocalDayAndOpensFollowingDay() throws {
+        let container = try makeContainer()
+        let context = container.mainContext
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(secondsFromGMT: 8 * 3600))
+        let completedAt = try #require(ISO8601DateFormatter().date(from: "2026-09-17T00:30:00+08:00"))
+        #expect(try DailyReflection.completed(on: completedAt, in: context, calendar: calendar) == nil)
+        context.insert(DailyReflection(startedAt: completedAt.addingTimeInterval(-600), completedAt: completedAt, title: "Today's result", summary: "What I learned"))
+        try context.save()
+        let reloaded = ModelContext(container)
+        let result = try #require(try DailyReflection.completed(on: completedAt.addingTimeInterval(600), in: reloaded, calendar: calendar))
+        #expect(result.title == "Today's result")
+        #expect(result.completedAt == completedAt)
+        let yesterday = calendar.startOfDay(for: completedAt).addingTimeInterval(-1)
+        let tomorrow = try #require(calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: completedAt)))
+        #expect(try DailyReflection.completed(on: yesterday, in: reloaded, calendar: calendar) == nil)
+        #expect(try DailyReflection.completed(on: tomorrow, in: reloaded, calendar: calendar) == nil)
+    }
+}

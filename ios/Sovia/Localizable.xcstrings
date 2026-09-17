@@ -11,6 +11,7 @@
 
     },
     "A place to begin" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -223,6 +224,16 @@
         }
       }
     },
+    "Begin today's reflection" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开始今日反思"
+          }
+        }
+      }
+    },
     "Cancel" : {
       "localizations" : {
         "zh-Hans" : {
@@ -358,6 +369,16 @@
         }
       }
     },
+    "Completed today" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日已完成"
+          }
+        }
+      }
+    },
     "Connection" : {
       "localizations" : {
         "zh-Hans" : {
@@ -486,6 +507,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "当前张力"
+          }
+        }
+      }
+    },
+    "Daily Reflection" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每日反思"
           }
         }
       }
@@ -652,7 +683,18 @@
         }
       }
     },
+    "Guide me through my daily reflection, one question at a time. Use my recent actions and reflections when relevant, and start by asking what feels most important to reflect on today." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请带我进行每日反思，一次问一个问题。在相关时参考我最近的行动和反思，先问问今天我最想回顾什么。"
+          }
+        }
+      }
+    },
     "Guide me through today's reflection, one question at a time. Start with something that mattered most to me today." : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -953,6 +995,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "行为模式"
+          }
+        }
+      }
+    },
+    "Pause, look back, and make room for what matters. One reflection each day." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停下来，回顾经历，为重要的事留一点空间。每天一次，慢慢认识自己。"
           }
         }
       }
@@ -1461,6 +1513,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你"
+          }
+        }
+      }
+    },
+    "Your next daily reflection opens tomorrow." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "明天可以开始新一次每日反思。"
           }
         }
       }

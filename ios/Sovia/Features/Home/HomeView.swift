@@ -1,38 +1,55 @@
 import AVFoundation
+import SwiftData
 import SwiftUI
 
+private enum HomeSession: Hashable {
+    case daily
+    case freeform(String)
+}
+
 struct HomeView: View {
+    @Query(sort: \DailyReflection.completedAt, order: .reverse) private var dailyReflections: [DailyReflection]
     @State private var submittedPrompt = ""
-    @State private var isSessionPresented = false
+    @State private var selectedSession: HomeSession?
     @State private var inputMode: ReflectionInputMode?
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                Text("A place to begin")
-                    .font(.title3.weight(.semibold))
-                    .accessibilityAddTraits(.isHeader)
-                promptList
+        TimelineView(.periodic(from: .now, by: 60)) { timeline in
+            ScrollView {
+                DailyReflectionCard(
+                    date: timeline.date,
+                    completed: dailyReflections.first { Calendar.current.isDate($0.completedAt, inSameDayAs: timeline.date) }
+                ) {
+                    selectedSession = .daily
+                }
+                .padding(.horizontal, 28)
+                .padding(.top, 28)
+                .padding(.bottom, 32)
             }
-            .padding(.horizontal, 28)
-            .padding(.top, 28)
-            .padding(.bottom, 32)
+            .scrollIndicators(.hidden)
         }
-        .scrollIndicators(.hidden)
         .safeAreaInset(edge: .bottom) { reflectionActions }
         .navigationTitle("Sovia")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $inputMode, onDismiss: {
             if !submittedPrompt.isEmpty {
-                isSessionPresented = true
+                selectedSession = .freeform(submittedPrompt)
             }
         }) { mode in
             ReflectionInputSheet(mode: mode) { prompt in
                 submittedPrompt = prompt
             }
         }
-        .navigationDestination(isPresented: $isSessionPresented) {
-            SessionView(startingPrompt: submittedPrompt)
+        .navigationDestination(item: $selectedSession) { destination in
+            switch destination {
+            case .daily:
+                SessionView(
+                    startingPrompt: String(localized: "Guide me through my daily reflection, one question at a time. Use my recent actions and reflections when relevant, and start by asking what feels most important to reflect on today."),
+                    isDailyReflection: true
+                )
+            case .freeform(let prompt):
+                SessionView(startingPrompt: prompt)
+            }
         }
     }
 
@@ -44,14 +61,6 @@ struct HomeView: View {
                     inputMode = .speak
                 } label: {
                     actionLabel("Speak", icon: "mic")
-                }
-                .buttonStyle(.glass)
-
-                Button {
-                    submittedPrompt = String(localized: "Guide me through today's reflection, one question at a time. Start with something that mattered most to me today.")
-                    isSessionPresented = true
-                } label: {
-                    actionLabel("Reflection", icon: "sparkles")
                 }
                 .buttonStyle(.glass)
 
@@ -80,44 +89,90 @@ struct HomeView: View {
         .frame(maxWidth: .infinity, minHeight: 56)
         .padding(.vertical, 4)
     }
+}
 
-    private var promptList: some View {
-        VStack(spacing: 12) {
-            ForEach(ExplorationPrompt.samples) { prompt in
-                NavigationLink {
-                    SessionView(startingPrompt: prompt.localizedTitle)
-                } label: {
-                    HStack(spacing: 16) {
-                        Image(systemName: prompt.icon)
-                            .font(.title3.weight(.regular))
-                            .frame(width: 24)
-                            .accessibilityHidden(true)
-                        Text(prompt.localizedTitle)
-                            .font(.subheadline.weight(.medium))
-                            .lineSpacing(4)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Spacer(minLength: 8)
-                        Image(systemName: "arrow.up.right")
-                            .font(.caption.weight(.medium))
-                            .accessibilityHidden(true)
-                    }
-                    .foregroundStyle(.primary)
-                    .padding(.horizontal, 18)
-                    .padding(.vertical, 20)
-                    .frame(maxWidth: .infinity, minHeight: 68, alignment: .leading)
-                    .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 20))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 20)
-                            .strokeBorder(.primary.opacity(0.12), lineWidth: 1)
-                    }
-                    .contentShape(RoundedRectangle(cornerRadius: 20))
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("home.prompt." + prompt.id)
+private struct DailyReflectionCard: View {
+    let date: Date
+    let completed: DailyReflection?
+    let onStart: () -> Void
+
+    var body: some View {
+        if let completed {
+            content(completed: completed)
+                .accessibilityIdentifier("home.daily.completed")
+        } else {
+            Button(action: onStart) {
+                content(completed: nil)
             }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("home.daily.start")
         }
     }
 
+    private func content(completed: DailyReflection?) -> some View {
+        VStack(alignment: .leading, spacing: 28) {
+            HStack(alignment: .center) {
+                Text(date.formatted(.dateTime.weekday(.wide).month(.wide).day()))
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Image(systemName: completed == nil ? "sun.max" : "checkmark.circle.fill")
+                    .font(.title2)
+                    .accessibilityHidden(true)
+            }
+
+            VStack(alignment: .leading, spacing: 14) {
+                Text("Daily Reflection")
+                    .font(.system(.largeTitle, design: .serif).weight(.semibold))
+                    .accessibilityAddTraits(.isHeader)
+                if let completed {
+                    Text(completed.title)
+                        .font(.headline)
+                    Text(completed.summary)
+                        .font(.body)
+                        .lineSpacing(6)
+                        .foregroundStyle(.secondary)
+                        .accessibilityIdentifier("home.daily.result")
+                } else {
+                    Text("Pause, look back, and make room for what matters. One reflection each day.")
+                        .font(.body)
+                        .lineSpacing(6)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+
+            Spacer(minLength: 12)
+
+            if let completed {
+                VStack(alignment: .leading, spacing: 8) {
+                    Label("Completed today", systemImage: "checkmark")
+                        .font(.subheadline.weight(.semibold))
+                    Text(completed.completedAt, style: .time)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Text("Your next daily reflection opens tomorrow.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            } else {
+                HStack {
+                    Text("Begin today's reflection")
+                        .font(.subheadline.weight(.semibold))
+                    Spacer()
+                    Image(systemName: "arrow.right")
+                }
+                .foregroundStyle(Color(.systemBackground))
+                .padding(.horizontal, 20)
+                .padding(.vertical, 18)
+                .background(Color.primary, in: Capsule())
+            }
+        }
+        .padding(28)
+        .frame(maxWidth: .infinity, minHeight: 360, alignment: .leading)
+        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 28))
+        .contentShape(RoundedRectangle(cornerRadius: 28))
+    }
 }
 
 private enum ReflectionInputMode: String, Identifiable {
@@ -272,6 +327,20 @@ private struct ReflectionInputSheet: View {
     }
 }
 
-#Preview {
+#Preview("Daily Reflection") {
     NavigationStack { HomeView() }
+        .modelContainer(PreviewData.makeModelContainer())
+}
+
+#Preview("Daily Reflection — completed") {
+    let container = PreviewData.makeModelContainer()
+    let completedAt = Date.now
+    container.mainContext.insert(DailyReflection(
+        startedAt: completedAt.addingTimeInterval(-600),
+        completedAt: completedAt,
+        title: "I can make progress without having every answer.",
+        summary: "Today's actions reminded me that a small step and an honest conversation can be more useful than waiting for certainty."
+    ))
+    return NavigationStack { HomeView() }
+        .modelContainer(container)
 }

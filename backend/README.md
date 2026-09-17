@@ -13,7 +13,7 @@ Local development automatically reads `backend/.env`. In a deployment, set the
 same variables in the runtime environment; environment variables take precedence
 over values in the local file.
 
-The iOS app connects to `http://192.168.2.108:8000` by default. Override the URL
+The iOS app connects to `http://192.168.2.103:8000` by default. Override the URL
 through the `SOVIA_API_BASE_URL` Xcode build setting, which is copied into the
 app's Info.plist.
 
@@ -23,9 +23,28 @@ model name.
 Endpoints:
 
 - `POST /v1/sessions/{thread_id}/messages` streams NDJSON events.
-  Send `message` and, when available, the locally saved `profile` object.
+  Send `message` and, when available, the complete locally saved `profile` object.
+  The iOS client also sends `actions`: up to three active actions with the nearest
+  deadlines, plus all actions completed, automatically paused (expired), or
+  cancelled on the current day in the device's local calendar. Completed and
+  cancelled actions are selected by their event dates; paused actions by their
+  deadline dates. `memories` contains the five latest entries with only their
+  title, summary, date, and category, never their saved conversation.
   Set `onboarding: true` for a new user's first self-reflection. The profile
-  context remains available for later turns in the same in-memory thread.
+  context remains available for later turns and summarization in the same
+  in-memory thread. Supplied action and memory lists replace earlier context;
+  empty lists clear it, while omitted lists preserve it for older clients.
+  For Daily Reflection, send `daily_reflection` with `previous_completed_at`
+  (null on the first reflection) and `started_at`. The client freezes context at
+  the start: up to three nearest-deadline active actions, and up to three each of
+  completed, paused, and cancelled actions after the previous completion and
+  through the current start, ordered by newest event. Pausing occurs at the
+  deadline. Memories are selected inclusively from the previous completion
+  through the current start, newest first, limited to five. The first daily
+  reflection uses all history with the same limits. The complete profile is
+  still supplied. The daily completion time and result are saved locally with
+  the summary memory; a successful save locks Daily Reflection for the current
+  local calendar day. Exiting without ending or a failed summary does not count.
 - `POST /v1/sessions/{thread_id}/end` runs the summary node and returns a
   memory, actions that still require confirmation in the app, and a partial
   `profile_patch`. Null text fields mean no change; `*_to_add` arrays only add

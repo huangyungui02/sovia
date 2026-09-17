@@ -15,6 +15,7 @@ struct SoviaApp: App {
             ActionItem.self,
             MemoryEntry.self,
             ReflectionProfile.self,
+            DailyReflection.self,
         ])
         let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
 
