@@ -20,7 +20,7 @@ struct SessionClient: Sendable {
         {
             return url
         }
-        return URL(string: "http://192.168.2.103:8000")!
+        return URL(string: "http://brucedemacbook-air.local:8000")!
     }
 
     func streamMessage(

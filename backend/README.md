@@ -13,7 +13,7 @@ Local development automatically reads `backend/.env`. In a deployment, set the
 same variables in the runtime environment; environment variables take precedence
 over values in the local file.
 
-The iOS app connects to `http://192.168.2.103:8000` by default. Override the URL
+The iOS app connects to `http://brucedemacbook-air.local:8000` by default. Override the URL
 through the `SOVIA_API_BASE_URL` Xcode build setting, which is copied into the
 app's Info.plist.
 
