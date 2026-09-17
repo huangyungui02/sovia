@@ -948,6 +948,16 @@
         }
       }
     },
+    "No reflection recorded for this day." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这一天还没有反思记录。"
+          }
+        }
+      }
+    },
     "Not now" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1055,6 +1065,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "反思"
+          }
+        }
+      }
+    },
+    "Reflection completed" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "反思已完成"
           }
         }
       }
@@ -1369,6 +1389,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "标题"
+          }
+        }
+      }
+    },
+    "Today" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天"
           }
         }
       }

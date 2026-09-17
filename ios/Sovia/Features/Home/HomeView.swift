@@ -12,21 +12,31 @@ struct HomeView: View {
     @State private var submittedPrompt = ""
     @State private var selectedSession: HomeSession?
     @State private var inputMode: ReflectionInputMode?
+    @State private var selectedDate = Calendar.current.startOfDay(for: Date.now)
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 60)) { timeline in
             ScrollView {
+                HomeCalendarView(selectedDate: $selectedDate, today: timeline.date, completedDates: dailyReflections.map(\.completedAt))
+                    .padding(.horizontal, 28)
+
                 DailyReflectionCard(
-                    date: timeline.date,
-                    completed: dailyReflections.first { Calendar.current.isDate($0.completedAt, inSameDayAs: timeline.date) }
+                    date: selectedDate,
+                    isToday: Calendar.current.isDate(selectedDate, inSameDayAs: timeline.date),
+                    completed: dailyReflections.first { Calendar.current.isDate($0.completedAt, inSameDayAs: selectedDate) }
                 ) {
                     selectedSession = .daily
                 }
                 .padding(.horizontal, 28)
-                .padding(.top, 28)
+                .padding(.top, 20)
                 .padding(.bottom, 32)
             }
             .scrollIndicators(.hidden)
+            .onChange(of: Calendar.current.startOfDay(for: timeline.date)) { previous, current in
+                if Calendar.current.isDate(selectedDate, inSameDayAs: previous) {
+                    selectedDate = current
+                }
+            }
         }
         .safeAreaInset(edge: .bottom) { reflectionActions }
         .navigationTitle("Sovia")
@@ -93,6 +103,7 @@ struct HomeView: View {
 
 private struct DailyReflectionCard: View {
     let date: Date
+    let isToday: Bool
     let completed: DailyReflection?
     let onStart: () -> Void
 
@@ -100,12 +111,15 @@ private struct DailyReflectionCard: View {
         if let completed {
             content(completed: completed)
                 .accessibilityIdentifier("home.daily.completed")
-        } else {
+        } else if isToday {
             Button(action: onStart) {
                 content(completed: nil)
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("home.daily.start")
+        } else {
+            content(completed: nil)
+                .accessibilityIdentifier("home.daily.empty")
         }
     }
 
@@ -134,7 +148,7 @@ private struct DailyReflectionCard: View {
                         .foregroundStyle(.secondary)
                         .accessibilityIdentifier("home.daily.result")
                 } else {
-                    Text("Pause, look back, and make room for what matters. One reflection each day.")
+                    Text(isToday ? String(localized: "Pause, look back, and make room for what matters. One reflection each day.") : String(localized: "No reflection recorded for this day."))
                         .font(.body)
                         .lineSpacing(6)
                         .foregroundStyle(.secondary)
@@ -146,16 +160,18 @@ private struct DailyReflectionCard: View {
 
             if let completed {
                 VStack(alignment: .leading, spacing: 8) {
-                    Label("Completed today", systemImage: "checkmark")
+                    Label(isToday ? String(localized: "Completed today") : String(localized: "Reflection completed"), systemImage: "checkmark")
                         .font(.subheadline.weight(.semibold))
                     Text(completed.completedAt, style: .time)
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                    Text("Your next daily reflection opens tomorrow.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    if isToday {
+                        Text("Your next daily reflection opens tomorrow.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                 }
-            } else {
+            } else if isToday {
                 HStack {
                     Text("Begin today's reflection")
                         .font(.subheadline.weight(.semibold))
