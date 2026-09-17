@@ -1,29 +1,28 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1254 1254" role="img" aria-labelledby="title desc">
   <title id="title">Sovia app icon</title>
-  <desc id="desc">A flowing black S-shaped mark on a warm white background.</desc>
-  <defs>
-    <linearGradient id="mark" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#171816"/>
-      <stop offset="1" stop-color="#292A27"/>
-    </linearGradient>
-  </defs>
-  <rect width="1024" height="1024" fill="#FAF9F5"/>
+  <desc id="desc">A solid black, tapered S-shaped ribbon with a flat base and a rounded, vertical lower right edge on a rounded warm white tile.</desc>
+  <rect width="1254" height="1254" fill="#FFFFFF"/>
+  <rect x="43" y="31" width="1168" height="1192" rx="260" fill="#FCFBF9"/>
   <path
-    fill="url(#mark)"
-    d="M762.69 206.60
-       C650 225 480 270 430 340
-       C384 405 455 430 525 455
-       C610 485 660 510 640 565
-       C625 605 560 618 475 646
-       C340 690 248 750 235.18 800
-       L235.18 815.77 L372.36 815.77
-       C382 775 424 728 496 693
-       C550 667 628 651 682 631
-       C730 613 754 586 754 555
-       C754 510 713 481 646 451
-       C560 415 512 388 520 343
-       C530 294 600 258 680 229
-       C712 218 740 211 762.69 206.60
+    fill="#0C0D0A"
+    d="M906 237
+       C779 251 608 293 541 348
+       C514 369 504 391 510 414
+       C520 458 584 486 654 516
+       C717 543 772 567 766 603
+       C761 642 701 675 619 710
+       C456 779 287 846 242 960
+       C228 992 232 1012 255 1012
+       L658 1012
+       C666 1012 670 1007 670 999
+       L670 979
+       C668 947 675 921 691 893
+       C720 843 790 809 883 764
+       C957 729 1010 687 1010 638
+       C1010 568 936 520 841 488
+       C752 458 658 437 630 407
+       C591 369 659 321 735 289
+       C793 264 855 246 906 237
        Z"/>
 </svg>
