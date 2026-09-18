@@ -408,15 +408,6 @@ struct SessionView: View {
                     kind: isDailyReflection ? .dailyReflection : .chat
                 )
             )
-            if summary.profilePatch?.hasChanges == true {
-                let profile = profiles.first ?? ReflectionProfile()
-                if profiles.first == nil {
-                    modelContext.insert(profile)
-                }
-                if let patch = summary.profilePatch {
-                    profile.apply(patch)
-                }
-            }
             do {
                 try modelContext.save()
             } catch {
@@ -437,6 +428,10 @@ struct SessionView: View {
 private struct ActionConfirmationView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
+
+    @Query private var profiles: [ReflectionProfile]
+    @State private var approveProfileUpdates = false
+    @State private var saveError: String?
 
     let summary: SessionSummary
     let onComplete: () -> Void
@@ -463,11 +458,21 @@ private struct ActionConfirmationView: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
 
-                    if summary.profilePatch?.hasChanges == true {
-                        Text("This reflection added or updated details in Me.")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                            .lineSpacing(4)
+                    if let patch = summary.profilePatch, patch.hasChanges {
+                        Divider()
+                        VStack(alignment: .leading, spacing: 18) {
+                            Text("Suggested profile updates").font(.headline)
+                            Text("Only save what feels true to you. Your profile stays unchanged unless you choose to update it.")
+                                .font(.footnote).foregroundStyle(.secondary)
+                            ForEach(Array(patch.suggestions.enumerated()), id: \.offset) { _, suggestion in
+                                VStack(alignment: .leading, spacing: 6) {
+                                    Text(suggestion.title).font(.subheadline.weight(.semibold))
+                                    Text(suggestion.details).font(.body).lineSpacing(4)
+                                }
+                            }
+                            Toggle("Save these updates to Me", isOn: $approveProfileUpdates)
+                                .accessibilityIdentifier("session.approveProfileUpdates")
+                        }
                     }
 
                     if !summary.actions.isEmpty {
@@ -566,6 +571,13 @@ private struct ActionConfirmationView: View {
         .padding(.bottom, 20)
         .frame(maxWidth: .infinity)
         .background(.background)
+        .alert("Couldn't save your choices", isPresented: Binding(
+            get: { saveError != nil }, set: { if !$0 { saveError = nil } }
+        )) {
+            Button("OK") { saveError = nil }
+        } message: {
+            Text(saveError ?? "")
+        }
     }
 
     private func finishWithoutActions() {
@@ -583,9 +595,19 @@ private struct ActionConfirmationView: View {
                 )
             )
         }
-        try? modelContext.save()
-        dismiss()
-        onComplete()
+        if approveProfileUpdates, let patch = summary.profilePatch, patch.hasChanges {
+            let profile = profiles.first ?? ReflectionProfile()
+            if profile.modelContext == nil { modelContext.insert(profile) }
+            profile.apply(patch)
+        }
+        do {
+            try modelContext.save()
+            dismiss()
+            onComplete()
+        } catch {
+            modelContext.rollback()
+            saveError = error.localizedDescription
+        }
     }
 }
 

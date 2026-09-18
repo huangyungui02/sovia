@@ -17,9 +17,6 @@ enum PreviewData {
 
         container.mainContext.insert(
             ReflectionProfile(
-                chapter: "",
-                chapterDetail: "",
-                matters: [],
                 goals: [],
                 patterns: ["I take time to consider a decision."],
                 tensions: []
@@ -118,10 +115,9 @@ enum PreviewData {
 
     private static func makeProfile() -> ReflectionProfile {
         ReflectionProfile(
-            biography: "A curious builder who values freedom, creativity, and personal growth. I care about meaningful work and want to make a positive impact.",
-            chapter: "Finding My Direction",
-            chapterDetail: "Exploring new possibilities, building skills, and getting closer to the life I want.",
-            matters: ["Freedom", "Creativity", "Growth", "Meaning", "Positive Impact"],
+            aboutMe: "A curious builder who values freedom, creativity, and personal growth. I care about meaningful work and want to make a positive impact.",
+            lifeContext: "Exploring new possibilities, building skills, and getting closer to the life I want.",
+            values: ["Freedom", "Creativity", "Growth", "Meaning", "Positive Impact"],
             goals: ["Build something meaningful", "Improve physical and mental health", "Achieve financial independence"],
             patterns: [
                 "I analyze possibilities for a long time before taking a first step.",

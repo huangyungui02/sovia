@@ -30,7 +30,7 @@ class FakeStructuredModel:
                     due_in_days=2,
                 )
             ],
-            profile_patch=ProfilePatch(matters_to_add=["Freedom"]),
+            profile_patch=ProfilePatch(values_to_add=["Freedom"]),
         )
 
 
@@ -96,7 +96,7 @@ class AppTests(unittest.TestCase):
                 )
                 self.assertEqual(summary.json()["memory"]["category"], "Self")
                 self.assertEqual(summary.json()["actions"][0]["due_in_days"], 2)
-                self.assertEqual(summary.json()["profile_patch"]["matters_to_add"], ["Freedom"])
+                self.assertEqual(summary.json()["profile_patch"]["values_to_add"], ["Freedom"])
                 self.assertNotIn("belief", summary.json()["profile_patch"])
                 self.assertEqual(
                     set(summary.json()["actions"][0]),
@@ -115,8 +115,12 @@ class AppTests(unittest.TestCase):
                         "message": "I want to understand myself",
                         "onboarding": True,
                         "profile": {
-                            "biography": "I build things",
+                            "about_me": "I build things",
+                            "current_focus": ["Whether to change jobs", "Stability or freedom?"],
+                            "desired_changes": ["More room for myself"],
                             "goals": ["Create meaningful work"],
+                            "strengths": ["Design experience"],
+                            "challenges": ["Limited savings"],
                         },
                     },
                 ) as response:
@@ -137,6 +141,9 @@ class AppTests(unittest.TestCase):
             self.assertNotIn("第一次使用", history[0].content)
             self.assertIn("I build things", history[0].content)
             self.assertIn("Create meaningful work", history[0].content)
+        for history in [*fake_model.chat_messages, fake_model.summary_messages]:
+            for value in ["Whether to change jobs", "Stability or freedom?", "More room for myself", "Design experience", "Limited savings"]:
+                self.assertIn(value, history[0].content)
         self.assertIn("I build things", fake_model.summary_messages[0].content)
         self.assertIn("首次自我审视", fake_model.summary_messages[0].content)
         self.assertIn("Connection", fake_model.summary_messages[0].content)
@@ -148,7 +155,7 @@ class AppTests(unittest.TestCase):
             with TestClient(app) as client:
                 initial = {
                     "message": "Think with me",
-                    "profile": {"biography": "Complete profile background"},
+                    "profile": {"about_me": "Complete profile background"},
                     "actions": [{
                         "title": "An existing action", "status": "active",
                         "due_date": "2026-09-18T00:00:00Z",

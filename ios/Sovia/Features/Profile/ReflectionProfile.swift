@@ -3,32 +3,38 @@ import SwiftData
 
 @Model
 final class ReflectionProfile {
-    var biography: String = ""
-    var chapter: String
-    var chapterDetail: String
-    var matters: [String]
-    var goals: [String]
+    var aboutMe: String = ""
+    var lifeContext: String = ""
+    var values: [String] = []
+    var currentFocus: [String] = []
+    var goals: [String] = []
+    var desiredChanges: [String] = []
+    var tensions: [String] = []
     var patterns: [String] = []
     var strengths: [String] = []
     var challenges: [String] = []
-    var tensions: [String]
+    // Initial answers are retained locally, separately from the editable profile.
+    var onboardingAnswers: [String] = []
+    var onboardingCompletedAt: Date?
 
     init(
-        biography: String = "",
-        chapter: String,
-        chapterDetail: String,
-        matters: [String],
-        goals: [String],
+        aboutMe: String = "",
+        lifeContext: String = "",
+        values: [String] = [],
+        currentFocus: [String] = [],
+        goals: [String] = [],
+        desiredChanges: [String] = [],
         patterns: [String] = [],
         strengths: [String] = [],
         challenges: [String] = [],
-        tensions: [String]
+        tensions: [String] = []
     ) {
-        self.biography = biography
-        self.chapter = chapter
-        self.chapterDetail = chapterDetail
-        self.matters = matters
+        self.aboutMe = aboutMe
+        self.lifeContext = lifeContext
+        self.values = values
+        self.currentFocus = currentFocus
         self.goals = goals
+        self.desiredChanges = desiredChanges
         self.patterns = patterns
         self.strengths = strengths
         self.challenges = challenges
@@ -37,30 +43,24 @@ final class ReflectionProfile {
 }
 
 extension ReflectionProfile {
-    convenience init() {
-        self.init(chapter: "", chapterDetail: "", matters: [], goals: [], tensions: [])
-    }
-
     func apply(_ patch: ProfilePatch) {
-        if let value = patch.biography?.trimmingCharacters(in: .whitespacesAndNewlines), !value.isEmpty {
-            biography = value
-        }
-        if let value = patch.chapter?.trimmingCharacters(in: .whitespacesAndNewlines), !value.isEmpty {
-            chapter = value
-        }
-        if let value = patch.chapterDetail?.trimmingCharacters(in: .whitespacesAndNewlines), !value.isEmpty {
-            chapterDetail = value
-        }
-
-        Self.appendNew(patch.mattersToAdd, to: &matters)
-        Self.appendNew(patch.goalsToAdd, to: &goals)
-        Self.appendNew(patch.patternsToAdd, to: &patterns)
-        Self.appendNew(patch.strengthsToAdd, to: &strengths)
-        Self.appendNew(patch.challengesToAdd, to: &challenges)
-        Self.appendNew(patch.tensionsToAdd, to: &tensions)
+        if let value = patch.aboutMe { aboutMe = value.trimmingCharacters(in: .whitespacesAndNewlines) }
+        if let value = patch.lifeContext { lifeContext = value.trimmingCharacters(in: .whitespacesAndNewlines) }
+        Self.update(&currentFocus, adding: patch.currentFocusToAdd, removing: patch.currentFocusToRemove)
+        Self.update(&values, adding: patch.valuesToAdd, removing: patch.valuesToRemove)
+        Self.update(&goals, adding: patch.goalsToAdd, removing: patch.goalsToRemove)
+        Self.update(&desiredChanges, adding: patch.desiredChangesToAdd, removing: patch.desiredChangesToRemove)
+        Self.update(&tensions, adding: patch.tensionsToAdd, removing: patch.tensionsToRemove)
+        Self.update(&patterns, adding: patch.patternsToAdd, removing: patch.patternsToRemove)
+        Self.update(&strengths, adding: patch.strengthsToAdd, removing: patch.strengthsToRemove)
+        Self.update(&challenges, adding: patch.challengesToAdd, removing: patch.challengesToRemove)
     }
 
-    private static func appendNew(_ additions: [String], to values: inout [String]) {
+    private static func update(_ values: inout [String], adding additions: [String], removing removals: [String]) {
+        let removed = removals.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+        values.removeAll { value in
+            removed.contains { $0.localizedCaseInsensitiveCompare(value) == .orderedSame }
+        }
         for addition in additions {
             let value = addition.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !value.isEmpty else { continue }

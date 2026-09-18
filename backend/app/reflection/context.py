@@ -1,6 +1,7 @@
 import json
 
 from .state import ReflectionState
+from .profile_policy import PROFILE_POLICY
 
 
 def saved_context(state: ReflectionState) -> str:
@@ -10,7 +11,7 @@ def saved_context(state: ReflectionState) -> str:
         context += "\n这是用户的 Daily Reflection（每日反思）。以下时间由设备提供，previous_completed_at 为上次每日反思成功结束并保存的时间，started_at 为本次开始时间；上次时间为空时表示首次每日反思。围绕这段时间的经历、行动与认识逐步提问，一次一个问题，不要逐条盘问或制造打卡压力：\n"
         context += json.dumps(daily, ensure_ascii=False)
     if state.get("profile"):
-        context += "\n当前已保存的个人档案，仅供理解背景，可能不完整或过时；与用户当前表述冲突时，以当前表述为准，不要重复整份档案：\n"
+        context += PROFILE_POLICY + "\n当前保存的档案，仅在相关时参考；与本次表达冲突时优先本次表达：\n"
         context += json.dumps(state["profile"], ensure_ascii=False)
     if state.get("actions"):
         if daily:

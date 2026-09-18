@@ -28,7 +28,8 @@ Endpoints:
   context, sending empty `actions` and `memories` lists to clear any earlier context.
   Daily Reflection supplies action and memory context as described below. Memory
   context includes only title, summary, date, and category, never saved conversations.
-  Set `onboarding: true` for a new user's first self-reflection. The profile
+  Onboarding uses six fixed questions and saves a local profile without AI calls.
+  The optional `onboarding` flag remains available for older reflection flows. Profile
   context remains available for later turns and summarization in the same
   in-memory thread. Supplied action and memory lists replace earlier context;
   empty lists clear it, while omitted lists preserve it for older clients.
@@ -46,6 +47,19 @@ Endpoints:
   calendar day; deleting that daily memory removes its home result and day lock. Exiting without ending or a failed summary does not count.
 - `POST /v1/sessions/{thread_id}/end` runs the summary node and returns a
   memory, actions that still require confirmation in the app, and a partial
-  `profile_patch`. Null text fields mean no change; `*_to_add` arrays only add
-  new observations instead of replacing existing profile lists.
+  `profile_patch`, which also requires explicit user confirmation before saving.
+  Null text fields mean no change, empty text clears a field, and `*_to_add` /
+  `*_to_remove` arrays update lists without replacing unrelated content.
 - `GET /health` checks whether the process is running.
+
+The profile has ten independently editable sections with no per-item timestamps:
+`about_me`, `life_context` (text), and `values`, `current_focus`, `goals`,
+`desired_changes`, `tensions`, `patterns`, `strengths`, `challenges` (text lists).
+`current_focus` contains stage-level themes lasting weeks or months, not daily events
+or nested difficulty/help-intent fields. Goals are explicit long-term commitments;
+desired changes need not be commitments. Support preferences and open questions
+are no longer independent profile fields. Shared definitions and update examples
+in `app/reflection/profile_policy.py` are used by both chat and summary prompts.
+Updates remain suggestions requiring explicit confirmation in the app. List edits
+remove the exact saved text and add its revision, preserving unrelated entries.
+Onboarding snapshots remain local and are excluded from AI context. The app stores these fields directly, without legacy field mappings or migration logic.

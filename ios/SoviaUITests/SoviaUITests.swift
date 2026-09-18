@@ -36,10 +36,15 @@ final class SoviaUITests: XCTestCase {
         XCTAssertFalse(app.buttons["profile.section.belief"].exists)
 
         let sections = [
-            ("chapter", "Current Chapter"), ("biography", "Who I Am"),
-            ("values", "Core Values"), ("goals", "Goals"),
-            ("patterns", "Patterns"), ("strengths", "Strengths"),
-            ("challenges", "Challenges"),
+            ("aboutMe", "About Me"), ("lifeContext", "Life Context"),
+            ("currentFocus", "Current Focus"),
+            ("values", "What Matters to Me"),
+            ("goals", "Long-Term Goals"),
+            ("desiredChanges", "Desired Changes"),
+            ("tensions", "Inner Tensions"),
+            ("patterns", "Behavioral Patterns"),
+            ("strengths", "Abilities & Strengths"),
+            ("challenges", "Constraints & Challenges"),
         ]
         for (section, title) in sections {
             let button = app.buttons["profile.section." + section]
@@ -53,7 +58,7 @@ final class SoviaUITests: XCTestCase {
             XCTAssertTrue(app.navigationBars[title].waitForExistence(timeout: 3))
             XCTAssertTrue(app.buttons["Save"].exists, "A section must open its editor directly")
 
-            if ["values", "goals", "patterns", "strengths", "challenges"].contains(section) {
+            if ["currentFocus", "values", "goals", "desiredChanges", "tensions", "patterns", "strengths", "challenges"].contains(section) {
                 let deleteButtons = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'profile.delete.'"))
                 while deleteButtons.count > 0 {
                     deleteButtons.firstMatch.tap()

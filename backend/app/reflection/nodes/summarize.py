@@ -2,6 +2,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 
 from .. import model
 from ..context import saved_context
+from ..profile_policy import PROFILE_POLICY
 from ..schemas import SessionSummary
 from ..state import ReflectionState
 
@@ -16,8 +17,6 @@ SUMMARY_PROMPT = """你是一名克制、准确的人生教练。请总结这段
 - actions 只提取用户已经表达出意愿或对话中自然形成的具体下一步，不要强行制造任务；可以为空。
 - 每个 action 应可执行，默认在 7 天内完成。
 - profile_patch 是可选的个人档案更新。只根据用户明确表达或对话中有充分证据的内容更新，可以完全为空或只更新部分字段。
-- biography、chapter、chapter_detail：没有新证据就返回 null；已有档案若仍适用，不要为了改写措辞而替换。
-- *_to_add：只新增用户尚未保存的明确价值、目标、模式、优势、挑战或张力，不要重复档案中的内容，也不要把教练的猜测写成用户的事实。
 - 首次自我审视也遵守上述标准；即使信息不多，也不要编造“完整人格画像”。
 """
 
@@ -26,7 +25,7 @@ SUMMARY_REQUEST = "请现在总结以上反思对话，并严格返回要求的�
 
 async def summarize_node(state: ReflectionState) -> dict:
     structured_model = model.get_model().with_structured_output(SessionSummary)
-    instructions = SUMMARY_PROMPT + saved_context(state)
+    instructions = SUMMARY_PROMPT + ("" if state.get("profile") else PROFILE_POLICY) + saved_context(state)
     if state.get("onboarding"):
         instructions += "\n这是首次自我审视，请优先提取用户已表达的身份、愿望和当前行动，但允许档案更新为空。"
     summary = await structured_model.ainvoke(

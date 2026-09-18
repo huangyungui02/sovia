@@ -2,17 +2,20 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from .profile_policy import PROFILE_FIELDS
+
 
 class ProfileContext(BaseModel):
-    biography: str = ""
-    chapter: str = ""
-    chapter_detail: str = ""
-    matters: list[str] = Field(default_factory=list)
-    goals: list[str] = Field(default_factory=list)
-    patterns: list[str] = Field(default_factory=list)
-    strengths: list[str] = Field(default_factory=list)
-    challenges: list[str] = Field(default_factory=list)
-    tensions: list[str] = Field(default_factory=list)
+    about_me: str = Field(default="", description=PROFILE_FIELDS["about_me"])
+    life_context: str = Field(default="", description=PROFILE_FIELDS["life_context"])
+    current_focus: list[str] = Field(default_factory=list, description=PROFILE_FIELDS["current_focus"])
+    values: list[str] = Field(default_factory=list, description=PROFILE_FIELDS["values"])
+    goals: list[str] = Field(default_factory=list, description=PROFILE_FIELDS["goals"])
+    desired_changes: list[str] = Field(default_factory=list, description=PROFILE_FIELDS["desired_changes"])
+    tensions: list[str] = Field(default_factory=list, description=PROFILE_FIELDS["tensions"])
+    patterns: list[str] = Field(default_factory=list, description=PROFILE_FIELDS["patterns"])
+    strengths: list[str] = Field(default_factory=list, description=PROFILE_FIELDS["strengths"])
+    challenges: list[str] = Field(default_factory=list, description=PROFILE_FIELDS["challenges"])
 
 
 class ActionContext(BaseModel):
@@ -46,15 +49,24 @@ class MessageRequest(BaseModel):
 
 
 class ProfilePatch(BaseModel):
-    biography: str | None = Field(default=None, description="Only if the user clearly described who they are")
-    chapter: str | None = Field(default=None, description="A short current-chapter title, only if supported")
-    chapter_detail: str | None = Field(default=None, description="What the user is currently doing, only if supported")
-    matters_to_add: list[str] = Field(default_factory=list, max_length=5)
-    goals_to_add: list[str] = Field(default_factory=list, max_length=5)
-    patterns_to_add: list[str] = Field(default_factory=list, max_length=5)
-    strengths_to_add: list[str] = Field(default_factory=list, max_length=5)
-    challenges_to_add: list[str] = Field(default_factory=list, max_length=5)
-    tensions_to_add: list[str] = Field(default_factory=list, max_length=5)
+    about_me: str | None = Field(default=None, description="Full revised text preserving applicable content; null unchanged; empty only for explicit clearing")
+    life_context: str | None = Field(default=None, description="Full revised text preserving applicable content; null unchanged; empty only for explicit clearing")
+    current_focus_to_add: list[str] = Field(default_factory=list, max_length=5, description="New user-supported entries; no duplicates")
+    current_focus_to_remove: list[str] = Field(default_factory=list, max_length=5, description="Exact saved entries explicitly corrected or no longer applicable")
+    values_to_add: list[str] = Field(default_factory=list, max_length=5, description="New user-supported entries; no duplicates")
+    values_to_remove: list[str] = Field(default_factory=list, max_length=5, description="Exact saved entries explicitly corrected or no longer applicable")
+    goals_to_add: list[str] = Field(default_factory=list, max_length=5, description="New user-supported entries; no duplicates")
+    goals_to_remove: list[str] = Field(default_factory=list, max_length=5, description="Exact saved entries explicitly corrected or no longer applicable")
+    desired_changes_to_add: list[str] = Field(default_factory=list, max_length=5, description="New user-supported entries; no duplicates")
+    desired_changes_to_remove: list[str] = Field(default_factory=list, max_length=5, description="Exact saved entries explicitly corrected or no longer applicable")
+    tensions_to_add: list[str] = Field(default_factory=list, max_length=5, description="New user-supported entries; no duplicates")
+    tensions_to_remove: list[str] = Field(default_factory=list, max_length=5, description="Exact saved entries explicitly corrected or no longer applicable")
+    patterns_to_add: list[str] = Field(default_factory=list, max_length=5, description="New user-supported entries; no duplicates")
+    patterns_to_remove: list[str] = Field(default_factory=list, max_length=5, description="Exact saved entries explicitly corrected or no longer applicable")
+    strengths_to_add: list[str] = Field(default_factory=list, max_length=5, description="New user-supported entries; no duplicates")
+    strengths_to_remove: list[str] = Field(default_factory=list, max_length=5, description="Exact saved entries explicitly corrected or no longer applicable")
+    challenges_to_add: list[str] = Field(default_factory=list, max_length=5, description="New user-supported entries; no duplicates")
+    challenges_to_remove: list[str] = Field(default_factory=list, max_length=5, description="Exact saved entries explicitly corrected or no longer applicable")
 
 
 class SuggestedAction(BaseModel):

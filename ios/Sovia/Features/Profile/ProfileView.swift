@@ -2,26 +2,53 @@ import Observation
 import SwiftData
 import SwiftUI
 
-private enum ProfileSection: String, Identifiable {
-    case biography
-    case chapter
-    case values
-    case goals
-    case patterns
-    case strengths
-    case challenges
+private enum ProfileSection: String, CaseIterable, Identifiable {
+    case aboutMe, lifeContext, values, currentFocus, goals, desiredChanges
+    case tensions, patterns, strengths, challenges
 
     var id: Self { self }
 
     var title: LocalizedStringKey {
         switch self {
-        case .biography: "Who I Am"
-        case .chapter: "Current Chapter"
-        case .values: "Core Values"
-        case .goals: "Goals"
-        case .patterns: "Patterns"
-        case .strengths: "Strengths"
-        case .challenges: "Challenges"
+        case .aboutMe: "About Me"
+        case .lifeContext: "Life Context"
+        case .currentFocus: "Current Focus"
+        case .values: "What Matters to Me"
+        case .goals: "Long-Term Goals"
+        case .desiredChanges: "Desired Changes"
+        case .tensions: "Inner Tensions"
+        case .patterns: "Behavioral Patterns"
+        case .strengths: "Abilities & Strengths"
+        case .challenges: "Constraints & Challenges"
+        }
+    }
+
+    var hint: LocalizedStringKey {
+        switch self {
+        case .aboutMe: "Background, roles, and experiences you want Sovia to know."
+        case .lifeContext: "Your current stage of life, living situation, and important responsibilities."
+        case .currentFocus: "The issues or themes you are facing, exploring, or moving forward over the coming weeks or months."
+        case .values: "People, things, and principles that matter to you."
+        case .goals: "Things you have decided to pursue over the long term."
+        case .desiredChanges: "Changes you would like in your life, state of mind, or behavior."
+        case .tensions: "Important wishes or values that pull you in different directions."
+        case .patterns: "Recurring behaviors you recognize in yourself, without fixed labels."
+        case .strengths: "Abilities, experience, and strengths you can build on."
+        case .challenges: "Lasting constraints and difficulties that affect your choices or progress."
+        }
+    }
+
+    func items(in profile: ReflectionProfile) -> [String] {
+        switch self {
+        case .currentFocus: profile.currentFocus
+        case .values: profile.values
+        case .goals: profile.goals
+        case .desiredChanges: profile.desiredChanges
+        case .tensions: profile.tensions
+        case .patterns: profile.patterns
+        case .strengths: profile.strengths
+        case .challenges: profile.challenges
+        default: []
         }
     }
 }
@@ -29,7 +56,6 @@ private enum ProfileSection: String, Identifiable {
 private struct ProfileEditingDestination: Identifiable {
     let profile: ReflectionProfile
     let section: ProfileSection
-
     var id: ProfileSection { section }
 }
 
@@ -42,88 +68,35 @@ struct ProfileView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
-                editableSection(.biography) {
-                    if let profile, !profile.biography.isEmpty {
-                        Text(profile.biography)
-                            .font(.body)
-                            .lineSpacing(6)
-                    } else {
-                        placeholder
-                    }
-                }
-
-                Divider()
-
-                editableSection(.chapter) {
-                    if let profile, !profile.chapter.isEmpty || !profile.chapterDetail.isEmpty {
+                Text("Your profile reflects how you understand yourself now. Every part is yours to change or leave open.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                ForEach(ProfileSection.allCases) { section in
+                    Divider()
+                    Button {
+                        editingDestination = ProfileEditingDestination(
+                            profile: profile ?? ReflectionProfile(), section: section
+                        )
+                    } label: {
                         VStack(alignment: .leading, spacing: 14) {
-                            if !profile.chapter.isEmpty {
-                                Text(profile.chapter)
-                                    .font(.body.weight(.medium))
+                            HStack {
+                                Text(section.title).font(.title3.weight(.semibold))
+                                Spacer()
+                                Image(systemName: "chevron.right").font(.caption.weight(.medium))
                             }
-                            if !profile.chapterDetail.isEmpty {
-                                Text(profile.chapterDetail)
-                                    .font(.body)
-                                    .lineSpacing(5)
-                            }
-                        }
-                    } else {
-                        placeholder
-                    }
-                }
-
-                Divider()
-
-                editableSection(.values) {
-                    if let profile, !profile.matters.isEmpty {
-                        ProfileFlowLayout(spacing: 8) {
-                            ForEach(Array(profile.matters.enumerated()), id: \.offset) { _, value in
-                                Text(value)
-                                    .font(.subheadline.weight(.medium))
-                                    .padding(.horizontal, 14)
-                                    .padding(.vertical, 8)
-                                    .overlay {
-                                        Capsule().strokeBorder(.primary.opacity(0.2), lineWidth: 1)
-                                    }
+                            if let profile {
+                                sectionContent(section, profile: profile)
+                            } else {
+                                placeholder(section)
                             }
                         }
-                    } else {
-                        placeholder
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .foregroundStyle(.primary)
+                        .contentShape(.rect)
                     }
-                }
-
-                Divider()
-
-                editableSection(.goals) {
-                    if let profile, !profile.goals.isEmpty {
-                        VStack(alignment: .leading, spacing: 18) {
-                            ForEach(Array(profile.goals.enumerated()), id: \.offset) { _, goal in
-                                observationRow {
-                                    Text(goal)
-                                        .font(.body)
-                                        .lineSpacing(4)
-                                }
-                            }
-                        }
-                    } else {
-                        placeholder
-                    }
-                }
-
-                Divider()
-
-                editableSection(.patterns) {
-                    observations(profile?.patterns ?? [])
-                }
-                Divider()
-
-                editableSection(.strengths) {
-                    observations(profile?.strengths ?? [])
-                }
-                Divider()
-
-                editableSection(.challenges) {
-                    observations(profile?.challenges ?? [])
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("profile.section." + section.rawValue)
                 }
             }
             .padding(.horizontal, 28)
@@ -131,7 +104,6 @@ struct ProfileView: View {
             .padding(.bottom, 40)
         }
         .scrollIndicators(.hidden)
-        .foregroundStyle(.primary)
         .navigationTitle("Me")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $editingDestination) { destination in
@@ -139,67 +111,31 @@ struct ProfileView: View {
         }
     }
 
-    private var placeholder: some View {
-        Text("Tap to add")
-            .font(.subheadline)
-    }
-
-    private func editableSection<Content: View>(
-        _ section: ProfileSection,
-        @ViewBuilder content: () -> Content
-    ) -> some View {
-        Button {
-            let editingProfile: ReflectionProfile
-            if let profile {
-                editingProfile = profile
-            } else {
-                editingProfile = ReflectionProfile()
-            }
-            editingDestination = ProfileEditingDestination(profile: editingProfile, section: section)
-        } label: {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(spacing: 10) {
-                    Text(section.title).font(.title3.weight(.semibold))
-                    Spacer()
-                    Image(systemName: "chevron.right").font(.caption.weight(.medium))
-                }
-                content()
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-            .foregroundStyle(.primary)
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("profile.section." + section.rawValue)
+    private func placeholder(_ section: ProfileSection) -> some View {
+        Text(section.hint).font(.subheadline).foregroundStyle(.secondary)
     }
 
     @ViewBuilder
-    private func observations(_ values: [String]) -> some View {
-        if values.isEmpty {
-            placeholder
-        } else {
-            VStack(alignment: .leading, spacing: 16) {
-                ForEach(Array(values.enumerated()), id: \.offset) { _, value in
-                    observationRow {
-                        Text(value)
-                            .font(.body)
-                            .lineSpacing(4)
-                    }
-                }
-            }
+    private func sectionContent(_ section: ProfileSection, profile: ReflectionProfile) -> some View {
+        switch section {
+        case .aboutMe:
+            if profile.aboutMe.isEmpty { placeholder(section) } else { Text(profile.aboutMe).lineSpacing(5) }
+        case .lifeContext:
+            if profile.lifeContext.isEmpty { placeholder(section) } else { Text(profile.lifeContext).lineSpacing(5) }
+        default:
+            let items = section.items(in: profile)
+            if items.isEmpty { placeholder(section) } else { observations(items) }
         }
     }
 
-    private func observationRow<Content: View>(@ViewBuilder content: () -> Content) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Text("•")
-                .font(.body)
-                .frame(width: 8)
-                .accessibilityHidden(true)
-            content()
-                .frame(maxWidth: .infinity, alignment: .leading)
+    private func observations(_ items: [String]) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            ForEach(Array(items.enumerated()), id: \.offset) { _, text in
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Text("•").accessibilityHidden(true)
+                    Text(text).lineSpacing(4).frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
         }
     }
 }
@@ -208,10 +144,7 @@ struct ProfileView: View {
 private final class ProfileItemDraft: Identifiable {
     let id = UUID()
     var text: String
-
-    init(text: String) {
-        self.text = text
-    }
+    init(text: String) { self.text = text }
 }
 
 private struct ProfileSectionEditorView: View {
@@ -220,58 +153,49 @@ private struct ProfileSectionEditorView: View {
     let profile: ReflectionProfile
     let section: ProfileSection
     @State private var draft: String
-    @State private var chapterDetailDraft: String
     @State private var items: [ProfileItemDraft]
+    @State private var saveError: String?
     @FocusState private var focusedItem: UUID?
 
     init(profile: ReflectionProfile, section: ProfileSection) {
         self.profile = profile
         self.section = section
-        _draft = State(initialValue: Self.initialDraft(for: section, profile: profile))
-        _chapterDetailDraft = State(initialValue: profile.chapterDetail)
-        let values: [String]
+        let text: String
         switch section {
-        case .values: values = profile.matters
-        case .goals: values = profile.goals
-        case .patterns: values = profile.patterns
-        case .strengths: values = profile.strengths
-        case .challenges: values = profile.challenges
-        default: values = []
+        case .aboutMe: text = profile.aboutMe
+        case .lifeContext: text = profile.lifeContext
+        default: text = ""
         }
-        _items = State(initialValue: values.map { ProfileItemDraft(text: $0) })
+        _draft = State(initialValue: text)
+        _items = State(initialValue: section.items(in: profile).map { ProfileItemDraft(text: $0) })
     }
 
     var body: some View {
         NavigationStack {
             Form {
+                Section { Text(section.hint).foregroundStyle(.secondary) }
                 switch section {
-                case .biography:
-                    TextField("Description", text: $draft, axis: .vertical)
-                        .lineLimit(3...8)
-                case .chapter:
-                    TextField("Chapter", text: $draft)
-                    TextField("Description", text: $chapterDetailDraft, axis: .vertical)
-                        .lineLimit(2...6)
-                case .values, .goals, .patterns, .strengths, .challenges:
-                    itemEditor
+                case .aboutMe, .lifeContext:
+                    Section {
+                        TextField("Description", text: $draft, axis: .vertical).lineLimit(3...8)
+                    }
+                default:
+                    itemEditor(section.title, items: $items, addID: "profile.addItem")
                 }
+                if let saveError { Text(saveError).foregroundStyle(.secondary) }
             }
             .navigationTitle(section.title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { save() }
-                }
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button("Save") { save() } }
             }
         }
     }
 
-    private var itemEditor: some View {
-        Section {
-            ForEach(items) { item in
+    private func itemEditor(_ title: LocalizedStringKey, items: Binding<[ProfileItemDraft]>, addID: String) -> some View {
+        Section(title) {
+            ForEach(items.wrappedValue) { item in
                 @Bindable var item = item
                 HStack(alignment: .top, spacing: 12) {
                     TextField("Item", text: $item.text, axis: .vertical)
@@ -281,10 +205,9 @@ private struct ProfileSectionEditorView: View {
                         .accessibilityIdentifier("profile.item." + item.id.uuidString)
                     Button {
                         if focusedItem == item.id { focusedItem = nil }
-                        items.removeAll { $0.id == item.id }
+                        items.wrappedValue.removeAll { $0.id == item.id }
                     } label: {
-                        Image(systemName: "minus.circle")
-                            .frame(width: 44, height: 44)
+                        Image(systemName: "minus.circle").frame(width: 44, height: 44)
                     }
                     .buttonStyle(.borderless)
                     .foregroundStyle(.primary)
@@ -294,108 +217,47 @@ private struct ProfileSectionEditorView: View {
             }
             Button {
                 let item = ProfileItemDraft(text: "")
-                items.append(item)
+                items.wrappedValue.append(item)
                 focusedItem = item.id
             } label: {
-                Label("Add item", systemImage: "plus")
-                    .frame(minHeight: 44)
+                Label("Add item", systemImage: "plus").frame(minHeight: 44)
             }
             .foregroundStyle(.primary)
-            .accessibilityIdentifier("profile.addItem")
-        }
-    }
-
-    private static func initialDraft(for section: ProfileSection, profile: ReflectionProfile) -> String {
-        switch section {
-        case .biography: profile.biography
-        case .chapter: profile.chapter
-        case .values, .goals, .patterns, .strengths, .challenges: ""
+            .accessibilityIdentifier(addID)
         }
     }
 
     private func save() {
+        let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+        let values = items.map { $0.text.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
         switch section {
-        case .biography:
-            profile.biography = draft.trimmingCharacters(in: .whitespacesAndNewlines)
-        case .chapter:
-            profile.chapter = draft.trimmingCharacters(in: .whitespacesAndNewlines)
-            profile.chapterDetail = chapterDetailDraft.trimmingCharacters(in: .whitespacesAndNewlines)
-        case .values:
-            profile.matters = itemValues
-        case .goals:
-            profile.goals = itemValues
-        case .patterns:
-            profile.patterns = itemValues
-        case .strengths:
-            profile.strengths = itemValues
-        case .challenges:
-            profile.challenges = itemValues
+        case .aboutMe: profile.aboutMe = text
+        case .lifeContext: profile.lifeContext = text
+        case .currentFocus: profile.currentFocus = values
+        case .values: profile.values = values
+        case .goals: profile.goals = values
+        case .desiredChanges: profile.desiredChanges = values
+        case .tensions: profile.tensions = values
+        case .patterns: profile.patterns = values
+        case .strengths: profile.strengths = values
+        case .challenges: profile.challenges = values
         }
-        if profile.modelContext == nil {
-            modelContext.insert(profile)
+        if profile.modelContext == nil { modelContext.insert(profile) }
+        do {
+            try modelContext.save()
+            dismiss()
+        } catch {
+            modelContext.rollback()
+            saveError = String(localized: "Your profile couldn't be saved. Please try again.")
         }
-        dismiss()
-    }
-
-    private var itemValues: [String] {
-        items
-            .map { $0.text.trimmingCharacters(in: .whitespacesAndNewlines) }
-            .filter { !$0.isEmpty }
-    }
-}
-
-private struct ProfileFlowLayout: Layout {
-    var spacing: CGFloat
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        arrange(proposal: proposal, subviews: subviews).size
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let result = arrange(
-            proposal: ProposedViewSize(width: bounds.width, height: proposal.height),
-            subviews: subviews
-        )
-        for (index, point) in result.points.enumerated() {
-            subviews[index].place(
-                at: CGPoint(x: bounds.minX + point.x, y: bounds.minY + point.y),
-                anchor: .topLeading,
-                proposal: .unspecified
-            )
-        }
-    }
-
-    private func arrange(proposal: ProposedViewSize, subviews: Subviews) -> (size: CGSize, points: [CGPoint]) {
-        let width = proposal.width ?? 300
-        var x: CGFloat = 0
-        var y: CGFloat = 0
-        var rowHeight: CGFloat = 0
-        var points: [CGPoint] = []
-
-        for subview in subviews {
-            let size = subview.sizeThatFits(.unspecified)
-            if x + size.width > width, x > 0 {
-                x = 0
-                y += rowHeight + spacing
-                rowHeight = 0
-            }
-            points.append(CGPoint(x: x, y: y))
-            x += size.width + spacing
-            rowHeight = max(rowHeight, size.height)
-        }
-
-        return (CGSize(width: width, height: y + rowHeight), points)
     }
 }
 
 #if DEBUG
 #Preview("Me overview") {
-    NavigationStack { ProfileView() }
-        .modelContainer(PreviewData.makeModelContainer())
+    NavigationStack { ProfileView() }.modelContainer(PreviewData.makeModelContainer())
 }
-
 #Preview("Me with partial profile") {
-    NavigationStack { ProfileView() }
-        .modelContainer(PreviewData.makeSparseProfileContainer())
+    NavigationStack { ProfileView() }.modelContainer(PreviewData.makeSparseProfileContainer())
 }
 #endif

@@ -7,6 +7,7 @@
 
 import AVFoundation
 import Foundation
+import SwiftData
 import Testing
 @testable import Sovia
 
@@ -71,10 +72,73 @@ struct SoviaTests {
         let data = try JSONEncoder().encode(SessionProfileContext(profile: profile))
         let context = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
         #expect(context["goals"] as? [String] == profile.goals)
-        #expect(Set(context.keys) == [
-            "biography", "chapter", "chapter_detail", "matters", "goals",
-            "patterns", "strengths", "challenges", "tensions"
-        ])
+        #expect(Set(context.keys) == ["about_me", "life_context", "current_focus", "values", "goals", "desired_changes", "tensions", "patterns", "strengths", "challenges"])
+        #expect(context["onboarding_answers"] == nil)
+    }
+
+    @MainActor @Test func onboardingPreservesWordsWithoutInferringPersonality() {
+        var draft = OnboardingDraft()
+        draft.notes = ["工作中", "找工作还是创业", "自主与稳定", "建立自己的事业", "有自己的节奏", "想理清方向"]
+        let date = Date(timeIntervalSince1970: 1_000)
+        let profile = draft.makeProfile(at: date)
+        #expect(profile.lifeContext == "工作中")
+        #expect(profile.currentFocus == ["找工作还是创业"])
+        #expect(profile.values == ["自主与稳定"])
+        #expect(profile.goals == ["建立自己的事业"])
+        #expect(profile.desiredChanges == ["有自己的节奏"])
+        #expect(profile.onboardingAnswers[5] == "想理清方向")
+        #expect(profile.onboardingAnswers == draft.notes)
+        #expect(profile.onboardingCompletedAt == date)
+        #expect(profile.patterns.isEmpty && profile.strengths.isEmpty)
+    }
+
+    @MainActor @Test func profileCanRemoveFocusAndReviseDesiredChanges() throws {
+        let profile = OnboardingDraft().makeProfile()
+        profile.currentFocus = ["Old situation", "Stability or freedom?"]
+        profile.desiredChanges = ["Change jobs"]
+        let patch = try JSONDecoder().decode(ProfilePatch.self, from: Data(#"{"current_focus_to_remove":["Old situation","Stability or freedom?"],"desired_changes_to_remove":["Change jobs"],"desired_changes_to_add":["Make room for rest"]}"#.utf8))
+        #expect(patch.hasChanges)
+        profile.apply(patch)
+        #expect(profile.currentFocus.isEmpty)
+        #expect(profile.desiredChanges == ["Make room for rest"])
+        #expect(profile.onboardingAnswers == Array(repeating: "", count: 6))
+    }
+
+    @MainActor @Test func uncertainGoalAndHelpIntentDoNotCreateProfileFacts() {
+        var draft = OnboardingDraft()
+        draft.selections[2] = ""
+        draft.selections[3] = String(localized: "I'm not sure yet")
+        draft.selections[5] = "Other"
+        draft.customHelp = true
+        #expect(draft.answer(at: 5).isEmpty)
+        draft.notes[5] = "Listen first"
+        let profile = draft.makeProfile()
+        #expect(profile.currentFocus.isEmpty)
+        #expect(profile.goals.isEmpty)
+        #expect(profile.onboardingAnswers[5] == "Listen first")
+        #expect(profile.values.isEmpty)
+    }
+
+    @MainActor @Test func editableProfileSurvivesSaving() throws {
+        let container = try ModelContainer(for: ReflectionProfile.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = container.mainContext
+        let profile = ReflectionProfile(aboutMe: "Designer", lifeContext: "A transition\nMoving home", values: ["Autonomy"], goals: ["Build a product"], strengths: ["Design experience"], challenges: ["Limited savings"], tensions: ["Freedom and security"])
+        context.insert(profile)
+        try context.save()
+        let saved = try #require(context.fetch(FetchDescriptor<ReflectionProfile>()).first)
+        #expect(saved.aboutMe == "Designer")
+        #expect(saved.lifeContext == "A transition\nMoving home")
+        #expect(saved.strengths == ["Design experience"])
+        #expect(saved.challenges == ["Limited savings"])
+        saved.lifeContext = "Working independently"
+        let patch = try JSONDecoder().decode(ProfilePatch.self, from: Data(#"{"values_to_remove":["Autonomy"],"strengths_to_remove":["Design experience"],"strengths_to_add":["Research experience"],"challenges_to_remove":["Limited savings"],"about_me":""}"#.utf8))
+        saved.apply(patch)
+        try context.save()
+        #expect(saved.aboutMe.isEmpty)
+        #expect(saved.lifeContext == "Working independently")
+        #expect(saved.values.isEmpty && saved.challenges.isEmpty)
+        #expect(saved.strengths == ["Research experience"])
+        #expect(saved.goals == ["Build a product"])
     }
 
     @MainActor @Test func removedBeliefDoesNotCreateAProfileUpdate() throws {

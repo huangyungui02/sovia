@@ -22,31 +22,40 @@ struct SessionSummary: Decodable, Identifiable {
 }
 
 struct SessionProfileContext: Encodable {
-    let biography: String
-    let chapter: String
-    let chapterDetail: String
-    let matters: [String]
+    let aboutMe: String
+    let lifeContext: String
+    let currentFocus: [String]
+    let values: [String]
     let goals: [String]
+    let desiredChanges: [String]
+    let tensions: [String]
     let patterns: [String]
     let strengths: [String]
     let challenges: [String]
-    let tensions: [String]
 
     init(profile: ReflectionProfile) {
-        biography = profile.biography
-        chapter = profile.chapter
-        chapterDetail = profile.chapterDetail
-        matters = profile.matters
+        aboutMe = profile.aboutMe
+        lifeContext = profile.lifeContext
+        currentFocus = profile.currentFocus
+        values = profile.values
         goals = profile.goals
+        desiredChanges = profile.desiredChanges
+        tensions = profile.tensions
         patterns = profile.patterns
         strengths = profile.strengths
         challenges = profile.challenges
-        tensions = profile.tensions
     }
-
     enum CodingKeys: String, CodingKey {
-        case biography, chapter, matters, goals, patterns, strengths, challenges, tensions
-        case chapterDetail = "chapter_detail"
+        case aboutMe = "about_me"
+        case lifeContext = "life_context"
+        case currentFocus = "current_focus"
+        case values = "values"
+        case goals = "goals"
+        case desiredChanges = "desired_changes"
+        case tensions = "tensions"
+        case patterns = "patterns"
+        case strengths = "strengths"
+        case challenges = "challenges"
     }
 }
 
@@ -131,45 +140,122 @@ struct SessionMemoryContext: Encodable {
 }
 
 struct ProfilePatch: Decodable {
-    let biography: String?
-    let chapter: String?
-    let chapterDetail: String?
-    let mattersToAdd: [String]
+    let aboutMe: String?
+    let lifeContext: String?
+    let currentFocusToAdd: [String]
+    let currentFocusToRemove: [String]
+    let valuesToAdd: [String]
+    let valuesToRemove: [String]
     let goalsToAdd: [String]
-    let patternsToAdd: [String]
-    let strengthsToAdd: [String]
-    let challengesToAdd: [String]
+    let goalsToRemove: [String]
+    let desiredChangesToAdd: [String]
+    let desiredChangesToRemove: [String]
     let tensionsToAdd: [String]
+    let tensionsToRemove: [String]
+    let patternsToAdd: [String]
+    let patternsToRemove: [String]
+    let strengthsToAdd: [String]
+    let strengthsToRemove: [String]
+    let challengesToAdd: [String]
+    let challengesToRemove: [String]
 
     enum CodingKeys: String, CodingKey {
-        case biography, chapter
-        case chapterDetail = "chapter_detail"
-        case mattersToAdd = "matters_to_add"
+        case aboutMe = "about_me"
+        case lifeContext = "life_context"
+        case currentFocusToAdd = "current_focus_to_add"
+        case currentFocusToRemove = "current_focus_to_remove"
+        case valuesToAdd = "values_to_add"
+        case valuesToRemove = "values_to_remove"
         case goalsToAdd = "goals_to_add"
-        case patternsToAdd = "patterns_to_add"
-        case strengthsToAdd = "strengths_to_add"
-        case challengesToAdd = "challenges_to_add"
+        case goalsToRemove = "goals_to_remove"
+        case desiredChangesToAdd = "desired_changes_to_add"
+        case desiredChangesToRemove = "desired_changes_to_remove"
         case tensionsToAdd = "tensions_to_add"
+        case tensionsToRemove = "tensions_to_remove"
+        case patternsToAdd = "patterns_to_add"
+        case patternsToRemove = "patterns_to_remove"
+        case strengthsToAdd = "strengths_to_add"
+        case strengthsToRemove = "strengths_to_remove"
+        case challengesToAdd = "challenges_to_add"
+        case challengesToRemove = "challenges_to_remove"
     }
-
     init(from decoder: Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
-        biography = try values.decodeIfPresent(String.self, forKey: .biography)
-        chapter = try values.decodeIfPresent(String.self, forKey: .chapter)
-        chapterDetail = try values.decodeIfPresent(String.self, forKey: .chapterDetail)
-        mattersToAdd = try values.decodeIfPresent([String].self, forKey: .mattersToAdd) ?? []
+        aboutMe = try values.decodeIfPresent(String.self, forKey: .aboutMe)
+        lifeContext = try values.decodeIfPresent(String.self, forKey: .lifeContext)
+        currentFocusToAdd = try values.decodeIfPresent([String].self, forKey: .currentFocusToAdd) ?? []
+        currentFocusToRemove = try values.decodeIfPresent([String].self, forKey: .currentFocusToRemove) ?? []
+        valuesToAdd = try values.decodeIfPresent([String].self, forKey: .valuesToAdd) ?? []
+        valuesToRemove = try values.decodeIfPresent([String].self, forKey: .valuesToRemove) ?? []
         goalsToAdd = try values.decodeIfPresent([String].self, forKey: .goalsToAdd) ?? []
-        patternsToAdd = try values.decodeIfPresent([String].self, forKey: .patternsToAdd) ?? []
-        strengthsToAdd = try values.decodeIfPresent([String].self, forKey: .strengthsToAdd) ?? []
-        challengesToAdd = try values.decodeIfPresent([String].self, forKey: .challengesToAdd) ?? []
+        goalsToRemove = try values.decodeIfPresent([String].self, forKey: .goalsToRemove) ?? []
+        desiredChangesToAdd = try values.decodeIfPresent([String].self, forKey: .desiredChangesToAdd) ?? []
+        desiredChangesToRemove = try values.decodeIfPresent([String].self, forKey: .desiredChangesToRemove) ?? []
         tensionsToAdd = try values.decodeIfPresent([String].self, forKey: .tensionsToAdd) ?? []
+        tensionsToRemove = try values.decodeIfPresent([String].self, forKey: .tensionsToRemove) ?? []
+        patternsToAdd = try values.decodeIfPresent([String].self, forKey: .patternsToAdd) ?? []
+        patternsToRemove = try values.decodeIfPresent([String].self, forKey: .patternsToRemove) ?? []
+        strengthsToAdd = try values.decodeIfPresent([String].self, forKey: .strengthsToAdd) ?? []
+        strengthsToRemove = try values.decodeIfPresent([String].self, forKey: .strengthsToRemove) ?? []
+        challengesToAdd = try values.decodeIfPresent([String].self, forKey: .challengesToAdd) ?? []
+        challengesToRemove = try values.decodeIfPresent([String].self, forKey: .challengesToRemove) ?? []
     }
-
     var hasChanges: Bool {
-        [biography, chapter, chapterDetail]
-            .contains { !($0?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true) }
-            || !mattersToAdd.isEmpty || !goalsToAdd.isEmpty || !patternsToAdd.isEmpty
-            || !strengthsToAdd.isEmpty || !challengesToAdd.isEmpty || !tensionsToAdd.isEmpty
+        aboutMe != nil || lifeContext != nil
+            || !currentFocusToAdd.isEmpty
+            || !currentFocusToRemove.isEmpty
+            || !valuesToAdd.isEmpty
+            || !valuesToRemove.isEmpty
+            || !goalsToAdd.isEmpty
+            || !goalsToRemove.isEmpty
+            || !desiredChangesToAdd.isEmpty
+            || !desiredChangesToRemove.isEmpty
+            || !tensionsToAdd.isEmpty
+            || !tensionsToRemove.isEmpty
+            || !patternsToAdd.isEmpty
+            || !patternsToRemove.isEmpty
+            || !strengthsToAdd.isEmpty
+            || !strengthsToRemove.isEmpty
+            || !challengesToAdd.isEmpty
+            || !challengesToRemove.isEmpty
+    }
+    var suggestions: [(title: String, details: String)] {
+        var result: [(title: String, details: String)] = []
+        if let value = aboutMe { result.append((String(localized: "About Me"), value.isEmpty ? String(localized: "Clear this field") : value)) }
+        if let value = lifeContext { result.append((String(localized: "Life Context"), value.isEmpty ? String(localized: "Clear this field") : value)) }
+        if !currentFocusToAdd.isEmpty || !currentFocusToRemove.isEmpty {
+            let details = currentFocusToAdd.map { "+ " + $0 } + currentFocusToRemove.map { "− " + $0 }
+            result.append((String(localized: "Current Focus"), details.joined(separator: "\n")))
+        }
+        if !valuesToAdd.isEmpty || !valuesToRemove.isEmpty {
+            let details = valuesToAdd.map { "+ " + $0 } + valuesToRemove.map { "− " + $0 }
+            result.append((String(localized: "What Matters to Me"), details.joined(separator: "\n")))
+        }
+        if !goalsToAdd.isEmpty || !goalsToRemove.isEmpty {
+            let details = goalsToAdd.map { "+ " + $0 } + goalsToRemove.map { "− " + $0 }
+            result.append((String(localized: "Long-Term Goals"), details.joined(separator: "\n")))
+        }
+        if !desiredChangesToAdd.isEmpty || !desiredChangesToRemove.isEmpty {
+            let details = desiredChangesToAdd.map { "+ " + $0 } + desiredChangesToRemove.map { "− " + $0 }
+            result.append((String(localized: "Desired Changes"), details.joined(separator: "\n")))
+        }
+        if !tensionsToAdd.isEmpty || !tensionsToRemove.isEmpty {
+            let details = tensionsToAdd.map { "+ " + $0 } + tensionsToRemove.map { "− " + $0 }
+            result.append((String(localized: "Inner Tensions"), details.joined(separator: "\n")))
+        }
+        if !patternsToAdd.isEmpty || !patternsToRemove.isEmpty {
+            let details = patternsToAdd.map { "+ " + $0 } + patternsToRemove.map { "− " + $0 }
+            result.append((String(localized: "Behavioral Patterns"), details.joined(separator: "\n")))
+        }
+        if !strengthsToAdd.isEmpty || !strengthsToRemove.isEmpty {
+            let details = strengthsToAdd.map { "+ " + $0 } + strengthsToRemove.map { "− " + $0 }
+            result.append((String(localized: "Abilities & Strengths"), details.joined(separator: "\n")))
+        }
+        if !challengesToAdd.isEmpty || !challengesToRemove.isEmpty {
+            let details = challengesToAdd.map { "+ " + $0 } + challengesToRemove.map { "− " + $0 }
+            result.append((String(localized: "Constraints & Challenges"), details.joined(separator: "\n")))
+        }
+        return result
     }
 }
 
