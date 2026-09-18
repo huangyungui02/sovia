@@ -68,11 +68,10 @@ struct ProfileView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
-                Text("Your profile reflects how you understand yourself now. Every part is yours to change or leave open.")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
                 ForEach(ProfileSection.allCases) { section in
-                    Divider()
+                    if section != ProfileSection.allCases.first {
+                        Divider()
+                    }
                     Button {
                         editingDestination = ProfileEditingDestination(
                             profile: profile ?? ReflectionProfile(), section: section
