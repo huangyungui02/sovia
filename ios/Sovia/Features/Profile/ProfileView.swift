@@ -28,7 +28,7 @@ private enum ProfileSection: String, CaseIterable, Identifiable {
         case .aboutMe: "Background, roles, and experiences you want Sovia to know."
         case .lifeContext: "Your current stage of life, living situation, and important responsibilities."
         case .currentFocus: "The issues or themes you are facing, exploring, or moving forward over the coming weeks or months."
-        case .values: "People, things, and principles that matter to you."
+        case .values: "What is important to you?"
         case .goals: "Things you have decided to pursue over the long term."
         case .desiredChanges: "Changes you would like in your life, state of mind, or behavior."
         case .tensions: "Important wishes or values that pull you in different directions."

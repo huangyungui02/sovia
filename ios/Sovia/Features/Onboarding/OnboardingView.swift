@@ -18,8 +18,8 @@ struct OnboardingQuestion {
             options: [String(localized: "A decision"), String(localized: "A relationship"), String(localized: "Work or studying"), String(localized: "My future"), String(localized: "Something harder to name")]
         ),
         .init(
-            title: String(localized: "What matters most to you?"),
-            hint: String(localized: "Choose something you care about. Add what it means to you."),
+            title: String(localized: "What is important to you?"),
+            hint: String(localized: "Choose something important to you. Add what it means to you."),
             options: [String(localized: "Autonomy"), String(localized: "Close relationships"), String(localized: "Learning and growth"), String(localized: "Stability"), String(localized: "Meaningful work")]
         ),
         .init(

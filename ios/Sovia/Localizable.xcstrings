@@ -1,56 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "Sovia couldn't respond just now." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sovia 暂时无法回复。"
-          }
-        }
-      }
-    },
-    "We couldn't finish saving. You can try again here." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "暂时无法完成保存，你可以在这里重试。"
-          }
-        }
-      }
-    },
-    "This reflection hasn't been saved yet" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "这次反思还未保存"
-          }
-        }
-      }
-    },
-    "Sovia couldn't respond just now. Try again when you're ready." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sovia 暂时无法回复，你可以稍后再试。"
-          }
-        }
-      }
-    },
-    "Let's pause for a moment" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "先稍作停留"
-          }
-        }
-      }
-    },
     "·" : {
 
     },
@@ -516,12 +466,12 @@
         }
       }
     },
-    "Choose something you care about. Add what it means to you." : {
+    "Choose something important to you. Add what it means to you." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "选择你在乎的事物，也可以补充它对你的意义。"
+            "value" : "选择对你重要的内容，也可以补充它对你的意义。"
           }
         }
       }
@@ -1390,6 +1340,16 @@
         }
       }
     },
+    "Let's pause for a moment" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先稍作停留"
+          }
+        }
+      }
+    },
     "Life Context" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1830,16 +1790,6 @@
         }
       }
     },
-    "People, things, and principles that matter to you." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你在乎的人、事物和原则。"
-          }
-        }
-      }
-    },
     "Practical limits to take into account, rather than personal flaws." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -2181,6 +2131,26 @@
     "Sovia" : {
 
     },
+    "Sovia couldn't respond just now." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sovia 暂时无法回复。"
+          }
+        }
+      }
+    },
+    "Sovia couldn't respond just now. Try again when you're ready." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sovia 暂时无法回复，你可以稍后再试。"
+          }
+        }
+      }
+    },
     "Speak" : {
       "localizations" : {
         "zh-Hans" : {
@@ -2457,6 +2427,16 @@
         }
       }
     },
+    "This reflection hasn't been saved yet" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这次反思还未保存"
+          }
+        }
+      }
+    },
     "Title" : {
       "localizations" : {
         "zh-Hans" : {
@@ -2551,6 +2531,16 @@
         }
       }
     },
+    "We couldn't finish saving. You can try again here." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂时无法完成保存，你可以在这里重试。"
+          }
+        }
+      }
+    },
     "What about it feels hardest for you?" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -2628,6 +2618,16 @@
         }
       }
     },
+    "What is important to you?" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "什么对你来说是重要的？"
+          }
+        }
+      }
+    },
     "What matters" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -2651,6 +2651,7 @@
       }
     },
     "What matters most to you?" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -2676,7 +2677,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "我在乎的"
+            "value" : "对我重要的"
           }
         }
       }
