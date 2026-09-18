@@ -190,13 +190,13 @@ struct MemoryDetailView: View {
 
                     ViewThatFits(in: .horizontal) {
                         HStack(spacing: 8) {
-                            Text(entry.date.formatted(date: .long, time: .omitted))
+                            Text(entry.date.formatted(date: .long, time: .shortened))
                             Text("·")
                                 .accessibilityHidden(true)
                             Text(entry.isDailyReflection ? "Daily Reflection" : entry.category.title)
                         }
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(entry.date.formatted(date: .long, time: .omitted))
+                            Text(entry.date.formatted(date: .long, time: .shortened))
                             Text(entry.isDailyReflection ? "Daily Reflection" : entry.category.title)
                         }
                     }
