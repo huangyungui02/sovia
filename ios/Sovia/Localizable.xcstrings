@@ -964,6 +964,16 @@
         }
       }
     },
+    "No matching memories" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有找到相关记忆"
+          }
+        }
+      }
+    },
     "No memories in this category" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1198,6 +1208,7 @@
       }
     },
     "Search memory" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -1208,6 +1219,7 @@
       }
     },
     "Search Memory" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -1465,6 +1477,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "今天"
+          }
+        }
+      }
+    },
+    "Try a different keyword." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "试试其他关键词。"
           }
         }
       }

@@ -41,14 +41,21 @@ private struct MemoryDay: Identifiable {
 
 struct MemoryView: View {
     @Query(sort: \MemoryEntry.date, order: .reverse) private var entries: [MemoryEntry]
-    @State private var showSearch = false
+    @State private var query = ""
     @State private var selectedFilter: MemoryFilter = .all
 
     private var visibleEntries: [MemoryEntry] {
+        let filteredEntries: [MemoryEntry]
         switch selectedFilter {
-        case .all: return entries
-        case .dailyReflection: return entries.filter(\.isDailyReflection)
-        case .category(let category): return entries.filter { $0.category == category }
+        case .all: filteredEntries = entries
+        case .dailyReflection: filteredEntries = entries.filter(\.isDailyReflection)
+        case .category(let category): filteredEntries = entries.filter { $0.category == category }
+        }
+        let searchTerm = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !searchTerm.isEmpty else { return filteredEntries }
+        return filteredEntries.filter {
+            $0.title.localizedCaseInsensitiveContains(searchTerm)
+                || $0.summary.localizedCaseInsensitiveContains(searchTerm)
         }
     }
 
@@ -62,7 +69,11 @@ struct MemoryView: View {
                         .padding(.bottom, 12)
 
                     if visibleEntries.isEmpty {
-                        emptyState(title: "No memories in this category", detail: nil)
+                        if query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                            emptyState(title: "No memories in this category", detail: nil)
+                        } else {
+                            emptyState(title: "No matching memories", detail: "Try a different keyword.")
+                        }
                     }
 
                     ForEach(MemoryDay.grouped(visibleEntries)) { day in
@@ -93,14 +104,9 @@ struct MemoryView: View {
         }
         .navigationTitle("Memory")
         .navigationBarTitleDisplayMode(.large)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button(action: { showSearch = true }) {
-                    Label("Search memory", systemImage: "magnifyingglass")
-                }
-            }
-        }
-        .sheet(isPresented: $showSearch) { MemorySearchView() }
+        .searchable(text: $query, placement: .toolbar, prompt: "Search your reflections")
+        .searchToolbarBehavior(.minimize)
+        .scrollDismissesKeyboard(.interactively)
     }
 
     private var filters: some View {
@@ -301,42 +307,6 @@ private struct ReflectionMessageView: View {
                 options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)
             )
         ) ?? AttributedString(content)
-    }
-}
-
-private struct MemorySearchView: View {
-    @Environment(\.dismiss) private var dismiss
-    @Query(sort: \MemoryEntry.date, order: .reverse) private var entries: [MemoryEntry]
-    @State private var query = ""
-
-    private var results: [MemoryEntry] {
-        guard !query.isEmpty else { return entries }
-        return entries.filter { $0.title.localizedCaseInsensitiveContains(query) || $0.summary.localizedCaseInsensitiveContains(query) }
-    }
-
-    var body: some View {
-        NavigationStack {
-            List {
-                ForEach(MemoryDay.grouped(results)) { day in
-                    Section {
-                        ForEach(day.entries) { entry in
-                            NavigationLink {
-                                MemoryDetailView(entry: entry)
-                            } label: {
-                                MemoryRow(entry: entry)
-                            }
-                            .listRowSeparator(.hidden)
-                            .listRowBackground(Color.clear)
-                        }
-                    } header: {
-                        Text(day.title)
-                    }
-                }
-            }
-            .searchable(text: $query, prompt: "Search your reflections")
-            .navigationTitle("Search Memory")
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
-        }
     }
 }
 
