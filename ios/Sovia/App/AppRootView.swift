@@ -38,20 +38,32 @@ struct AppRootView: View {
 
     private var mainTabs: some View {
         TabView(selection: $selection) {
-            Tab("Home", systemImage: "house", value: .home) {
+            Tab(value: AppTab.home) {
                 NavigationStack { HomeView() }
+            } label: {
+                Label("Home", systemImage: "house")
+                    .environment(\.symbolVariants, .none)
             }
 
-            Tab("Actions", systemImage: "checkmark.circle", value: .actions) {
+            Tab(value: AppTab.actions) {
                 NavigationStack { ActionsView() }
+            } label: {
+                Label("Actions", systemImage: "checkmark.circle")
+                    .environment(\.symbolVariants, .none)
             }
 
-            Tab("Memory", systemImage: "book.closed", value: .memory) {
+            Tab(value: AppTab.memory) {
                 NavigationStack { MemoryView() }
+            } label: {
+                Label("Memory", systemImage: "book.closed")
+                    .environment(\.symbolVariants, .none)
             }
 
-            Tab("Me", systemImage: "person.fill", value: .profile) {
+            Tab(value: AppTab.profile) {
                 NavigationStack { ProfileView() }
+            } label: {
+                Label("Me", systemImage: "person")
+                    .environment(\.symbolVariants, .none)
             }
         }
     }

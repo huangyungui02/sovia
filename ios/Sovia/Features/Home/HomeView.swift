@@ -137,7 +137,7 @@ private struct DailyReflectionCard: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                 Spacer()
-                Image(systemName: completed == nil ? "sun.max" : "checkmark.circle.fill")
+                Image(systemName: completed == nil ? "sun.max" : "checkmark")
                     .font(.title2)
                     .accessibilityHidden(true)
             }
