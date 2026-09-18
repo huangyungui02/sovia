@@ -1054,6 +1054,7 @@
       }
     },
     "Profile updated" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -1094,6 +1095,7 @@
       }
     },
     "Reflection saved" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -1241,12 +1243,12 @@
         }
       }
     },
-    "Share my own thoughts…" : {
+    "Say it in my own words…" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "分享我自己的想法……"
+            "value" : "用自己的话说说…"
           }
         }
       }

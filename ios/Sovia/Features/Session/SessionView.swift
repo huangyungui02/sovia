@@ -166,6 +166,7 @@ struct SessionView: View {
                         }
                         customAnswerInput(proxy: proxy)
                     }
+                    .padding(.horizontal, -8)
                 }
             }
         }
@@ -206,7 +207,7 @@ struct SessionView: View {
 
     private func customAnswerInput(proxy: ScrollViewProxy) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            TextField("Share my own thoughts…", text: $note, axis: .vertical)
+            TextField("Say it in my own words…", text: $note, axis: .vertical)
                 .font(.subheadline)
                 .lineLimit(1...6)
                 .lineSpacing(4)
@@ -250,7 +251,7 @@ struct SessionView: View {
                     isNoteFocused = false
                     Task { await endSession() }
                 } label: {
-                    Label("Finish", systemImage: "stop.circle")
+                    Label("Finish", systemImage: "stop")
                         .labelStyle(.titleAndIcon)
                         .font(.subheadline.weight(.semibold))
                         .frame(minWidth: 104, minHeight: 44)
@@ -449,73 +450,121 @@ private struct ActionConfirmationView: View {
 
     var body: some View {
         NavigationStack {
-            List {
-                Section("Reflection saved") {
-                    VStack(alignment: .leading, spacing: 8) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 36) {
+                    VStack(alignment: .leading, spacing: 20) {
                         Text(summary.memory.title)
-                            .font(.headline)
+                            .font(.system(.title, design: .serif).weight(.medium))
+                            .fixedSize(horizontal: false, vertical: true)
                         Text(summary.memory.summary)
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                            .font(.title3)
+                            .lineSpacing(8)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    .padding(.vertical, 4)
-                }
 
-                if summary.profilePatch?.hasChanges == true {
-                    Section("Profile updated") {
+                    if summary.profilePatch?.hasChanges == true {
                         Text("This reflection added or updated details in Me.")
-                            .font(.subheadline)
+                            .font(.footnote)
                             .foregroundStyle(.secondary)
+                            .lineSpacing(4)
                     }
-                }
 
-                if !summary.actions.isEmpty {
-                    Section("Choose actions to add") {
-                        ForEach(summary.actions) { action in
-                            Button {
-                                if selectedActions.contains(action) {
-                                    selectedActions.remove(action)
-                                } else {
-                                    selectedActions.insert(action)
-                                }
-                            } label: {
-                                HStack(alignment: .top, spacing: 12) {
-                                    Image(systemName: selectedActions.contains(action) ? "checkmark.circle.fill" : "circle")
-                                        .foregroundStyle(.primary)
-                                    VStack(alignment: .leading, spacing: 4) {
-                                        Text(action.title)
-                                            .foregroundStyle(.primary)
-                                        Text("In \(action.dueInDays) days")
-                                            .font(.caption)
-                                            .foregroundStyle(.secondary)
-                                    }
+                    if !summary.actions.isEmpty {
+                        Divider()
+                        VStack(alignment: .leading, spacing: 20) {
+                            Text("Choose actions to add")
+                                .font(.subheadline.weight(.medium))
+                                .foregroundStyle(.secondary)
+                                .accessibilityAddTraits(.isHeader)
+                            VStack(spacing: 0) {
+                                ForEach(Array(summary.actions.enumerated()), id: \.element.id) { index, action in
+                                    if index > 0 { Divider() }
+                                    actionChoice(action)
                                 }
                             }
                         }
                     }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 28)
+                .padding(.top, 28)
+                .padding(.bottom, 32)
             }
+            .scrollIndicators(.hidden)
+            .safeAreaInset(edge: .bottom) { confirmationButton }
             .navigationTitle("Session complete")
             .navigationBarTitleDisplayMode(.inline)
             .interactiveDismissDisabled()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Not now") { finishWithoutActions() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
                     Button {
-                        addSelectedActions()
+                        finishWithoutActions()
                     } label: {
-                        if selectedActions.isEmpty {
-                            Text("Done")
-                        } else {
-                            Text("Add \(selectedActions.count)")
-                        }
+                        Image(systemName: "xmark")
                     }
+                    .accessibilityLabel("Not now")
                 }
             }
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.large])
+    }
+
+    private func actionChoice(_ action: SuggestedAction) -> some View {
+        let isSelected = selectedActions.contains(action)
+        return Button {
+            if isSelected {
+                selectedActions.remove(action)
+            } else {
+                selectedActions.insert(action)
+            }
+        } label: {
+            HStack(alignment: .firstTextBaseline, spacing: 16) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(action.title)
+                        .font(.body)
+                        .lineSpacing(4)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text("In \(action.dueInDays) days")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                    .font(.title3.weight(.light))
+                    .foregroundStyle(isSelected ? Color.primary : Color.secondary.opacity(0.5))
+            }
+            .foregroundStyle(.primary)
+            .padding(.vertical, 18)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    private var confirmationButton: some View {
+        Button {
+            addSelectedActions()
+        } label: {
+            HStack {
+                if selectedActions.isEmpty {
+                    Text("Done")
+                } else {
+                    Text("Add \(selectedActions.count)")
+                }
+                Spacer()
+                Image(systemName: "arrow.right")
+            }
+            .font(.subheadline.weight(.medium))
+            .padding(.horizontal, 16)
+            .frame(minHeight: 52)
+        }
+        .buttonStyle(.glass)
+        .buttonBorderShape(.capsule)
+        .padding(.horizontal, 28)
+        .padding(.top, 16)
+        .padding(.bottom, 20)
+        .frame(maxWidth: .infinity)
+        .background(.background)
     }
 
     private func finishWithoutActions() {
