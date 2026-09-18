@@ -54,7 +54,7 @@ struct SessionView: View {
             .scrollDismissesKeyboard(.interactively)
             .safeAreaInset(edge: .bottom) {
                 if case .failed = phase {
-                    EmptyView()
+                    retryControl
                 } else {
                     controls
                 }
@@ -147,22 +147,31 @@ struct SessionView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
 
-            Button {
-                Task { await retry() }
-            } label: {
-                Label("Try again", systemImage: "arrow.clockwise")
-                    .font(.subheadline.weight(.medium))
-                    .padding(.horizontal, 18)
-                    .frame(minHeight: 48)
-            }
-            .buttonStyle(.glass)
-            .buttonBorderShape(.capsule)
-            .foregroundStyle(.primary)
-            .accessibilityIdentifier("session.retry")
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, 32)
         .accessibilityIdentifier("session.failure")
+    }
+
+    private var retryControl: some View {
+        Button {
+            Task { await retry() }
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: "arrow.clockwise")
+                Text("Try again")
+            }
+            .font(.subheadline.weight(.semibold))
+            .padding(.horizontal, 20)
+            .frame(maxWidth: .infinity, minHeight: 52)
+        }
+        .buttonStyle(.glass)
+        .buttonBorderShape(.capsule)
+        .foregroundStyle(.primary)
+        .accessibilityIdentifier("session.retry")
+        .padding(.horizontal, 28)
+        .padding(.top, 12)
+        .padding(.bottom, 16)
     }
 
     private func coachResponse(proxy: ScrollViewProxy) -> some View {
@@ -172,8 +181,8 @@ struct SessionView: View {
 
                 if response.isEmpty {
                     HStack(spacing: 10) {
-                        ProgressView()
-                        Text("Thinking with you…")
+                        BreathingDot()
+                        Text("Thinking with you")
                             .font(.system(size: responseFontSize, weight: .regular))
                             .foregroundStyle(.secondary)
                     }
@@ -466,6 +475,25 @@ struct SessionView: View {
     }
 }
 
+private struct BreathingDot: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        Circle()
+            .fill(.primary)
+            .frame(width: 14, height: 14)
+            .phaseAnimator(reduceMotion ? [true] : [false, true]) { dot, expanded in
+                dot
+                    .scaleEffect(expanded ? 1 : 0.72)
+                    .opacity(expanded ? 0.85 : 0.4)
+            } animation: { _ in
+                .easeInOut(duration: 1.2)
+            }
+            .frame(width: 20, height: 20)
+            .accessibilityHidden(true)
+    }
+}
+
 private struct ActionConfirmationView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
@@ -592,18 +620,17 @@ private struct ActionConfirmationView: View {
         Button {
             addSelectedActions()
         } label: {
-            HStack {
+            HStack(spacing: 8) {
+                Image(systemName: "arrow.right")
                 if selectedActions.isEmpty {
                     Text("Done")
                 } else {
                     Text("Add \(selectedActions.count)")
                 }
-                Spacer()
-                Image(systemName: "arrow.right")
             }
             .font(.subheadline.weight(.medium))
             .padding(.horizontal, 16)
-            .frame(minHeight: 52)
+            .frame(maxWidth: .infinity, minHeight: 52)
         }
         .buttonStyle(.glass)
         .buttonBorderShape(.capsule)

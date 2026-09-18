@@ -201,13 +201,12 @@ struct OnboardingView: View {
                 isInputFocused = false
                 if isReview { complete() } else { draft.step += 1 }
             } label: {
-                HStack {
-                    Text(isReview ? String(localized: "Save my starting point") : String(localized: "Continue"))
-                    Spacer()
+                HStack(spacing: 8) {
                     Image(systemName: "arrow.right")
+                    Text(isReview ? String(localized: "Save my starting point") : String(localized: "Continue"))
                 }
                 .padding(.horizontal, 20)
-                .frame(minHeight: 52)
+                .frame(maxWidth: .infinity, minHeight: 52)
             }
             .buttonStyle(.glass)
             .buttonBorderShape(.capsule)

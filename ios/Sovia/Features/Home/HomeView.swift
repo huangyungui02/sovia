@@ -331,14 +331,13 @@ private struct ReflectionInputSheet: View {
                 onSubmit(trimmedText)
                 dismiss()
             } label: {
-                HStack {
-                    Text("Start reflection")
-                    Spacer()
+                HStack(spacing: 8) {
                     Image(systemName: "arrow.right")
+                    Text("Start reflection")
                 }
                 .font(.subheadline.weight(.medium))
                 .padding(.horizontal, 16)
-                .frame(height: 48)
+                .frame(maxWidth: .infinity, minHeight: 48)
             }
             .buttonStyle(.glass)
             .buttonBorderShape(.capsule)

@@ -2396,12 +2396,12 @@
         }
       }
     },
-    "Thinking with you…" : {
+    "Thinking with you" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正在和你一起思考……"
+            "value" : "正在和你一起思考"
           }
         }
       }
@@ -2912,6 +2912,7 @@
       }
     },
     "Your profile reflects how you understand yourself now. Every part is yours to change or leave open." : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
