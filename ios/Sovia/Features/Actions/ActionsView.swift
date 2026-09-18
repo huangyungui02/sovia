@@ -117,16 +117,38 @@ struct ActionsView: View {
         let entries = listEntries(from: visibleItems, at: date)
 
         return List {
-            filters
-                .listRowInsets(.init(top: 0, leading: 18, bottom: 12, trailing: 18))
-                .listRowSeparator(.hidden)
-                .listRowBackground(Color.clear)
+            if !items.isEmpty {
+                filters
+                    .listRowInsets(.init(top: 0, leading: 18, bottom: 12, trailing: 18))
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+            }
+            if visibleItems.isEmpty {
+                emptyState
+                    .listRowInsets(.init(top: 10, leading: 24, bottom: 0, trailing: 24))
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+            }
             ForEach(entries) { entry in
                 listRow(for: entry)
             }
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
+    }
+
+    private var emptyState: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(items.isEmpty ? LocalizedStringKey("No actions yet") : LocalizedStringKey("No actions in this category"))
+                .font(.system(.title3, design: .serif).weight(.medium))
+            if items.isEmpty {
+                Text("Add a small step, or find one through reflection.")
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, 48)
     }
 
     private func listEntries(from source: [ActionItem], at date: Date) -> [ActionListEntry] {
@@ -559,5 +581,12 @@ private struct AbandonActionView: View {
     }
     .preferredColorScheme(.dark)
     .modelContainer(PreviewData.makeModelContainer())
+}
+
+#Preview("Actions Empty") {
+    NavigationStack {
+        ActionsView()
+    }
+    .modelContainer(for: ActionItem.self, inMemory: true)
 }
 #endif
