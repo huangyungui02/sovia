@@ -17,6 +17,28 @@ private enum MemoryFilter: Hashable {
     case category(MemoryCategory)
 }
 
+private struct MemoryDay: Identifiable {
+    let date: Date
+    let entries: [MemoryEntry]
+
+    var id: Date { date }
+
+    var title: String {
+        let formatter = DateFormatter()
+        formatter.dateStyle = .long
+        formatter.timeStyle = .none
+        formatter.doesRelativeDateFormatting = true
+        return formatter.string(from: date)
+    }
+
+    static func grouped(_ entries: [MemoryEntry]) -> [MemoryDay] {
+        let calendar = Calendar.current
+        return Dictionary(grouping: entries) { calendar.startOfDay(for: $0.date) }
+            .map { MemoryDay(date: $0.key, entries: $0.value.sorted { $0.date > $1.date }) }
+            .sorted { $0.date > $1.date }
+    }
+}
+
 struct MemoryView: View {
     @Query(sort: \MemoryEntry.date, order: .reverse) private var entries: [MemoryEntry]
     @State private var showSearch = false
@@ -43,13 +65,25 @@ struct MemoryView: View {
                         emptyState(title: "No memories in this category", detail: nil)
                     }
 
-                    ForEach(visibleEntries) { entry in
-                        NavigationLink {
-                            MemoryDetailView(entry: entry)
-                        } label: {
-                            MemoryRow(entry: entry)
+                    ForEach(MemoryDay.grouped(visibleEntries)) { day in
+                        Section {
+                            ForEach(day.entries) { entry in
+                                NavigationLink {
+                                    MemoryDetailView(entry: entry)
+                                } label: {
+                                    MemoryRow(entry: entry)
+                                }
+                                .buttonStyle(.plain)
+                                .padding(.bottom, 12)
+                            }
+                        } header: {
+                            Text(day.title)
+                                .font(.subheadline.weight(.medium))
+                                .foregroundStyle(.secondary)
+                                .padding(.top, 28)
+                                .padding(.bottom, 12)
+                                .accessibilityAddTraits(.isHeader)
                         }
-                        .buttonStyle(.plain)
                     }
                 }
             }
@@ -112,34 +146,27 @@ private struct MemoryRow: View {
     let entry: MemoryEntry
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Text(entry.date.formatted(date: .abbreviated, time: .shortened))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.85)
-
-                Spacer(minLength: 8)
-
-                Text(entry.isDailyReflection ? "Daily Reflection" : entry.category.title)
-                    .lineLimit(1)
-            }
-            .font(.caption)
-            .foregroundStyle(.secondary)
-
+        VStack(alignment: .leading, spacing: 8) {
             Text(entry.title)
                 .font(.system(.body, design: .serif).weight(.medium))
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
+
+            if !entry.summary.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                Text(entry.summary)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.leading)
+                    .lineSpacing(4)
+                    .lineLimit(3)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
         }
-        .padding(.vertical, 25)
+        .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(alignment: .bottom) {
-            Color(.separator)
-                .opacity(0.5)
-                .frame(height: 0.5)
-        }
-        .contentShape(Rectangle())
+        .background(Color(.tertiarySystemFill).opacity(0.5), in: RoundedRectangle(cornerRadius: 20))
+        .contentShape(RoundedRectangle(cornerRadius: 20))
     }
 }
 
@@ -156,26 +183,33 @@ private struct MemoryDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 32) {
                 VStack(alignment: .leading, spacing: 18) {
-                    Text(entry.date.formatted(date: .long, time: .shortened))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-
                     Text(entry.title)
                         .font(.system(.title, design: .serif).weight(.semibold))
                         .fixedSize(horizontal: false, vertical: true)
+
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 8) {
+                            Text(entry.date.formatted(date: .long, time: .omitted))
+                            Text("·")
+                                .accessibilityHidden(true)
+                            Text(entry.isDailyReflection ? "Daily Reflection" : entry.category.title)
+                        }
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(entry.date.formatted(date: .long, time: .omitted))
+                            Text(entry.isDailyReflection ? "Daily Reflection" : entry.category.title)
+                        }
+                    }
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
                 }
 
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("Summary")
-                        .font(.headline)
+                detailSection("Summary") {
                     Text(entry.summary)
                         .font(.body)
                         .lineSpacing(6)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(20)
-                .background(Color(.systemGray5), in: RoundedRectangle(cornerRadius: 20))
 
                 Divider()
 
@@ -301,16 +335,20 @@ private struct MemorySearchView: View {
 
     var body: some View {
         NavigationStack {
-            List(results) { entry in
-                NavigationLink {
-                    MemoryDetailView(entry: entry)
-                } label: {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(entry.title)
-                            .font(.body)
-                        Text(entry.date.formatted(date: .abbreviated, time: .shortened))
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+            List {
+                ForEach(MemoryDay.grouped(results)) { day in
+                    Section {
+                        ForEach(day.entries) { entry in
+                            NavigationLink {
+                                MemoryDetailView(entry: entry)
+                            } label: {
+                                MemoryRow(entry: entry)
+                            }
+                            .listRowSeparator(.hidden)
+                            .listRowBackground(Color.clear)
+                        }
+                    } header: {
+                        Text(day.title)
                     }
                 }
             }

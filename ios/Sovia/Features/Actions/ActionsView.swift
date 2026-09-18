@@ -294,7 +294,6 @@ private struct ActionCard: View {
         .padding(.vertical, 15)
         .padding(.trailing, 10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
     }
 
     private var statusIcon: String {
