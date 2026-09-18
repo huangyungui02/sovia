@@ -611,7 +611,14 @@
       }
     },
     "Continue" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "继续"
+          }
+        }
+      }
     },
     "Continue my education" : {
       "localizations" : {
@@ -1711,7 +1718,14 @@
       }
     },
     "Or use your own words…" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "也可以用自己的话补充…"
+          }
+        }
+      }
     },
     "Other" : {
       "localizations" : {
