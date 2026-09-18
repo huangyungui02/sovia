@@ -1,36 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "No actions yet" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "还没有行动"
-          }
-        }
-      }
-    },
-    "No actions in this category" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "这个分类下还没有行动"
-          }
-        }
-      }
-    },
-    "Add a small step, or find one through reflection." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "添加一个小行动，也可以从反思中找到下一步。"
-          }
-        }
-      }
-    },
     "·" : {
 
     },
@@ -182,6 +152,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "添加 %lld 项"
+          }
+        }
+      }
+    },
+    "Add a small step, or find one through reflection." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加一个小行动，也可以从反思中找到下一步。"
           }
         }
       }
@@ -606,6 +586,7 @@
       }
     },
     "Dialogue" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -949,6 +930,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "下一步"
+          }
+        }
+      }
+    },
+    "No actions in this category" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这个分类下还没有行动"
+          }
+        }
+      }
+    },
+    "No actions yet" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还没有行动"
           }
         }
       }

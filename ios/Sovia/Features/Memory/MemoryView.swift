@@ -178,6 +178,7 @@ struct MemoryDetailView: View {
     @State private var showDeleteConfirmation = false
     @State private var showDeleteError = false
     @State private var deleteError = ""
+    @ScaledMetric(relativeTo: .body) private var summaryFontSize = 19
 
     var body: some View {
         ScrollView {
@@ -203,26 +204,23 @@ struct MemoryDetailView: View {
                     .foregroundStyle(.secondary)
                 }
 
-                detailSection("Summary") {
-                    Text(entry.summary)
-                        .font(.body)
-                        .lineSpacing(6)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                Text(entry.summary)
+                    .font(.system(size: summaryFontSize, weight: .medium))
+                    .lineSpacing(8)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
 
                 Divider()
 
-                detailSection("Dialogue") {
+                VStack(alignment: .leading, spacing: 32) {
                     if entry.conversation.isEmpty {
                         Text("No conversation details were saved for this reflection.")
                             .font(.body)
                             .foregroundStyle(.secondary)
                     } else {
-                        VStack(alignment: .leading, spacing: 24) {
-                            ForEach(Array(entry.conversation.enumerated()), id: \.offset) { _, turn in
-                                ReflectionTurnView(turn: turn)
-                            }
+                        ForEach(Array(entry.conversation.enumerated()), id: \.offset) { _, turn in
+                            ReflectionMessageView(content: turn.userMessage, isUser: true)
+                            ReflectionMessageView(content: turn.coachResponse, isUser: false)
                         }
                     }
                 }
@@ -231,7 +229,7 @@ struct MemoryDetailView: View {
             .padding(.top, 20)
             .padding(.bottom, 40)
         }
-        .navigationTitle("Dialogue")
+        .navigationTitle("Memory")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -272,54 +270,37 @@ struct MemoryDetailView: View {
         }
     }
 
-    private func detailSection<Content: View>(
-        _ title: LocalizedStringKey,
-        @ViewBuilder content: () -> Content
-    ) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(title)
-                .font(.headline)
-            content()
-        }
-    }
 }
 
-private struct ReflectionTurnView: View {
-    let turn: ReflectionTurn
+private struct ReflectionMessageView: View {
+    let content: String
+    let isUser: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            message(label: "You", content: AttributedString(turn.userMessage), secondary: true)
-            message(label: "Sovia", content: formattedResponse, secondary: false)
+        VStack(alignment: .leading, spacing: 12) {
+            Text(isUser ? LocalizedStringKey("You") : LocalizedStringKey("Sovia"))
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .accessibilityAddTraits(.isHeader)
+            Text(formattedContent)
+                .font(.body)
+                .lineSpacing(5)
+                .foregroundStyle(isUser ? .secondary : .primary)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .textSelection(.enabled)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var formattedResponse: AttributedString {
-        (
+    private var formattedContent: AttributedString {
+        if isUser { return AttributedString(content) }
+        return (
             try? AttributedString(
-                markdown: turn.coachResponse,
+                markdown: content,
                 options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)
             )
-        ) ?? AttributedString(turn.coachResponse)
-    }
-
-    private func message(
-        label: LocalizedStringKey,
-        content: AttributedString,
-        secondary: Bool
-    ) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(label)
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.secondary)
-            Text(content)
-                .font(.body)
-                .lineSpacing(5)
-                .foregroundStyle(secondary ? .secondary : .primary)
-                .fixedSize(horizontal: false, vertical: true)
-                .textSelection(.enabled)
-        }
+        ) ?? AttributedString(content)
     }
 }
 
