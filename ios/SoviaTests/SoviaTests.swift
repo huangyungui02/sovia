@@ -11,6 +11,15 @@ import Testing
 
 struct SoviaTests {
 
+    @Test func sessionSummaryDecodesWithOnlyMemoryContent() throws {
+        let data = Data(#"{"memory":{"title":"I value agency","summary":"Agency matters.","category":"Self"},"actions":[],"profile_patch":{}}"#.utf8)
+        let summary = try JSONDecoder().decode(SessionSummary.self, from: data)
+        #expect(summary.memory.title == "I value agency")
+        #expect(summary.memory.summary == "Agency matters.")
+        #expect(summary.memory.category == .selfReflection)
+        #expect(summary.actions.isEmpty)
+    }
+
     @MainActor @Test func actionContextSelectsNearestActiveAndLocalDayEvents() throws {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = try #require(TimeZone(secondsFromGMT: 8 * 3600))

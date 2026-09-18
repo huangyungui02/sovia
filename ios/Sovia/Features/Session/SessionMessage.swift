@@ -9,16 +9,14 @@ struct SessionStreamEvent: Decodable {
 }
 
 struct SessionSummary: Decodable, Identifiable {
-    let title: String
-    let summary: String
     let memory: MemoryDraft
     let actions: [SuggestedAction]
     let profilePatch: ProfilePatch?
 
-    var id: String { "\(title)-\(memory.title)" }
+    var id: String { memory.title }
 
     enum CodingKeys: String, CodingKey {
-        case title, summary, memory, actions
+        case memory, actions
         case profilePatch = "profile_patch"
     }
 }

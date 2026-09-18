@@ -452,9 +452,9 @@ private struct ActionConfirmationView: View {
             List {
                 Section("Reflection saved") {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(summary.title)
+                        Text(summary.memory.title)
                             .font(.headline)
-                        Text(summary.summary)
+                        Text(summary.memory.summary)
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }

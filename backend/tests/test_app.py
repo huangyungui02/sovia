@@ -19,8 +19,6 @@ class FakeStructuredModel:
             raise AssertionError("Summary requests must end with a human message")
         self.parent.summary_messages = messages
         return SessionSummary(
-            title="A clear decision",
-            summary="The user examined a real tradeoff.",
             memory=MemoryDraft(
                 title="I value agency",
                 summary="Agency matters.",
@@ -91,6 +89,7 @@ class AppTests(unittest.TestCase):
 
                 summary = client.post(f"/v1/sessions/{thread_id}/end")
                 self.assertEqual(summary.status_code, 200)
+                self.assertEqual(set(summary.json()), {"memory", "actions", "profile_patch"})
                 self.assertEqual(
                     set(summary.json()["memory"]),
                     {"title", "summary", "category"},
