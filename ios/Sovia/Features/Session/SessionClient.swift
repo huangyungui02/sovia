@@ -54,7 +54,7 @@ struct SessionClient: Sendable {
                         let event = try decoder.decode(SessionStreamEvent.self, from: Data(line.utf8))
                         if event.type == "error" {
                             throw SessionClientError.server(
-                                event.message ?? String(localized: "The coach could not respond.")
+                                event.message ?? String(localized: "Sovia couldn't respond just now.")
                             )
                         }
                         continuation.yield(event)

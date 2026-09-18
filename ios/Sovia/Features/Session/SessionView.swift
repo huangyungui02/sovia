@@ -52,7 +52,13 @@ struct SessionView: View {
             }
             .scrollIndicators(.hidden)
             .scrollDismissesKeyboard(.interactively)
-            .safeAreaInset(edge: .bottom) { controls }
+            .safeAreaInset(edge: .bottom) {
+                if case .failed = phase {
+                    EmptyView()
+                } else {
+                    controls
+                }
+            }
             .onGeometryChange(for: CGFloat.self) { geometry in
                 geometry.size.height
             } action: { _ in
@@ -120,16 +126,43 @@ struct SessionView: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.top, 60)
-        case .failed(let message):
-            ContentUnavailableView {
-                Label("Couldn't reach your coach", systemImage: "wifi.exclamationmark")
-            } description: {
-                Text(message)
-            } actions: {
-                Button("Try again") { Task { await retry() } }
-                    .buttonStyle(.borderedProminent)
-            }
+        case .failed:
+            failureContent
         }
+    }
+
+    private var failureContent: some View {
+        VStack(alignment: .leading, spacing: 24) {
+            speakerMark("Sovia", isUser: false)
+
+            VStack(alignment: .leading, spacing: 12) {
+                Text(shouldRetrySummary ? String(localized: "This reflection hasn't been saved yet") : String(localized: "Let's pause for a moment"))
+                    .font(.system(.title2, design: .serif))
+                    .foregroundStyle(.primary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(shouldRetrySummary ? String(localized: "We couldn't finish saving. You can try again here.") : String(localized: "Sovia couldn't respond just now. Try again when you're ready."))
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+                    .lineSpacing(5)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Button {
+                Task { await retry() }
+            } label: {
+                Label("Try again", systemImage: "arrow.clockwise")
+                    .font(.subheadline.weight(.medium))
+                    .padding(.horizontal, 18)
+                    .frame(minHeight: 48)
+            }
+            .buttonStyle(.glass)
+            .buttonBorderShape(.capsule)
+            .foregroundStyle(.primary)
+            .accessibilityIdentifier("session.retry")
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, 32)
+        .accessibilityIdentifier("session.failure")
     }
 
     private func coachResponse(proxy: ScrollViewProxy) -> some View {
@@ -296,6 +329,14 @@ struct SessionView: View {
     }
 
     #if DEBUG
+    fileprivate static func failurePreview(saving: Bool = false) -> SessionView {
+        var view = SessionView(startingPrompt: "", isDailyReflection: true)
+        view._hasStarted = State(initialValue: true)
+        view._shouldRetrySummary = State(initialValue: saving)
+        view._phase = State(initialValue: .failed(""))
+        return view
+    }
+
     fileprivate static func preview(loading: Bool) -> SessionView {
         var view = SessionView(startingPrompt: "I'm facing a decision")
         view._hasStarted = State(initialValue: true)
@@ -617,6 +658,17 @@ private struct ActionConfirmationView: View {
         SessionView.preview(loading: false)
     }
     .modelContainer(for: [ActionItem.self, MemoryEntry.self, ReflectionProfile.self], inMemory: true)
+}
+
+#Preview("Daily reflection unavailable · Chinese") {
+    NavigationStack { SessionView.failurePreview() }
+        .environment(\.locale, Locale(identifier: "zh-Hans"))
+        .modelContainer(for: [ActionItem.self, MemoryEntry.self, ReflectionProfile.self], inMemory: true)
+}
+
+#Preview("Reflection not saved") {
+    NavigationStack { SessionView.failurePreview(saving: true) }
+        .modelContainer(for: [ActionItem.self, MemoryEntry.self, ReflectionProfile.self], inMemory: true)
 }
 
 #Preview("Thinking") {

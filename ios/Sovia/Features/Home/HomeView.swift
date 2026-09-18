@@ -156,11 +156,16 @@ private struct DailyReflectionCard: View {
                 Spacer(minLength: 12)
 
                 Button(action: onStart) {
-                    Image(systemName: "play.fill")
-                        .font(.system(size: 18, weight: .semibold))
-                        .foregroundStyle(.primary)
+                    Image(systemName: "play")
+                        .font(.system(size: 20, weight: .regular))
+                        .foregroundStyle(.primary.opacity(0.75))
+                        .frame(width: 48, height: 48)
+                        .overlay {
+                            Circle()
+                                .strokeBorder(.primary.opacity(0.75), lineWidth: 0.75)
+                                .allowsHitTesting(false)
+                        }
                         .frame(width: 56, height: 56)
-                        .glassEffect(.regular.interactive(), in: Circle())
                         .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
@@ -171,13 +176,7 @@ private struct DailyReflectionCard: View {
         }
         .padding(28)
         .frame(maxWidth: .infinity, minHeight: completed == nil && isToday ? 340 : nil, alignment: .leading)
-        .background(Color(uiColor: .secondarySystemGroupedBackground).opacity(0.8), in: RoundedRectangle(cornerRadius: 28))
-        .overlay {
-            RoundedRectangle(cornerRadius: 28)
-                .strokeBorder(.primary.opacity(0.05), lineWidth: 1)
-                .allowsHitTesting(false)
-        }
-        .shadow(color: .black.opacity(0.07), radius: 20, y: 10)
+        .glassEffect(.regular.interactive(completed != nil), in: .rect(cornerRadius: 28))
         .contentShape(RoundedRectangle(cornerRadius: 28))
     }
 }
