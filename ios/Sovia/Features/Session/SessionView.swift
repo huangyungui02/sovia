@@ -37,20 +37,34 @@ struct SessionView: View {
     @ScaledMetric(relativeTo: .body) private var responseFontSize = 19
 
     private let client = SessionClient()
+    private let inputID = "session.customAnswer"
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 28) {
-                if isOnboarding { progress }
-                conversation
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 28) {
+                    if isOnboarding { progress }
+                    conversation(proxy: proxy)
+                }
+                .padding(.horizontal, 28)
+                .padding(.top, 24)
+                .padding(.bottom, 32)
             }
-            .padding(.horizontal, 28)
-            .padding(.top, 24)
-            .padding(.bottom, 32)
+            .scrollIndicators(.hidden)
+            .scrollDismissesKeyboard(.interactively)
+            .safeAreaInset(edge: .bottom) { controls }
+            .onGeometryChange(for: CGFloat.self) { geometry in
+                geometry.size.height
+            } action: { _ in
+                revealInput(using: proxy)
+            }
+            .onChange(of: isNoteFocused) { _, focused in
+                if focused {
+                    selectedAnswer = nil
+                    revealInput(using: proxy)
+                }
+            }
         }
-        .scrollIndicators(.hidden)
-        .scrollDismissesKeyboard(.interactively)
-        .safeAreaInset(edge: .bottom) { controls }
         .navigationTitle(isOnboarding ? String(localized: "Getting to know yourself") : isDailyReflection ? String(localized: "Daily Reflection") : String(localized: "Reflection"))
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(isOnboarding || phase == .ending)
@@ -92,10 +106,10 @@ struct SessionView: View {
     }
 
     @ViewBuilder
-    private var conversation: some View {
+    private func conversation(proxy: ScrollViewProxy) -> some View {
         switch phase {
         case .idle, .loading, .ready, .saved:
-            coachResponse
+            coachResponse(proxy: proxy)
         case .ending:
             VStack(spacing: 14) {
                 ProgressView()
@@ -118,7 +132,7 @@ struct SessionView: View {
         }
     }
 
-    private var coachResponse: some View {
+    private func coachResponse(proxy: ScrollViewProxy) -> some View {
         VStack(alignment: .leading, spacing: 44) {
             VStack(alignment: .leading, spacing: 20) {
                 speakerMark("Sovia", isUser: false)
@@ -150,7 +164,7 @@ struct SessionView: View {
                         ForEach(Array(options.enumerated()), id: \.offset) { _, option in
                             answerButton(option)
                         }
-                        customAnswerInput
+                        customAnswerInput(proxy: proxy)
                     }
                 }
             }
@@ -168,7 +182,6 @@ struct SessionView: View {
     private func answerButton(_ answer: String) -> some View {
         Button {
             selectedAnswer = answer
-            note = ""
             isNoteFocused = false
         } label: {
             Text(answer)
@@ -183,7 +196,7 @@ struct SessionView: View {
             .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
             .overlay {
                 RoundedRectangle(cornerRadius: 24)
-                    .strokeBorder(selectedAnswer == answer ? Color.primary : Color.primary.opacity(0.12), lineWidth: 1)
+                    .strokeBorder(selectedAnswer == answer ? Color.primary : Color.primary.opacity(0.12), lineWidth: selectedAnswer == answer ? 2 : 1)
             }
             .contentShape(RoundedRectangle(cornerRadius: 24))
         }
@@ -191,15 +204,15 @@ struct SessionView: View {
         .accessibilityAddTraits(selectedAnswer == answer ? .isSelected : [])
     }
 
-    private var customAnswerInput: some View {
+    private func customAnswerInput(proxy: ScrollViewProxy) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             TextField("Share my own thoughts…", text: $note, axis: .vertical)
                 .font(.subheadline)
                 .lineLimit(1...6)
                 .lineSpacing(4)
                 .focused($isNoteFocused)
-                .onChange(of: note) { _, newValue in
-                    if !newValue.isEmpty { selectedAnswer = nil }
+                .onChange(of: note) { _, _ in
+                    if isNoteFocused { selectedAnswer = nil }
                 }
                 .accessibilityIdentifier("session.input")
         }
@@ -208,7 +221,25 @@ struct SessionView: View {
         .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
         .overlay {
             RoundedRectangle(cornerRadius: 24)
-                .strokeBorder(isNoteFocused || !note.isEmpty ? Color.primary : Color.primary.opacity(0.12), lineWidth: 1)
+                .strokeBorder(isCustomAnswerSelected ? Color.primary : Color.primary.opacity(0.12), lineWidth: isCustomAnswerSelected ? 2 : 1)
+        }
+        .id(inputID)
+        .onGeometryChange(for: CGFloat.self) { geometry in
+            geometry.size.height
+        } action: { _ in
+            revealInput(using: proxy)
+        }
+        .accessibilityAddTraits(isCustomAnswerSelected ? .isSelected : [])
+    }
+
+    private var isCustomAnswerSelected: Bool {
+        selectedAnswer == nil && (isNoteFocused || !note.isEmpty)
+    }
+
+    private func revealInput(using proxy: ScrollViewProxy) {
+        guard isNoteFocused else { return }
+        withAnimation(.easeOut(duration: 0.2)) {
+            proxy.scrollTo(inputID, anchor: .bottom)
         }
     }
 
@@ -260,8 +291,7 @@ struct SessionView: View {
     }
 
     private var currentAnswer: String {
-        let customAnswer = note.trimmingCharacters(in: .whitespacesAndNewlines)
-        return customAnswer.isEmpty ? selectedAnswer ?? "" : customAnswer
+        selectedAnswer ?? note.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     #if DEBUG
