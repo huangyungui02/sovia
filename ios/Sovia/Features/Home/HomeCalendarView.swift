@@ -70,10 +70,6 @@ struct HomeCalendarView: View {
                 Text(verbatim: String(calendar.component(.day, from: date)))
                     .font(.body.weight(isToday ? .bold : .regular))
                     .monospacedDigit()
-                Circle()
-                    .fill(isToday ? Color.primary : Color.secondary)
-                    .frame(width: 4, height: 4)
-                    .opacity(completed ? 1 : 0)
             }
             .foregroundStyle(isToday ? Color.primary : Color.secondary)
             .frame(maxWidth: .infinity)
