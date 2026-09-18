@@ -441,6 +441,7 @@ private struct ActionConfirmationView: View {
     let summary: SessionSummary
     let onComplete: () -> Void
     @State private var selectedActions: Set<SuggestedAction>
+    @ScaledMetric(relativeTo: .body) private var summaryFontSize = 19
 
     init(summary: SessionSummary, onComplete: @escaping () -> Void) {
         self.summary = summary
@@ -457,7 +458,7 @@ private struct ActionConfirmationView: View {
                             .font(.system(.title, design: .serif).weight(.medium))
                             .fixedSize(horizontal: false, vertical: true)
                         Text(summary.memory.summary)
-                            .font(.title3)
+                            .font(.system(size: summaryFontSize, weight: .medium))
                             .lineSpacing(8)
                             .fixedSize(horizontal: false, vertical: true)
                     }
