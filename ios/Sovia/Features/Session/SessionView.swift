@@ -499,7 +499,7 @@ private struct ActionConfirmationView: View {
     @Environment(\.modelContext) private var modelContext
 
     @Query private var profiles: [ReflectionProfile]
-    @State private var approveProfileUpdates = false
+    @State private var approveProfileUpdates = true
     @State private var saveError: String?
 
     let summary: SessionSummary
@@ -517,29 +517,39 @@ private struct ActionConfirmationView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 36) {
-                    VStack(alignment: .leading, spacing: 20) {
+                    VStack(alignment: .leading, spacing: 24) {
                         Text(summary.memory.title)
                             .font(.system(.title, design: .serif).weight(.medium))
                             .fixedSize(horizontal: false, vertical: true)
                         Text(summary.memory.summary)
-                            .font(.system(size: summaryFontSize, weight: .medium))
+                            .font(.system(size: summaryFontSize, weight: .regular))
                             .lineSpacing(8)
                             .fixedSize(horizontal: false, vertical: true)
                     }
 
                     if let patch = summary.profilePatch, patch.hasChanges {
                         Divider()
-                        VStack(alignment: .leading, spacing: 18) {
-                            Text("Suggested profile updates").font(.headline)
-                            Text("Only save what feels true to you. Your profile stays unchanged unless you choose to update it.")
-                                .font(.footnote).foregroundStyle(.secondary)
-                            ForEach(Array(patch.suggestions.enumerated()), id: \.offset) { _, suggestion in
-                                VStack(alignment: .leading, spacing: 6) {
-                                    Text(suggestion.title).font(.subheadline.weight(.semibold))
-                                    Text(suggestion.details).font(.body).lineSpacing(4)
+                        VStack(alignment: .leading, spacing: 24) {
+                            Text("Update personal profile")
+                                .font(.title3.weight(.semibold))
+                                .accessibilityAddTraits(.isHeader)
+                            VStack(alignment: .leading, spacing: 24) {
+                                ForEach(Array(patch.suggestions.enumerated()), id: \.offset) { _, suggestion in
+                                    VStack(alignment: .leading, spacing: 8) {
+                                        Text(suggestion.title)
+                                            .font(.subheadline)
+                                            .foregroundStyle(.secondary)
+                                        Text(suggestion.details)
+                                            .font(.body)
+                                            .lineSpacing(4)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                    }
                                 }
                             }
-                            Toggle("Save these updates to Me", isOn: $approveProfileUpdates)
+                            Toggle("Save to my profile", isOn: $approveProfileUpdates)
+                                .font(.body)
+                                .tint(Color.primary.opacity(0.65))
+                                .padding(.top, 8)
                                 .accessibilityIdentifier("session.approveProfileUpdates")
                         }
                     }
@@ -548,8 +558,7 @@ private struct ActionConfirmationView: View {
                         Divider()
                         VStack(alignment: .leading, spacing: 20) {
                             Text("Choose actions to add")
-                                .font(.subheadline.weight(.medium))
-                                .foregroundStyle(.secondary)
+                                .font(.title3.weight(.semibold))
                                 .accessibilityAddTraits(.isHeader)
                             VStack(spacing: 0) {
                                 ForEach(Array(summary.actions.enumerated()), id: \.element.id) { index, action in
@@ -680,6 +689,29 @@ private struct ActionConfirmationView: View {
 }
 
 #if DEBUG
+#Preview("Daily reflection complete · Profile updates & actions") {
+    let summary = try! JSONDecoder().decode(SessionSummary.self, from: Data(#"""
+    {
+      "memory": {
+        "title": "给自己留出选择的空间",
+        "summary": "今天的反思让我发现，比起把每件事都安排好，我更希望能按自己的节奏作出选择。明天可以先留出一小段不被打扰的时间，再和同事说清楚自己的安排。",
+        "category": "Self"
+      },
+      "profile_patch": {
+        "values_to_add": ["能按自己的节奏作出选择，而不是总被外界的安排推着走。"],
+        "desired_changes_to_add": ["更清楚地表达自己的安排，为自己留出一些空间。"]
+      },
+      "actions": [
+        {"title": "留出半小时，想一想接下来最想投入的事情。", "due_in_days": 1},
+        {"title": "和同事沟通这周的安排，说明自己可以承担的范围。", "due_in_days": 3}
+      ]
+    }
+    """#.utf8))
+    ActionConfirmationView(summary: summary, onComplete: {})
+        .environment(\.locale, Locale(identifier: "zh-Hans"))
+        .modelContainer(PreviewData.makeModelContainer())
+}
+
 #Preview("Reflection") {
     NavigationStack {
         SessionView.preview(loading: false)

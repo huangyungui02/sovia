@@ -1978,12 +1978,12 @@
         }
       }
     },
-    "Save these updates to Me" : {
+    "Save to my profile" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "将这些更新保存到我的档案"
+            "value" : "保存到我的档案"
           }
         }
       }
@@ -2263,12 +2263,12 @@
         }
       }
     },
-    "Suggested profile updates" : {
+    "Update personal profile" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "建议更新的档案内容"
+            "value" : "更新个人档案"
           }
         }
       }
