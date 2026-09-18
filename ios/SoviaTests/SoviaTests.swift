@@ -5,6 +5,7 @@
 //  Created by Bruce Huang on 2026/9/11.
 //
 
+import AVFoundation
 import Foundation
 import Testing
 @testable import Sovia
@@ -81,24 +82,89 @@ struct SoviaTests {
         #expect(!patch.hasChanges)
     }
 
-    @MainActor @Test func emptyRecognitionResultPreservesWords() {
+    @MainActor @Test func finalRecognitionRemainsHiddenUntilCleanup() {
         let speech = SpeechInput()
-        speech.applyRecognitionText("今天我想聊聊自己的选择。")
-        speech.applyRecognitionText("")
-        speech.applyRecognitionText("  \n")
+        speech.appendFinalRecognitionText("今天有点累。")
+        speech.appendFinalRecognitionText("我想休息一下。")
+        #expect(speech.transcript.isEmpty)
+        speech.cancel()
+        #expect(speech.transcript == "今天有点累。我想休息一下。")
+        #expect(!speech.isBusy)
+    }
+
+    @MainActor @Test func emptyFinalResultsPreserveWords() {
+        let speech = SpeechInput()
+        speech.appendFinalRecognitionText("今天我想聊聊自己的选择。")
+        speech.appendFinalRecognitionText("")
+        speech.appendFinalRecognitionText("  \n")
+        speech.cancel()
         #expect(speech.transcript == "今天我想聊聊自己的选择。")
     }
 
-    @MainActor @Test func stoppingAndCleanupPreserveEditableWords() {
+    @MainActor @Test func repeatedFinalUtterancesArePreserved() {
         let speech = SpeechInput()
-        speech.applyRecognitionText("Something that mattered today.")
-        speech.finish()
+        speech.appendFinalRecognitionText("慢慢来。")
+        speech.appendFinalRecognitionText("慢慢来。")
         speech.cancel()
-        #expect(speech.transcript == "Something that mattered today.")
+        #expect(speech.transcript == "慢慢来。慢慢来。")
+    }
+
+    @MainActor @Test func finalSpacingAndPunctuationArePreserved() {
+        let speech = SpeechInput()
+        speech.appendFinalRecognitionText("I need a break,")
+        speech.appendFinalRecognitionText(" then I can continue.")
+        speech.cancel()
+        #expect(speech.transcript == "I need a break, then I can continue.")
+    }
+
+    @MainActor @Test func repeatedCleanupPreservesEditedWords() {
+        let speech = SpeechInput()
+        speech.appendFinalRecognitionText("Something that mattered today.")
+        speech.cancel()
         speech.transcript = "My edited thoughts."
+        speech.finish()
         speech.cancel()
         #expect(speech.transcript == "My edited thoughts.")
         #expect(!speech.isBusy)
+    }
+
+    @Test func waveformLevelTracksMicrophoneVolumeAndSilence() throws {
+        let format = try #require(AVAudioFormat(standardFormatWithSampleRate: 48_000, channels: 1))
+        let buffer = try #require(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 1_024))
+        #expect(VoiceMeter.level(in: buffer) == 0)
+        buffer.frameLength = 1_024
+        let samples = try #require(buffer.floatChannelData)
+        for frame in 0..<1_024 { samples[0][frame] = 0 }
+        #expect(VoiceMeter.level(in: buffer) == 0)
+        for frame in 0..<1_024 { samples[0][frame] = 0.01 }
+        let quiet = VoiceMeter.level(in: buffer)
+        for frame in 0..<1_024 { samples[0][frame] = 0.25 }
+        let loud = VoiceMeter.level(in: buffer)
+        #expect(quiet > 0)
+        #expect(loud > quiet)
+        #expect(loud <= 1)
+    }
+
+    @Test func microphoneAudioIsConvertedToTranscriberFormat() throws {
+        let inputFormat = try #require(AVAudioFormat(standardFormatWithSampleRate: 48_000, channels: 2))
+        let outputFormat = try #require(AVAudioFormat(standardFormatWithSampleRate: 16_000, channels: 1))
+        let converter = try SpeechAudioConverter(from: inputFormat, to: outputFormat)
+        let input = try #require(AVAudioPCMBuffer(pcmFormat: inputFormat, frameCapacity: 4_800))
+        input.frameLength = 4_800
+        let channels = try #require(input.floatChannelData)
+        for channel in 0..<2 {
+            for frame in 0..<4_800 { channels[channel][frame] = 0.25 }
+        }
+        let output = try converter.convert(input)
+        #expect(output.format == outputFormat)
+        #expect(output.frameLength > 0)
+        #expect(output.frameLength <= 1_600)
+        let samples = try #require(output.floatChannelData)
+        #expect(abs(samples[0][Int(output.frameLength) - 1] - 0.25) < 0.01)
+        // Consecutive tap buffers use distinct storage, so queued audio cannot be overwritten.
+        let next = try converter.convert(input)
+        #expect(next !== output)
+        #expect(next.frameLength > 0)
     }
 
     @Test func example() async throws {

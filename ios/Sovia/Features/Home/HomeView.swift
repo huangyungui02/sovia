@@ -204,24 +204,17 @@ private struct ReflectionInputSheet: View {
     }
 
     var body: some View {
-        @Bindable var speech = speech
         NavigationStack {
-            ZStack(alignment: .topLeading) {
-                if trimmedText.isEmpty {
-                    Text(mode == .speak ? String(localized: "Say what's on your mind…") : String(localized: "What's on your mind?"))
-                        .foregroundStyle(.tertiary)
-                        .padding(.horizontal, 5)
-                        .padding(.top, 8)
-                        .allowsHitTesting(false)
+            Group {
+                if mode == .speak && speech.isBusy {
+                    SpeechRecordingView(speech: speech)
+                        .transition(.opacity)
+                } else {
+                    textInput
+                        .transition(.opacity)
                 }
-                TextEditor(text: $speech.transcript)
-                    .scrollContentBackground(.hidden)
-                    .textInputAutocapitalization(.sentences)
-                    .focused($isFocused)
-                    .allowsHitTesting(!speech.isBusy)
-                    .foregroundStyle(.primary)
-                    .accessibilityLabel("Your thoughts")
             }
+            .animation(.easeInOut(duration: 0.25), value: speech.isBusy)
             .font(.title3)
             .lineSpacing(8)
             .padding(.horizontal, 28)
@@ -256,6 +249,26 @@ private struct ReflectionInputSheet: View {
         }
     }
 
+    private var textInput: some View {
+        @Bindable var speech = speech
+        return ZStack(alignment: .topLeading) {
+            if trimmedText.isEmpty {
+                Text(mode == .speak ? String(localized: "Say what's on your mind…") : String(localized: "What's on your mind?"))
+                    .foregroundStyle(.tertiary)
+                    .padding(.horizontal, 5)
+                    .padding(.top, 8)
+                    .allowsHitTesting(false)
+            }
+            TextEditor(text: $speech.transcript)
+                .scrollContentBackground(.hidden)
+                .textInputAutocapitalization(.sentences)
+                .focused($isFocused)
+                .allowsHitTesting(!speech.isBusy)
+                .foregroundStyle(.primary)
+                .accessibilityLabel("Your thoughts")
+        }
+    }
+
     private var inputActions: some View {
         VStack(spacing: 20) {
             if let message = speech.errorMessage {
@@ -268,56 +281,28 @@ private struct ReflectionInputSheet: View {
                         if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
                     }
                 }
-            } else if mode == .speak {
-                Text(voiceStatus)
+            } else if mode == .speak && !speech.isBusy {
+                Text("Tap the text to edit, or keep speaking.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
 
             GlassEffectContainer(spacing: 12) {
-                HStack(spacing: 16) {
-                    if mode == .speak {
-                        Button {
-                            isFocused = false
-                            if speech.isRecording {
-                                speech.finish()
-                            } else {
-                                Task { await speech.start() }
-                            }
-                        } label: {
-                            Group {
-                                if speech.isPreparing || speech.isFinishing {
-                                    ProgressView()
-                                } else {
-                                    Image(systemName: speech.isRecording ? "stop.fill" : "mic")
-                                        .font(.title3)
-                                }
-                            }
-                            .frame(width: 48, height: 48)
-                        }
-                        .buttonStyle(.glass)
-                        .buttonBorderShape(.circle)
-                        .disabled(speech.isPreparing || speech.isFinishing)
-                        .accessibilityLabel(speech.isRecording ? String(localized: "Stop listening") : String(localized: "Start listening"))
-                    }
-
+                if mode == .speak && speech.isBusy {
                     Button {
-                        speech.cancel()
-                        onSubmit(trimmedText)
-                        dismiss()
+                        speech.finish()
                     } label: {
-                        HStack {
-                            Text("Start reflection")
-                            Spacer()
-                            Image(systemName: "arrow.right")
-                        }
-                        .font(.subheadline.weight(.medium))
-                        .padding(.horizontal, 16)
-                        .frame(height: 48)
+                        Label("Stop listening", systemImage: "stop.fill")
+                            .font(.subheadline.weight(.medium))
+                            .padding(.horizontal, 24)
+                            .frame(height: 48)
                     }
                     .buttonStyle(.glass)
                     .buttonBorderShape(.capsule)
-                    .disabled(trimmedText.isEmpty || speech.isBusy)
+                    .disabled(!speech.isRecording)
+                    .frame(maxWidth: .infinity)
+                } else {
+                    reflectionActions
                 }
             }
         }
@@ -326,11 +311,40 @@ private struct ReflectionInputSheet: View {
         .padding(.bottom, 24)
     }
 
-    private var voiceStatus: String {
-        if speech.isPreparing { return String(localized: "Preparing voice input…") }
-        if speech.isFinishing { return String(localized: "Finishing transcription…") }
-        if speech.isRecording { return String(localized: "Listening…") }
-        return String(localized: "Tap the text to edit, or keep speaking.")
+    private var reflectionActions: some View {
+        HStack(spacing: 16) {
+            if mode == .speak {
+                Button {
+                    isFocused = false
+                    Task { await speech.start() }
+                } label: {
+                    Image(systemName: "mic")
+                        .font(.title3)
+                        .frame(width: 48, height: 48)
+                }
+                .buttonStyle(.glass)
+                .buttonBorderShape(.circle)
+                .accessibilityLabel("Start listening")
+            }
+
+            Button {
+                speech.cancel()
+                onSubmit(trimmedText)
+                dismiss()
+            } label: {
+                HStack {
+                    Text("Start reflection")
+                    Spacer()
+                    Image(systemName: "arrow.right")
+                }
+                .font(.subheadline.weight(.medium))
+                .padding(.horizontal, 16)
+                .frame(height: 48)
+            }
+            .buttonStyle(.glass)
+            .buttonBorderShape(.capsule)
+            .disabled(trimmedText.isEmpty || speech.isBusy)
+        }
     }
 }
 

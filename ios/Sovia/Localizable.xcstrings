@@ -1,6 +1,26 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Microphone audio level" : {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "麦克风音量"
+          }
+        }
+      }
+    },
+    "Your words will appear when you stop recording." : {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止录音后，你说的话会显示在这里。"
+          }
+        }
+      }
+    },
     "·" : {
 
     },
@@ -207,6 +227,7 @@
       }
     },
     "Allow speech recognition in Settings to use voice input. You can also type your thoughts." : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -995,6 +1016,7 @@
       }
     },
     "No microphone is available. You can type your thoughts instead." : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
