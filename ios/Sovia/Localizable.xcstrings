@@ -373,6 +373,7 @@
       }
     },
     "Completed today" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -1135,6 +1136,16 @@
         }
       }
     },
+    "Say it in my own words…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用自己的话说说…"
+          }
+        }
+      }
+    },
     "Say what's on your mind…" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1239,16 +1250,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "我"
-          }
-        }
-      }
-    },
-    "Say it in my own words…" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "用自己的话说说…"
           }
         }
       }
@@ -1457,6 +1458,16 @@
         }
       }
     },
+    "View reflection" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看反思"
+          }
+        }
+      }
+    },
     "Voice input" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1583,6 +1594,7 @@
       }
     },
     "Your next daily reflection opens tomorrow." : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {

@@ -170,7 +170,7 @@ private struct MemoryRow: View {
     }
 }
 
-private struct MemoryDetailView: View {
+struct MemoryDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     let entry: MemoryEntry

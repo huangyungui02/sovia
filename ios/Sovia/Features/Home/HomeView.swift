@@ -111,8 +111,13 @@ private struct DailyReflectionCard: View {
 
     var body: some View {
         if let completed {
-            content(completed: completed)
-                .accessibilityIdentifier("home.daily.completed")
+            NavigationLink {
+                MemoryDetailView(entry: completed)
+            } label: {
+                content(completed: completed)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("home.daily.completed")
         } else if isToday {
             Button(action: onStart) {
                 content(completed: nil)
@@ -138,18 +143,19 @@ private struct DailyReflectionCard: View {
             }
 
             VStack(alignment: .leading, spacing: 14) {
-                Text("Daily Reflection")
-                    .font(.system(.largeTitle, design: .serif).weight(.semibold))
-                    .accessibilityAddTraits(.isHeader)
                 if let completed {
                     Text(completed.title)
-                        .font(.headline)
+                        .font(.system(.title, design: .serif).weight(.semibold))
+                        .accessibilityAddTraits(.isHeader)
                     Text(completed.summary)
                         .font(.body)
                         .lineSpacing(6)
                         .foregroundStyle(.secondary)
                         .accessibilityIdentifier("home.daily.result")
                 } else {
+                    Text("Daily Reflection")
+                        .font(.system(.largeTitle, design: .serif).weight(.semibold))
+                        .accessibilityAddTraits(.isHeader)
                     Text(isToday ? String(localized: "Pause, look back, and make room for what matters. One reflection each day.") : String(localized: "No reflection recorded for this day."))
                         .font(.body)
                         .lineSpacing(6)
@@ -160,19 +166,14 @@ private struct DailyReflectionCard: View {
 
             Spacer(minLength: 12)
 
-            if let completed {
-                VStack(alignment: .leading, spacing: 8) {
-                    Label(isToday ? String(localized: "Completed today") : String(localized: "Reflection completed"), systemImage: "checkmark")
-                        .font(.subheadline.weight(.semibold))
-                    Text(completed.date, style: .time)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    if isToday {
-                        Text("Your next daily reflection opens tomorrow.")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
+            if completed != nil {
+                HStack(spacing: 10) {
+                    Text("View reflection")
+                    Image(systemName: "arrow.right")
                 }
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .trailing)
             } else if isToday {
                 HStack {
                     Text("Begin today's reflection")
