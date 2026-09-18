@@ -102,8 +102,6 @@ struct HomeView: View {
 }
 
 private struct DailyReflectionCard: View {
-    @Environment(\.colorScheme) private var colorScheme
-
     let date: Date
     let isToday: Bool
     let completed: MemoryEntry?
@@ -119,11 +117,7 @@ private struct DailyReflectionCard: View {
             .buttonStyle(.plain)
             .accessibilityIdentifier("home.daily.completed")
         } else if isToday {
-            Button(action: onStart) {
-                content(completed: nil)
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("home.daily.start")
+            content(completed: nil)
         } else {
             content(completed: nil)
                 .accessibilityIdentifier("home.daily.empty")
@@ -132,15 +126,9 @@ private struct DailyReflectionCard: View {
 
     private func content(completed: MemoryEntry?) -> some View {
         VStack(alignment: .leading, spacing: 28) {
-            HStack(alignment: .center) {
-                Text(date.formatted(.dateTime.weekday(.wide).month(.wide).day()))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                Spacer()
-                Image(systemName: completed == nil ? "sun.max" : "checkmark")
-                    .font(.title2)
-                    .accessibilityHidden(true)
-            }
+            Text(date.formatted(.dateTime.weekday(.wide).month(.wide).day()))
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
 
             VStack(alignment: .leading, spacing: 14) {
                 if let completed {
@@ -164,46 +152,32 @@ private struct DailyReflectionCard: View {
             }
             .fixedSize(horizontal: false, vertical: true)
 
-            Spacer(minLength: 12)
+            if completed == nil && isToday {
+                Spacer(minLength: 12)
 
-            if completed != nil {
-                HStack(spacing: 10) {
-                    Text("View reflection")
-                    Image(systemName: "arrow.right")
+                Button(action: onStart) {
+                    Image(systemName: "play.fill")
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundStyle(.primary)
+                        .frame(width: 56, height: 56)
+                        .glassEffect(.regular.interactive(), in: Circle())
+                        .contentShape(Circle())
                 }
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity, alignment: .trailing)
-            } else if isToday {
-                HStack {
-                    Text("Begin today's reflection")
-                        .font(.subheadline.weight(.semibold))
-                    Spacer()
-                    Image(systemName: "arrow.right")
-                }
-                .foregroundStyle(.primary)
-                .padding(.horizontal, 20)
-                .padding(.vertical, 18)
-                .glassEffect(.regular.interactive(), in: Capsule())
+                .buttonStyle(.plain)
+                .accessibilityLabel("Begin today's reflection")
+                .accessibilityIdentifier("home.daily.start")
+                .frame(maxWidth: .infinity, alignment: .center)
             }
         }
         .padding(28)
-        .frame(maxWidth: .infinity, minHeight: 360, alignment: .leading)
-        .background {
-            RoundedRectangle(cornerRadius: 28)
-                .fill(.ultraThinMaterial)
-                .opacity(0.5)
-        }
+        .frame(maxWidth: .infinity, minHeight: completed == nil && isToday ? 340 : nil, alignment: .leading)
+        .background(Color(uiColor: .secondarySystemGroupedBackground).opacity(0.8), in: RoundedRectangle(cornerRadius: 28))
         .overlay {
             RoundedRectangle(cornerRadius: 28)
-                .strokeBorder(
-                    colorScheme == .dark
-                        ? Color.white.opacity(0.08)
-                        : Color.black.opacity(0.035),
-                    lineWidth: 1
-                )
+                .strokeBorder(.primary.opacity(0.05), lineWidth: 1)
                 .allowsHitTesting(false)
         }
+        .shadow(color: .black.opacity(0.07), radius: 20, y: 10)
         .contentShape(RoundedRectangle(cornerRadius: 28))
     }
 }
