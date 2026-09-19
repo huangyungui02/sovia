@@ -59,7 +59,7 @@ struct SpeechRecordingContent: View {
                         .frame(width: 5, height: 5)
                     Text("Listening…")
                     if let startedAt = recordingStartedAt {
-                        Text("·")
+                        Text(verbatim: "·")
                             .foregroundStyle(.tertiary)
                         Text(startedAt, style: .timer)
                             .monospacedDigit()

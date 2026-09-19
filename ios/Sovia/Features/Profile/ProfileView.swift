@@ -131,7 +131,7 @@ struct ProfileView: View {
         VStack(alignment: .leading, spacing: 12) {
             ForEach(Array(items.enumerated()), id: \.offset) { _, text in
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Text("•").accessibilityHidden(true)
+                    Text(verbatim: "•").accessibilityHidden(true)
                     Text(text).lineSpacing(4).frame(maxWidth: .infinity, alignment: .leading)
                 }
             }

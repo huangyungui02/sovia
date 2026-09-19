@@ -1,12 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "·" : {
-
-    },
-    "•" : {
-
-    },
     "Abandon" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1305,7 +1299,14 @@
       }
     },
     "Sovia" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sovia"
+          }
+        }
+      }
     },
     "Sovia couldn't respond just now." : {
       "localizations" : {
