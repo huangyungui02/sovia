@@ -22,7 +22,6 @@ class FakeStructuredModel:
             memory=MemoryDraft(
                 title="I value agency",
                 summary="Agency matters.",
-                category="Self",
             ),
             actions=[
                 SuggestedAction(
@@ -92,9 +91,8 @@ class AppTests(unittest.TestCase):
                 self.assertEqual(set(summary.json()), {"memory", "actions", "profile_patch"})
                 self.assertEqual(
                     set(summary.json()["memory"]),
-                    {"title", "summary", "category"},
+                    {"title", "summary"},
                 )
-                self.assertEqual(summary.json()["memory"]["category"], "Self")
                 self.assertEqual(summary.json()["actions"][0]["due_in_days"], 2)
                 self.assertEqual(summary.json()["profile_patch"]["values_to_add"], ["Freedom"])
                 self.assertNotIn("belief", summary.json()["profile_patch"])
@@ -146,7 +144,6 @@ class AppTests(unittest.TestCase):
                 self.assertIn(value, history[0].content)
         self.assertIn("I build things", fake_model.summary_messages[0].content)
         self.assertIn("首次自我审视", fake_model.summary_messages[0].content)
-        self.assertIn("Connection", fake_model.summary_messages[0].content)
 
     def test_saved_actions_and_memories_are_reused_replaced_and_cleared(self) -> None:
         thread_id = str(uuid4())
@@ -162,7 +159,7 @@ class AppTests(unittest.TestCase):
                     }],
                     "memories": [{
                         "title": "A past insight", "summary": "A saved summary",
-                        "date": "2026-09-16T00:00:00Z", "category": "Insight",
+                        "date": "2026-09-16T00:00:00Z",
                         "conversation": [{"userMessage": "Do not send this dialogue"}],
                     }],
                 }
@@ -180,7 +177,7 @@ class AppTests(unittest.TestCase):
                     "message": "Update", "actions": [],
                     "memories": [{
                         "title": "Replacement", "summary": "New saved summary",
-                        "date": "2026-09-17T00:00:00Z", "category": "Self",
+                        "date": "2026-09-17T00:00:00Z",
                     }],
                 })
                 prompt = fake_model.chat_messages[-1][0].content
@@ -224,14 +221,16 @@ class AppTests(unittest.TestCase):
             response = client.post(f"/v1/sessions/{uuid4()}/messages", json={
                 "message": "Hello", "memories": [{
                     "title": "Memory", "summary": "Summary",
-                    "date": "2026-09-17", "category": "Insight",
+                    "date": "2026-09-17",
                 }] * 6,
             })
         self.assertEqual(response.status_code, 422)
 
-    def test_memory_category_rejects_unknown_values(self) -> None:
-        with self.assertRaises(ValueError):
-            MemoryDraft(title="A thought", summary="A summary", category="Other")
+    def test_memory_schemas_have_no_classification(self) -> None:
+        from app.reflection.schemas import MemoryContext
+
+        self.assertEqual(set(MemoryDraft.model_fields), {"title", "summary"})
+        self.assertEqual(set(MemoryContext.model_fields), {"title", "summary", "date"})
 
     def test_turn_counter_is_not_capped_at_six(self) -> None:
         thread_id = str(uuid4())

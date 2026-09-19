@@ -129,13 +129,11 @@ struct SessionMemoryContext: Encodable {
     let title: String
     let summary: String
     let date: String
-    let category: String
 
     init(memory: MemoryEntry) {
         title = memory.title
         summary = memory.summary
         date = memory.date.ISO8601Format()
-        category = memory.category.rawValue
     }
 }
 
@@ -262,18 +260,8 @@ struct ProfilePatch: Decodable {
 struct MemoryDraft: Decodable {
     let title: String
     let summary: String
-    let category: MemoryCategory
 
-    init(from decoder: Decoder) throws {
-        let values = try decoder.container(keyedBy: CodingKeys.self)
-        title = try values.decode(String.self, forKey: .title)
-        summary = try values.decode(String.self, forKey: .summary)
-        category = try values.decodeIfPresent(MemoryCategory.self, forKey: .category) ?? .insight
-    }
 
-    private enum CodingKeys: String, CodingKey {
-        case title, summary, category
-    }
 }
 
 struct SuggestedAction: Codable, Identifiable, Hashable {

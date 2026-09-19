@@ -1,14 +1,6 @@
 import Foundation
 import SwiftData
 
-enum MemoryCategory: String, Codable, CaseIterable, Identifiable {
-    case selfReflection = "Self"
-    case insight = "Insight"
-    case connection = "Connection"
-
-    var id: String { rawValue }
-}
-
 struct ReflectionTurn: Codable, Hashable {
     let userMessage: String
     let coachResponse: String
@@ -25,7 +17,6 @@ final class MemoryEntry {
     var date: Date
     var title: String
     var summary: String
-    var categoryRawValue: String?
     var conversationData: Data = Data()
     var kindRawValue: String = "chat"
 
@@ -33,14 +24,12 @@ final class MemoryEntry {
         date: Date,
         title: String,
         summary: String,
-        category: MemoryCategory = .insight,
         conversation: [ReflectionTurn] = [],
         kind: MemoryKind = .chat
     ) {
         self.date = date
         self.title = title
         self.summary = summary
-        categoryRawValue = category.rawValue
         conversationData = (try? JSONEncoder().encode(conversation)) ?? Data()
         kindRawValue = kind.rawValue
     }
@@ -62,10 +51,6 @@ final class MemoryEntry {
         }, sortBy: [SortDescriptor(\MemoryEntry.date, order: .reverse)])
         query.fetchLimit = 1
         return try context.fetch(query).first
-    }
-
-    var category: MemoryCategory {
-        MemoryCategory(rawValue: categoryRawValue ?? "") ?? .insight
     }
 
     var conversation: [ReflectionTurn] {

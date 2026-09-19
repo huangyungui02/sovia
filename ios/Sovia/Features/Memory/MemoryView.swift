@@ -1,22 +1,6 @@
 import SwiftData
 import SwiftUI
 
-private extension MemoryCategory {
-    var title: LocalizedStringKey {
-        switch self {
-        case .selfReflection: "Self"
-        case .insight: "Insight"
-        case .connection: "Connection"
-        }
-    }
-}
-
-private enum MemoryFilter: Hashable {
-    case all
-    case dailyReflection
-    case category(MemoryCategory)
-}
-
 private struct MemoryDay: Identifiable {
     let date: Date
     let entries: [MemoryEntry]
@@ -42,18 +26,11 @@ private struct MemoryDay: Identifiable {
 struct MemoryView: View {
     @Query(sort: \MemoryEntry.date, order: .reverse) private var entries: [MemoryEntry]
     @State private var query = ""
-    @State private var selectedFilter: MemoryFilter = .all
 
     private var visibleEntries: [MemoryEntry] {
-        let filteredEntries: [MemoryEntry]
-        switch selectedFilter {
-        case .all: filteredEntries = entries
-        case .dailyReflection: filteredEntries = entries.filter(\.isDailyReflection)
-        case .category(let category): filteredEntries = entries.filter { $0.category == category }
-        }
         let searchTerm = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !searchTerm.isEmpty else { return filteredEntries }
-        return filteredEntries.filter {
+        guard !searchTerm.isEmpty else { return entries }
+        return entries.filter {
             $0.title.localizedCaseInsensitiveContains(searchTerm)
                 || $0.summary.localizedCaseInsensitiveContains(searchTerm)
         }
@@ -65,15 +42,8 @@ struct MemoryView: View {
                 if entries.isEmpty {
                     emptyState(title: "No memories yet", detail: "Your reflections will appear here.")
                 } else {
-                    filters
-                        .padding(.bottom, 12)
-
                     if visibleEntries.isEmpty {
-                        if query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                            emptyState(title: "No memories in this category", detail: nil)
-                        } else {
-                            emptyState(title: "No matching memories", detail: "Try a different keyword.")
-                        }
+                        emptyState(title: "No matching memories", detail: "Try a different keyword.")
                     }
 
                     ForEach(MemoryDay.grouped(visibleEntries)) { day in
@@ -104,21 +74,9 @@ struct MemoryView: View {
         }
         .navigationTitle("Memory")
         .navigationBarTitleDisplayMode(.large)
-        .searchable(text: $query, placement: .toolbar, prompt: "Search your reflections")
+        .searchable(text: $query, placement: .toolbar, prompt: "Search your memories")
         .searchToolbarBehavior(.minimize)
         .scrollDismissesKeyboard(.interactively)
-    }
-
-    private var filters: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                filterButton(title: "All", filter: .all)
-                filterButton(title: "Daily Reflection", filter: .dailyReflection)
-                ForEach(MemoryCategory.allCases) { category in
-                    filterButton(title: category.title, filter: .category(category))
-                }
-            }
-        }
     }
 
     private func emptyState(title: LocalizedStringKey, detail: LocalizedStringKey?) -> some View {
@@ -135,17 +93,7 @@ struct MemoryView: View {
         .padding(.top, 48)
     }
 
-    private func filterButton(title: LocalizedStringKey, filter: MemoryFilter) -> some View {
-        Button { withAnimation { selectedFilter = filter } } label: {
-            Text(title)
-                .font(.caption)
-                .foregroundStyle(selectedFilter == filter ? Color(.systemBackground) : Color.primary)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 7)
-                .background(selectedFilter == filter ? Color.primary : Color(.secondarySystemFill), in: Capsule())
-        }
-        .buttonStyle(.plain)
-    }
+
 }
 
 private struct MemoryRow: View {
@@ -194,20 +142,9 @@ struct MemoryDetailView: View {
                         .font(.system(.title, design: .serif).weight(.semibold))
                         .fixedSize(horizontal: false, vertical: true)
 
-                    ViewThatFits(in: .horizontal) {
-                        HStack(spacing: 8) {
-                            Text(entry.date.formatted(date: .long, time: .shortened))
-                            Text("·")
-                                .accessibilityHidden(true)
-                            Text(entry.isDailyReflection ? "Daily Reflection" : entry.category.title)
-                        }
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(entry.date.formatted(date: .long, time: .shortened))
-                            Text(entry.isDailyReflection ? "Daily Reflection" : entry.category.title)
-                        }
-                    }
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    Text(entry.date.formatted(date: .long, time: .shortened))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
 
                 Text(entry.summary)

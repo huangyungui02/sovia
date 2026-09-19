@@ -14,11 +14,10 @@ import Testing
 struct SoviaTests {
 
     @Test func sessionSummaryDecodesWithOnlyMemoryContent() throws {
-        let data = Data(#"{"memory":{"title":"I value agency","summary":"Agency matters.","category":"Self"},"actions":[],"profile_patch":{}}"#.utf8)
+        let data = Data(#"{"memory":{"title":"I value agency","summary":"Agency matters."},"actions":[],"profile_patch":{}}"#.utf8)
         let summary = try JSONDecoder().decode(SessionSummary.self, from: data)
         #expect(summary.memory.title == "I value agency")
         #expect(summary.memory.summary == "Agency matters.")
-        #expect(summary.memory.category == .selfReflection)
         #expect(summary.actions.isEmpty)
     }
 
@@ -56,13 +55,11 @@ struct SoviaTests {
 
     @MainActor @Test func memoryContextExcludesSavedConversation() throws {
         let memory = MemoryEntry(date: .now, title: "An insight", summary: "A concise summary",
-                                 category: .connection,
                                  conversation: [ReflectionTurn(userMessage: "Private full dialogue", coachResponse: "A question")])
         let data = try JSONEncoder().encode(SessionMemoryContext(memory: memory))
         let context = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
-        #expect(Set(context.keys) == ["title", "summary", "date", "category"])
+        #expect(Set(context.keys) == ["title", "summary", "date"])
         #expect(context["summary"] as? String == memory.summary)
-        #expect(context["category"] as? String == "Connection")
         #expect(!String(decoding: data, as: UTF8.self).contains("Private full dialogue"))
     }
 

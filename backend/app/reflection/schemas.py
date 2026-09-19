@@ -31,7 +31,6 @@ class MemoryContext(BaseModel):
     title: str
     summary: str
     date: str
-    category: Literal["Self", "Insight", "Connection"]
 
 
 class DailyReflectionContext(BaseModel):
@@ -75,11 +74,8 @@ class SuggestedAction(BaseModel):
 
 
 class MemoryDraft(BaseModel):
-    title: str = Field(description="A concise reflection title written in the user's voice")
-    summary: str = Field(description="Two or three sentences capturing the reflection's important tensions, assumptions, and new insights")
-    category: Literal["Self", "Insight", "Connection"] = Field(
-        description="Classify the central theme: Self for identity, values, desires, or personal patterns; Insight for a new realization or decision; Connection for relationships and interactions with others"
-    )
+    title: str = Field(description="A brief, concrete title using the user's own wording and tone; avoid generic lessons or motivational slogans")
+    summary: str = Field(max_length=500, description="A personal record of at most 500 characters, with no fixed sentence count; use only the length the content needs. Preserve the user's voice, narrative perspective, concrete context and uncertainty; include only user-supported thoughts, without forced insights, conclusions, or advice")
 
 
 class SessionSummary(BaseModel):

@@ -392,16 +392,6 @@
         }
       }
     },
-    "Category" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "分类"
-          }
-        }
-      }
-    },
     "Challenges" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -586,16 +576,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "今日已完成"
-          }
-        }
-      }
-    },
-    "Connection" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "连接"
           }
         }
       }
@@ -1250,16 +1230,6 @@
         }
       }
     },
-    "Insight" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "洞察"
-          }
-        }
-      }
-    },
     "Invest in my relationships" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1562,16 +1532,6 @@
         }
       }
     },
-    "No memories in this category" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此分类下暂无记忆"
-          }
-        }
-      }
-    },
     "No memories yet" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1698,6 +1658,7 @@
       }
     },
     "Only save what feels true to you. Your profile stays unchanged unless you choose to update it." : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -2040,12 +2001,12 @@
         }
       }
     },
-    "Search your reflections" : {
+    "Search your memories" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "搜索你的反思"
+            "value" : "搜索你的记忆"
           }
         }
       }
@@ -2057,16 +2018,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "查看全部"
-          }
-        }
-      }
-    },
-    "Self" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "自我"
           }
         }
       }
@@ -2259,16 +2210,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在读书"
-          }
-        }
-      }
-    },
-    "Update personal profile" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "更新个人档案"
           }
         }
       }
@@ -2494,6 +2435,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "理解自己"
+          }
+        }
+      }
+    },
+    "Update personal profile" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新个人档案"
           }
         }
       }

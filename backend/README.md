@@ -27,7 +27,7 @@ Endpoints:
   Ordinary text and voice reflections supply only the complete profile as saved
   context, sending empty `actions` and `memories` lists to clear any earlier context.
   Daily Reflection supplies action and memory context as described below. Memory
-  context includes only title, summary, date, and category, never saved conversations.
+  context includes only title, summary, and date, never saved conversations.
   Onboarding uses six fixed questions and saves a local profile without AI calls.
   The optional `onboarding` flag remains available for older reflection flows. Profile
   context remains available for later turns and summarization in the same

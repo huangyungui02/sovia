@@ -83,7 +83,6 @@ enum PreviewData {
                 date: calendar.date(byAdding: .day, value: -2, to: .now) ?? .now,
                 title: "I'm more afraid of wasting time than of failure.",
                 summary: "What worries you most isn't short-term income, but the possibility of looking back and feeling you chose the wrong path.",
-                category: .insight,
                 conversation: [
                     ReflectionTurn(
                         userMessage: "I'm torn between a stable job and continuing to build my own product.",
@@ -99,7 +98,6 @@ enum PreviewData {
                 date: calendar.date(byAdding: .day, value: -19, to: .now) ?? .now,
                 title: "I need market feedback, not more analysis.",
                 summary: "You've revisited your product direction multiple times. What you need now is real-world validation.",
-                category: .insight,
                 conversation: [
                     ReflectionTurn(
                         userMessage: "I keep changing the product direction.",
@@ -107,9 +105,9 @@ enum PreviewData {
                     ),
                 ]
             ),
-            MemoryEntry(date: calendar.date(byAdding: .day, value: -68, to: .now) ?? .now, title: "Freedom matters to me more than stability.", summary: "This theme has come up in different conversations. It seems to be a core value for you.", category: .selfReflection),
-            MemoryEntry(date: calendar.date(byAdding: .day, value: -104, to: .now) ?? .now, title: "I tend to overthink when there's no clear feedback.", summary: "When progress feels slow, you often start questioning the entire direction instead of adjusting the execution.", category: .selfReflection),
-            MemoryEntry(date: calendar.date(byAdding: .day, value: -135, to: .now) ?? .now, title: "I can ask for support before I have everything figured out.", summary: "A candid conversation with someone you trust could help you feel less alone in an uncertain choice.", category: .connection),
+            MemoryEntry(date: calendar.date(byAdding: .day, value: -68, to: .now) ?? .now, title: "Freedom matters to me more than stability.", summary: "This theme has come up in different conversations. It seems to be a core value for you."),
+            MemoryEntry(date: calendar.date(byAdding: .day, value: -104, to: .now) ?? .now, title: "I tend to overthink when there's no clear feedback.", summary: "When progress feels slow, you often start questioning the entire direction instead of adjusting the execution."),
+            MemoryEntry(date: calendar.date(byAdding: .day, value: -135, to: .now) ?? .now, title: "I can ask for support before I have everything figured out.", summary: "A candid conversation with someone you trust could help you feel less alone in an uncertain choice."),
         ]
     }
 
