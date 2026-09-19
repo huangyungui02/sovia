@@ -4,12 +4,6 @@
     "·" : {
 
     },
-    "%lld" : {
-
-    },
-    "%lld / 6" : {
-
-    },
     "•" : {
 
     },
@@ -99,16 +93,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "接纳与承诺"
-          }
-        }
-      }
-    },
-    "Attachment Theory" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "依恋理论"
           }
         }
       }
@@ -239,6 +223,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "通过有启发的问题，陪你找到自己的答案。"
+          }
+        }
+      }
+    },
+    "Attachment Theory" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "依恋理论"
           }
         }
       }
@@ -1484,6 +1478,7 @@
       }
     },
     "These choices are a starting point for your experience with Sovia. You can change your mentor settings anytime." : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
