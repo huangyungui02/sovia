@@ -40,16 +40,14 @@ class DailyReflectionContext(BaseModel):
 
 class MentorConfig(BaseModel):
     styles: list[Literal["warm", "calm", "direct", "candid", "playful"]] = Field(
-        default_factory=lambda: ["warm", "direct", "candid"], max_length=3
+        default_factory=lambda: ["warm", "direct", "candid"]
     )
     approaches: list[Literal["explore", "clarify", "advise", "challenge"]] = Field(
-        default_factory=lambda: ["explore", "challenge"], max_length=2
+        default_factory=lambda: ["explore", "challenge"]
     )
     perspectives: list[Literal[
         "systems_thinking", "stoicism", "existentialism", "behavioral_science", "acceptance_commitment"
-    ]] = Field(
-        default_factory=lambda: ["systems_thinking", "stoicism", "behavioral_science"], max_length=3
-    )
+    ]] = Field(default_factory=lambda: ["systems_thinking", "stoicism", "behavioral_science"])
     version: Literal[1] = 1
 
     @model_validator(mode="after")

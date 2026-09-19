@@ -14,14 +14,9 @@ struct MentorChoiceView: View {
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.secondary)
             }
-            VStack(alignment: .leading, spacing: 10) {
-                Text(dimension.question)
-                    .font(.system(.title, design: .serif).weight(.semibold))
-                    .accessibilityAddTraits(.isHeader)
-                Text(dimension.selectionHint)
-                    .font(.body)
-                    .foregroundStyle(.secondary)
-            }
+            Text(dimension.question)
+                .font(.system(.title, design: .serif).weight(.semibold))
+                .accessibilityAddTraits(.isHeader)
             VStack(spacing: 10) {
                 ForEach(orderedOptions) { option in
                     optionButton(option)
@@ -33,20 +28,17 @@ struct MentorChoiceView: View {
 
     private var orderedOptions: [MentorOption] {
         guard prioritizesSelectedOptions else { return dimension.options }
-        let selected = Set(dimension.selections(in: configuration))
-        return dimension.options.filter { selected.contains($0.id) }
-            + dimension.options.filter { !selected.contains($0.id) }
+        return dimension.optionsPrioritizingSelection(in: configuration)
     }
 
     private func optionButton(_ option: MentorOption) -> some View {
         let selected = dimension.selections(in: configuration)
         let isSelected = selected.contains(option.id)
-        let limitReached = selected.count >= dimension.selectionLimit
         return Button {
             var updated = selected
             if isSelected {
                 updated.removeAll { $0 == option.id }
-            } else if !limitReached {
+            } else {
                 updated.append(option.id)
             }
             dimension.setSelections(updated, in: &configuration)
@@ -55,9 +47,6 @@ struct MentorChoiceView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(option.title).font(.body.weight(.semibold))
                     Text(option.detail).font(.subheadline).foregroundStyle(.secondary)
-                    if let footnote = option.footnote {
-                        Text(footnote).font(.caption).foregroundStyle(.secondary)
-                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
@@ -69,8 +58,6 @@ struct MentorChoiceView: View {
             .contentShape(RoundedRectangle(cornerRadius: 16))
         }
         .buttonStyle(.plain)
-        .disabled(!isSelected && limitReached)
-        .opacity(!isSelected && limitReached ? 0.55 : 1)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityIdentifier("mentor.\(dimension.rawValue).\(option.id)")
     }

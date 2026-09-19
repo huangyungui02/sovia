@@ -53,15 +53,19 @@ class FakeModel:
 
 
 class AppTests(unittest.TestCase):
-    def test_mentor_configuration_enforces_limits_values_and_uniqueness(self) -> None:
+    def test_mentor_configuration_allows_every_option_and_enforces_values_and_uniqueness(self) -> None:
         config = MentorConfig(
-            styles=["warm", "direct", "candid"],
-            approaches=["explore", "challenge"],
-            perspectives=["systems_thinking", "stoicism", "behavioral_science"],
+            styles=["warm", "calm", "direct", "candid", "playful"],
+            approaches=["explore", "clarify", "advise", "challenge"],
+            perspectives=[
+                "systems_thinking", "stoicism", "existentialism", "behavioral_science", "acceptance_commitment"
+            ],
         )
+        self.assertEqual(len(config.styles), 5)
+        self.assertEqual(len(config.approaches), 4)
+        self.assertEqual(len(config.perspectives), 5)
         self.assertEqual(config.version, 1)
         for invalid in (
-            {"styles": ["warm", "calm", "direct", "candid"]},
             {"approaches": ["explore", "explore"]},
             {"perspectives": ["unknown"]},
             {"version": 2},

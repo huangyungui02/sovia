@@ -69,17 +69,6 @@ enum MentorDimension: String, CaseIterable, Identifiable {
         }
     }
 
-    var selectionHint: String {
-        String(localized: "Choose up to \(selectionLimit).")
-    }
-
-    var selectionLimit: Int {
-        switch self {
-        case .style, .perspective: 3
-        case .approach: 2
-        }
-    }
-
     var options: [MentorOption] {
         switch self {
         case .style:
@@ -103,7 +92,7 @@ enum MentorDimension: String, CaseIterable, Identifiable {
                 MentorOption(id: "stoicism", title: String(localized: "Stoicism"), detail: String(localized: "Focus on what you can control, accept what you can't, and choose how to respond.")),
                 MentorOption(id: "existentialism", title: String(localized: "Existentialism"), detail: String(localized: "Explore what truly matters to you and make choices with greater intention.")),
                 MentorOption(id: "behavioral_science", title: String(localized: "Behavioral Science"), detail: String(localized: "Understand what drives your behavior and turn insight into practical change.")),
-                MentorOption(id: "acceptance_commitment", title: String(localized: "Acceptance & Commitment"), detail: String(localized: "Make room for difficult thoughts and feelings while acting on what matters to you."), footnote: String(localized: "Based on Acceptance and Commitment Therapy (ACT).")),
+                MentorOption(id: "acceptance_commitment", title: String(localized: "Acceptance & Commitment"), detail: String(localized: "Make room for difficult thoughts and feelings while acting on what matters to you.")),
             ]
         }
     }
@@ -114,6 +103,15 @@ enum MentorDimension: String, CaseIterable, Identifiable {
         case .approach: configuration.approaches
         case .perspective: configuration.perspectives
         }
+    }
+
+    func optionsPrioritizingSelection(in configuration: MentorConfiguration) -> [MentorOption] {
+        let selectedIDs = selections(in: configuration)
+        let selected = selectedIDs.compactMap { selectedID in
+            options.first { $0.id == selectedID }
+        }
+        let selectedSet = Set(selectedIDs)
+        return selected + options.filter { !selectedSet.contains($0.id) }
     }
 
     func setSelections(_ selections: [String], in configuration: inout MentorConfiguration) {
@@ -129,5 +127,4 @@ struct MentorOption: Identifiable {
     let id: String
     let title: String
     let detail: String
-    var footnote: String? = nil
 }

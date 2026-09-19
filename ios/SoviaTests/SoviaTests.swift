@@ -67,11 +67,72 @@ struct SoviaTests {
         #expect(saved.configuration.perspectives == ["acceptance_commitment"])
     }
 
+    @Test func mentorOptionsStayInSelectionOrderAtTheTop() {
+        let configuration = MentorConfiguration(
+            styles: [],
+            approaches: ["challenge", "explore"],
+            perspectives: [],
+            version: 1
+        )
+
+        let orderedIDs = MentorDimension.approach
+            .optionsPrioritizingSelection(in: configuration)
+            .map(\.id)
+
+        #expect(orderedIDs == ["challenge", "explore", "clarify", "advise"])
+    }
+
     @Test func legacyOnboardingDraftReceivesDefaultMentorConfiguration() throws {
         let data = Data(#"{"step":6,"selections":["","","","","",""],"notes":["","","","","",""],"customHelp":false}"#.utf8)
         let draft = try JSONDecoder().decode(OnboardingDraft.self, from: data)
-        #expect(draft.step == 6)
+        #expect(draft.step == 1)
+        #expect(draft.selections.count == 1)
         #expect(draft.mentor == .defaultConfiguration)
+    }
+
+    @Test func sevenQuestionDraftMigratesToPurposeAndMentorSteps() throws {
+        let data = Data(#"{"step":10,"selections":["life","focus","value","goal","change","challenge","Understand myself and feel heard"],"notes":["","","","","","",""]}"#.utf8)
+        let draft = try JSONDecoder().decode(OnboardingDraft.self, from: data)
+        #expect(draft.step == 4)
+        #expect(draft.selections == [String(localized: "Understand myself better")])
+    }
+
+    @Test func onboardingPurposeUsesTheSixRequestedUniqueOptions() {
+        #expect(OnboardingQuestion.all.count == 1)
+        #expect(OnboardingQuestion.all.count + MentorDimension.allCases.count == 4)
+        let options = OnboardingQuestion(kind: .purpose).options
+        #expect(options.count == 6)
+        #expect(Set(options).count == options.count)
+    }
+
+    @Test func onboardingPurposeOptionsStayInSelectionOrderAtTheTop() throws {
+        var draft = OnboardingDraft()
+        let first = String(localized: "Feel more at peace")
+        let second = String(localized: "Understand myself better")
+        draft.toggleSelection(first)
+        draft.toggleSelection(second)
+
+        #expect(Array(draft.purposeOptionsPrioritizingSelections.prefix(2)) == [first, second])
+
+        let restored = try JSONDecoder().decode(OnboardingDraft.self, from: JSONEncoder().encode(draft))
+        #expect(restored.selections == [first, second])
+        #expect(Array(restored.purposeOptionsPrioritizingSelections.prefix(2)) == [first, second])
+    }
+
+    @MainActor @Test func onboardingPurposeSupportsMultipleSelectionsWithoutWritingToProfile() throws {
+        var draft = OnboardingDraft()
+        draft.toggleSelection(String(localized: "Find direction in life"))
+        draft.toggleSelection(String(localized: "Feel more at peace"))
+        #expect(draft.selections.count == 2)
+        let restored = try JSONDecoder().decode(OnboardingDraft.self, from: JSONEncoder().encode(draft))
+        #expect(restored.selections == draft.selections)
+        let date = Date(timeIntervalSince1970: 1_000)
+        let profile = draft.makeProfile(at: date)
+        #expect(profile.goals.isEmpty)
+        #expect(profile.desiredChanges.isEmpty)
+        #expect(profile.challenges.isEmpty)
+        #expect(profile.onboardingAnswers.isEmpty)
+        #expect(profile.onboardingCompletedAt == date)
     }
 
     @MainActor @Test func actionContextSelectsNearestActiveAndLocalDayEvents() throws {
@@ -126,22 +187,6 @@ struct SoviaTests {
         #expect(context["onboarding_answers"] == nil)
     }
 
-    @MainActor @Test func onboardingPreservesWordsWithoutInferringPersonality() {
-        var draft = OnboardingDraft()
-        draft.notes = ["工作中", "找工作还是创业", "自主与稳定", "建立自己的事业", "有自己的节奏", "想理清方向"]
-        let date = Date(timeIntervalSince1970: 1_000)
-        let profile = draft.makeProfile(at: date)
-        #expect(profile.lifeContext == "工作中")
-        #expect(profile.currentFocus == ["找工作还是创业"])
-        #expect(profile.values == ["自主与稳定"])
-        #expect(profile.goals == ["建立自己的事业"])
-        #expect(profile.desiredChanges == ["有自己的节奏"])
-        #expect(profile.onboardingAnswers[5] == "想理清方向")
-        #expect(profile.onboardingAnswers == draft.notes)
-        #expect(profile.onboardingCompletedAt == date)
-        #expect(profile.patterns.isEmpty && profile.strengths.isEmpty)
-    }
-
     @MainActor @Test func profileCanRemoveFocusAndReviseDesiredChanges() throws {
         let profile = OnboardingDraft().makeProfile()
         profile.currentFocus = ["Old situation", "Stability or freedom?"]
@@ -151,22 +196,7 @@ struct SoviaTests {
         profile.apply(patch)
         #expect(profile.currentFocus.isEmpty)
         #expect(profile.desiredChanges == ["Make room for rest"])
-        #expect(profile.onboardingAnswers == Array(repeating: "", count: 6))
-    }
-
-    @MainActor @Test func uncertainGoalAndHelpIntentDoNotCreateProfileFacts() {
-        var draft = OnboardingDraft()
-        draft.selections[2] = ""
-        draft.selections[3] = String(localized: "I'm not sure yet")
-        draft.selections[5] = "Other"
-        draft.customHelp = true
-        #expect(draft.answer(at: 5).isEmpty)
-        draft.notes[5] = "Listen first"
-        let profile = draft.makeProfile()
-        #expect(profile.currentFocus.isEmpty)
-        #expect(profile.goals.isEmpty)
-        #expect(profile.onboardingAnswers[5] == "Listen first")
-        #expect(profile.values.isEmpty)
+        #expect(profile.onboardingAnswers.isEmpty)
     }
 
     @MainActor @Test func editableProfileSurvivesSaving() throws {
