@@ -31,10 +31,11 @@ struct OnboardingDraft: Codable, Equatable {
     var step = 0
     var selections: [String] = []
     var mentor = MentorConfiguration.defaultConfiguration
-    var version = 2
+    var customizedMentorDimensions: Set<String> = []
+    var version = 3
 
     private enum CodingKeys: String, CodingKey {
-        case step, selections, mentor, version
+        case step, selections, mentor, customizedMentorDimensions, version
     }
 
     init() {}
@@ -67,7 +68,11 @@ struct OnboardingDraft: Codable, Equatable {
             selections = Self.migratedPurpose(legacySelection).map { [$0] } ?? []
         }
         mentor = try container.decodeIfPresent(MentorConfiguration.self, forKey: .mentor) ?? .defaultConfiguration
-        version = 2
+        let validDimensions = Set(MentorDimension.allCases.map(\.rawValue))
+        customizedMentorDimensions = Set(
+            try container.decodeIfPresent([String].self, forKey: .customizedMentorDimensions) ?? []
+        ).intersection(validDimensions)
+        version = 3
     }
 
     private static func migratedPurpose(_ selection: String) -> String? {
@@ -94,6 +99,65 @@ struct OnboardingDraft: Codable, Equatable {
         } else {
             selections.append(selection)
         }
+    }
+
+    mutating func applyRecommendedMentorConfiguration() {
+        guard let primaryPurpose = selections.first,
+              let recommendation = Self.mentorRecommendation(for: primaryPurpose) else { return }
+
+        for dimension in MentorDimension.allCases
+        where !customizedMentorDimensions.contains(dimension.rawValue) {
+            dimension.setSelections(
+                dimension.selections(in: recommendation),
+                in: &mentor
+            )
+        }
+    }
+
+    mutating func markMentorDimensionCustomized(_ dimension: MentorDimension) {
+        customizedMentorDimensions.insert(dimension.rawValue)
+    }
+
+    static func mentorRecommendation(for purpose: String) -> MentorConfiguration? {
+        let styles: [String]
+        let approaches: [String]
+        let perspectives: [String]
+
+        switch purpose {
+        case String(localized: "Understand myself better"):
+            styles = ["warm", "candid"]
+            approaches = ["explore", "clarify"]
+            perspectives = ["existentialism", "behavioral_science", "attachment_theory"]
+        case String(localized: "Find direction in life"):
+            styles = ["calm", "direct"]
+            approaches = ["explore", "advise"]
+            perspectives = ["existentialism", "systems_thinking", "stoicism"]
+        case String(localized: "Make better decisions"):
+            styles = ["direct", "candid"]
+            approaches = ["advise", "challenge"]
+            perspectives = ["systems_thinking", "stoicism", "behavioral_science"]
+        case String(localized: "Work through something difficult"):
+            styles = ["warm", "calm"]
+            approaches = ["explore", "clarify"]
+            perspectives = ["acceptance_commitment", "systems_thinking", "stoicism"]
+        case String(localized: "Feel more at peace"):
+            styles = ["warm", "calm"]
+            approaches = ["clarify", "advise"]
+            perspectives = ["acceptance_commitment", "stoicism"]
+        case String(localized: "Turn insight into action"):
+            styles = ["direct", "candid"]
+            approaches = ["advise", "challenge"]
+            perspectives = ["behavioral_science", "acceptance_commitment", "systems_thinking"]
+        default:
+            return nil
+        }
+
+        return MentorConfiguration(
+            styles: styles,
+            approaches: approaches,
+            perspectives: perspectives,
+            version: 1
+        )
     }
 
     @MainActor
@@ -204,7 +268,13 @@ struct OnboardingView: View {
         let dimension = MentorDimension.allCases[index]
         return MentorChoiceView(
             dimension: dimension,
-            configuration: $draft.mentor,
+            configuration: Binding(
+                get: { draft.mentor },
+                set: { configuration in
+                    draft.mentor = configuration
+                    draft.markMentorDimensionCustomized(dimension)
+                }
+            ),
             showsStepTitle: false,
             prioritizesSelectedOptions: true
         )
@@ -217,7 +287,14 @@ struct OnboardingView: View {
                 Text(saveError).font(.caption).foregroundStyle(.secondary)
             }
             Button {
-                if isLastQuestion { complete() } else { draft.step += 1 }
+                if isLastQuestion {
+                    complete()
+                } else {
+                    if isProfileQuestion {
+                        draft.applyRecommendedMentorConfiguration()
+                    }
+                    draft.step += 1
+                }
             } label: {
                 HStack(spacing: 8) {
                     Image(systemName: "arrow.right")

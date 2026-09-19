@@ -58,13 +58,13 @@ struct SoviaTests {
         container.mainContext.insert(preferences)
         preferences.apply(MentorConfiguration(
             styles: ["calm"], approaches: ["clarify"],
-            perspectives: ["acceptance_commitment"], version: 1
+            perspectives: ["acceptance_commitment", "attachment_theory"], version: 1
         ))
         try container.mainContext.save()
         let saved = try #require(container.mainContext.fetch(FetchDescriptor<MentorPreferences>()).first)
         #expect(saved.configuration.styles == ["calm"])
         #expect(saved.configuration.approaches == ["clarify"])
-        #expect(saved.configuration.perspectives == ["acceptance_commitment"])
+        #expect(saved.configuration.perspectives == ["acceptance_commitment", "attachment_theory"])
     }
 
     @Test func mentorOptionsStayInSelectionOrderAtTheTop() {
@@ -80,6 +80,11 @@ struct SoviaTests {
             .map(\.id)
 
         #expect(orderedIDs == ["challenge", "explore", "clarify", "advise"])
+    }
+
+    @Test func attachmentTheoryIsAvailableAsAPerspective() throws {
+        let option = try #require(MentorDimension.perspective.options.first { $0.id == "attachment_theory" })
+        #expect(option.title == String(localized: "Attachment Theory"))
     }
 
     @Test func legacyOnboardingDraftReceivesDefaultMentorConfiguration() throws {
@@ -117,6 +122,46 @@ struct SoviaTests {
         let restored = try JSONDecoder().decode(OnboardingDraft.self, from: JSONEncoder().encode(draft))
         #expect(restored.selections == [first, second])
         #expect(Array(restored.purposeOptionsPrioritizingSelections.prefix(2)) == [first, second])
+    }
+
+    @Test func onboardingPrimaryPurposeRecommendsMentorDefaults() throws {
+        let expectations: [(String, [String], [String], [String])] = [
+            (String(localized: "Understand myself better"), ["warm", "candid"], ["explore", "clarify"], ["existentialism", "behavioral_science", "attachment_theory"]),
+            (String(localized: "Find direction in life"), ["calm", "direct"], ["explore", "advise"], ["existentialism", "systems_thinking", "stoicism"]),
+            (String(localized: "Make better decisions"), ["direct", "candid"], ["advise", "challenge"], ["systems_thinking", "stoicism", "behavioral_science"]),
+            (String(localized: "Work through something difficult"), ["warm", "calm"], ["explore", "clarify"], ["acceptance_commitment", "systems_thinking", "stoicism"]),
+            (String(localized: "Feel more at peace"), ["warm", "calm"], ["clarify", "advise"], ["acceptance_commitment", "stoicism"]),
+            (String(localized: "Turn insight into action"), ["direct", "candid"], ["advise", "challenge"], ["behavioral_science", "acceptance_commitment", "systems_thinking"]),
+        ]
+
+        for (purpose, styles, approaches, perspectives) in expectations {
+            var draft = OnboardingDraft()
+            draft.toggleSelection(purpose)
+            draft.applyRecommendedMentorConfiguration()
+            #expect(draft.mentor.styles == styles)
+            #expect(draft.mentor.approaches == approaches)
+            #expect(draft.mentor.perspectives == perspectives)
+        }
+    }
+
+    @Test func onboardingRecommendationUsesFirstPurposeAndPreservesCustomizedDimensions() throws {
+        var draft = OnboardingDraft()
+        draft.toggleSelection(String(localized: "Understand myself better"))
+        draft.toggleSelection(String(localized: "Find direction in life"))
+        draft.applyRecommendedMentorConfiguration()
+        #expect(draft.mentor.styles == ["warm", "candid"])
+
+        draft.mentor.styles = ["playful"]
+        draft.markMentorDimensionCustomized(.style)
+        draft.toggleSelection(String(localized: "Understand myself better"))
+        draft.applyRecommendedMentorConfiguration()
+
+        #expect(draft.mentor.styles == ["playful"])
+        #expect(draft.mentor.approaches == ["explore", "advise"])
+        #expect(draft.mentor.perspectives == ["existentialism", "systems_thinking", "stoicism"])
+
+        let restored = try JSONDecoder().decode(OnboardingDraft.self, from: JSONEncoder().encode(draft))
+        #expect(restored.customizedMentorDimensions == [MentorDimension.style.rawValue])
     }
 
     @MainActor @Test func onboardingPurposeSupportsMultipleSelectionsWithoutWritingToProfile() throws {

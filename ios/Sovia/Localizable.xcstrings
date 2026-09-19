@@ -180,6 +180,16 @@
         }
       }
     },
+    "Attachment Theory" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "依恋理论"
+          }
+        }
+      }
+    },
     "Action" : {
       "localizations" : {
         "zh-Hans" : {
@@ -3787,6 +3797,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在把这次反思整理成值得保留的内容……"
+          }
+        }
+      }
+    },
+    "Understand how needs for closeness and safety shape your patterns in relationships." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "理解亲密与安全感的需要如何影响你在关系中的互动模式。"
           }
         }
       }

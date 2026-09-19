@@ -93,6 +93,7 @@ enum MentorDimension: String, CaseIterable, Identifiable {
                 MentorOption(id: "existentialism", title: String(localized: "Existentialism"), detail: String(localized: "Explore what truly matters to you and make choices with greater intention.")),
                 MentorOption(id: "behavioral_science", title: String(localized: "Behavioral Science"), detail: String(localized: "Understand what drives your behavior and turn insight into practical change.")),
                 MentorOption(id: "acceptance_commitment", title: String(localized: "Acceptance & Commitment"), detail: String(localized: "Make room for difficult thoughts and feelings while acting on what matters to you.")),
+                MentorOption(id: "attachment_theory", title: String(localized: "Attachment Theory"), detail: String(localized: "Understand how needs for closeness and safety shape your patterns in relationships.")),
             ]
         }
     }

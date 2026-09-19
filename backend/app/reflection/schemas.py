@@ -46,7 +46,8 @@ class MentorConfig(BaseModel):
         default_factory=lambda: ["explore", "challenge"]
     )
     perspectives: list[Literal[
-        "systems_thinking", "stoicism", "existentialism", "behavioral_science", "acceptance_commitment"
+        "systems_thinking", "stoicism", "existentialism", "behavioral_science", "acceptance_commitment",
+        "attachment_theory"
     ]] = Field(default_factory=lambda: ["systems_thinking", "stoicism", "behavioral_science"])
     version: Literal[1] = 1
 

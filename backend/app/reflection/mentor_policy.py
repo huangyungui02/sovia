@@ -29,6 +29,7 @@ PERSPECTIVE_RULES = {
     "existentialism": "存在主义（Existentialism）：探索什么对用户真正重要，以及用户愿意为自己的选择承担什么责任。",
     "behavioral_science": "行为科学（Behavioral Science）：关注环境、触发因素、习惯和行为摩擦，把洞见转化为现实可行的改变。",
     "acceptance_commitment": "接纳与承诺疗法（Acceptance and Commitment Therapy, ACT）：允许困难的想法和感受存在，同时澄清重要之事并支持与价值一致的行动；不要把对话包装成诊断或治疗。",
+    "attachment_theory": "依恋理论（Attachment Theory）：留意亲密关系中对安全、靠近与自主的需要，以及反复出现的依恋模式；把依恋风格当作理解关系的视角，而不是给用户或他人贴固定标签。",
 }
 
 

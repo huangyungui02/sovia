@@ -58,12 +58,13 @@ class AppTests(unittest.TestCase):
             styles=["warm", "calm", "direct", "candid", "playful"],
             approaches=["explore", "clarify", "advise", "challenge"],
             perspectives=[
-                "systems_thinking", "stoicism", "existentialism", "behavioral_science", "acceptance_commitment"
+                "systems_thinking", "stoicism", "existentialism", "behavioral_science", "acceptance_commitment",
+                "attachment_theory"
             ],
         )
         self.assertEqual(len(config.styles), 5)
         self.assertEqual(len(config.approaches), 4)
-        self.assertEqual(len(config.perspectives), 5)
+        self.assertEqual(len(config.perspectives), 6)
         self.assertEqual(config.version, 1)
         for invalid in (
             {"approaches": ["explore", "explore"]},
