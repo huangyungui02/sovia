@@ -1477,17 +1477,6 @@
         }
       }
     },
-    "These choices are a starting point for your experience with Sovia. You can change your mentor settings anytime." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "这些选择只是起点，你可以随时调整 Sovia 的导师设置。"
-          }
-        }
-      }
-    },
     "Things you have decided to pursue over the long term." : {
       "localizations" : {
         "zh-Hans" : {
