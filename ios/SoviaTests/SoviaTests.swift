@@ -13,6 +13,24 @@ import Testing
 
 struct SoviaTests {
 
+    @Test func actionDueDateUsesTheEndOfTheSelectedLocalDay() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "Asia/Shanghai"))
+        let selectedDay = try #require(calendar.date(from: DateComponents(
+            year: 2026, month: 9, day: 20, hour: 6
+        )))
+
+        let dueDate = ActionItem.endOfDay(containing: selectedDay, calendar: calendar)
+        let components = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: dueDate)
+
+        #expect(components.year == 2026)
+        #expect(components.month == 9)
+        #expect(components.day == 20)
+        #expect(components.hour == 23)
+        #expect(components.minute == 59)
+        #expect(components.second == 59)
+    }
+
     @Test func sessionSummaryDecodesWithOnlyMemoryContent() throws {
         let data = Data(#"{"memory":{"title":"I value agency","summary":"Agency matters."},"actions":[],"profile_patch":{}}"#.utf8)
         let summary = try JSONDecoder().decode(SessionSummary.self, from: data)

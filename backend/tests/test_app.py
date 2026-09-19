@@ -232,6 +232,10 @@ class AppTests(unittest.TestCase):
         self.assertEqual(set(MemoryDraft.model_fields), {"title", "summary"})
         self.assertEqual(set(MemoryContext.model_fields), {"title", "summary", "date"})
 
+    def test_suggested_action_requires_an_explicit_deadline(self) -> None:
+        with self.assertRaises(ValueError):
+            SuggestedAction(title="Take the next step")
+
     def test_turn_counter_is_not_capped_at_six(self) -> None:
         thread_id = str(uuid4())
         with patch("app.reflection.model.get_model", return_value=FakeModel()):

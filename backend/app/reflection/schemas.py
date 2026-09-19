@@ -70,7 +70,11 @@ class ProfilePatch(BaseModel):
 
 class SuggestedAction(BaseModel):
     title: str = Field(description="A specific, achievable next step")
-    due_in_days: int = Field(default=7, ge=0, le=365)
+    due_in_days: int = Field(
+        ge=0,
+        le=365,
+        description="Local calendar days from today to the intended deadline, based on the user's timing or the action's natural cadence",
+    )
 
 
 class MemoryDraft(BaseModel):

@@ -33,13 +33,18 @@ final class ActionItem {
         let hasValidCancellation = isAbandoned && !trimmedReason.isEmpty
         let isValidCompletion = isComplete && !hasValidCancellation
         self.title = title
-        self.dueDate = dueDate
+        self.dueDate = Self.endOfDay(containing: dueDate)
         self.isComplete = isValidCompletion
         self.isCancelled = hasValidCancellation
         self.cancellationReason = hasValidCancellation ? trimmedReason : ""
         self.completedAt = isValidCompletion ? (completedAt ?? createdAt) : nil
         self.abandonedAt = hasValidCancellation ? (abandonedAt ?? createdAt) : nil
         self.createdAt = createdAt
+    }
+
+    static func endOfDay(containing date: Date, calendar: Calendar = .current) -> Date {
+        guard let interval = calendar.dateInterval(of: .day, for: date) else { return date }
+        return interval.end.addingTimeInterval(-1)
     }
 
     func status(at date: Date = .now) -> ActionStatus {

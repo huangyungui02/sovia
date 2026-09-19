@@ -468,7 +468,7 @@ private struct ActionDetailView: View {
         let previousTitle = item.title
         let previousDueDate = item.dueDate
         item.title = trimmedTitle
-        item.dueDate = dueDate
+        item.dueDate = ActionItem.endOfDay(containing: dueDate)
 
         do {
             try modelContext.save()

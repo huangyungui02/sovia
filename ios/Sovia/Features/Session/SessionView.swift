@@ -663,7 +663,8 @@ private struct ActionConfirmationView: View {
 
     private func addSelectedActions() {
         for action in selectedActions {
-            let dueDate = Calendar.current.date(byAdding: .day, value: action.dueInDays, to: .now) ?? .now
+            let targetDay = Calendar.current.date(byAdding: .day, value: action.dueInDays, to: .now) ?? .now
+            let dueDate = ActionItem.endOfDay(containing: targetDay)
             modelContext.insert(
                 ActionItem(
                     title: action.title,
