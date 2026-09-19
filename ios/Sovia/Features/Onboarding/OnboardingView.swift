@@ -1,20 +1,12 @@
 import SwiftData
 import SwiftUI
 
-enum OnboardingQuestionKind: Int, CaseIterable {
-    case purpose
-}
-
-struct OnboardingQuestion {
-    let kind: OnboardingQuestionKind
-
-    static let all = OnboardingQuestionKind.allCases.map(Self.init)
-
-    var title: String {
+enum OnboardingPurpose {
+    static var title: String {
         String(localized: "What would you like Sovia to help you with?")
     }
 
-    var options: [String] {
+    static var options: [String] {
         let values: [String.LocalizationValue] = [
             "Understand myself better",
             "Find direction in life",
@@ -32,62 +24,9 @@ struct OnboardingDraft: Codable, Equatable {
     var selections: [String] = []
     var mentor = MentorConfiguration.defaultConfiguration
     var customizedMentorDimensions: Set<String> = []
-    var version = 3
-
-    private enum CodingKeys: String, CodingKey {
-        case step, selections, mentor, customizedMentorDimensions, version
-    }
-
-    init() {}
-
-    init(from decoder: Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-        let savedSelections = try container.decodeIfPresent([String].self, forKey: .selections) ?? []
-        let savedStep = try container.decodeIfPresent(Int.self, forKey: .step) ?? 0
-        let savedVersion = try container.decodeIfPresent(Int.self, forKey: .version) ?? 1
-        let validOptions = OnboardingQuestion(kind: .purpose).options
-
-        if savedVersion >= 2 {
-            selections = savedSelections.filter { validOptions.contains($0) }
-            step = savedStep
-        } else {
-            let legacySelection: String
-            if savedSelections.count >= 7 {
-                legacySelection = savedSelections[6]
-                step = savedStep <= 6 ? 0 : savedStep - 6
-            } else if savedSelections.count == 6 {
-                legacySelection = savedSelections[5]
-                step = savedStep <= 5 ? 0 : savedStep - 5
-            } else if savedSelections.count == 4 {
-                legacySelection = savedSelections[3]
-                step = savedStep <= 3 ? 0 : savedStep - 3
-            } else {
-                legacySelection = savedSelections.first ?? ""
-                step = savedStep
-            }
-            selections = Self.migratedPurpose(legacySelection).map { [$0] } ?? []
-        }
-        mentor = try container.decodeIfPresent(MentorConfiguration.self, forKey: .mentor) ?? .defaultConfiguration
-        let validDimensions = Set(MentorDimension.allCases.map(\.rawValue))
-        customizedMentorDimensions = Set(
-            try container.decodeIfPresent([String].self, forKey: .customizedMentorDimensions) ?? []
-        ).intersection(validDimensions)
-        version = 3
-    }
-
-    private static func migratedPurpose(_ selection: String) -> String? {
-        let mapping: [String: String] = [
-            String(localized: "Understand myself and feel heard"): String(localized: "Understand myself better"),
-            String(localized: "Find direction and priorities"): String(localized: "Find direction in life"),
-            String(localized: "Make a decision"): String(localized: "Make better decisions"),
-            String(localized: "Work through emotions or relationships"): String(localized: "Work through something difficult"),
-            String(localized: "Turn insight into action"): String(localized: "Turn insight into action"),
-        ]
-        return mapping[selection]
-    }
 
     var purposeOptionsPrioritizingSelections: [String] {
-        let options = OnboardingQuestion(kind: .purpose).options
+        let options = OnboardingPurpose.options
         let selected = Set(selections)
         return selections.filter { options.contains($0) }
             + options.filter { !selected.contains($0) }
@@ -166,10 +105,6 @@ struct OnboardingDraft: Codable, Equatable {
         profile.onboardingCompletedAt = date
         return profile
     }
-
-    func makeMentorPreferences() -> MentorPreferences {
-        MentorPreferences(configuration: mentor)
-    }
 }
 
 struct OnboardingView: View {
@@ -179,12 +114,11 @@ struct OnboardingView: View {
     @State private var saveError: String?
     let onComplete: () -> Void
 
-    private let profileQuestionCount = OnboardingQuestion.all.count
-    private var totalSteps: Int { profileQuestionCount + MentorDimension.allCases.count }
+    private var totalSteps: Int { 1 + MentorDimension.allCases.count }
     private var isLastQuestion: Bool { draft.step == totalSteps - 1 }
-    private var isProfileQuestion: Bool { draft.step < profileQuestionCount }
+    private var isPurposeQuestion: Bool { draft.step == 0 }
     private var canContinue: Bool {
-        !isProfileQuestion || !draft.selections.isEmpty
+        !isPurposeQuestion || !draft.selections.isEmpty
     }
 
     var body: some View {
@@ -193,8 +127,8 @@ struct OnboardingView: View {
                 VStack(alignment: .leading, spacing: 28) {
                     ProgressView(value: Double(min(draft.step + 1, totalSteps)), total: Double(totalSteps))
                         .accessibilityLabel("Onboarding progress")
-                    if isProfileQuestion {
-                        question
+                    if isPurposeQuestion {
+                        purposeQuestion
                     } else {
                         mentorQuestion
                     }
@@ -231,12 +165,11 @@ struct OnboardingView: View {
         }
     }
 
-    private var question: some View {
-        let question = OnboardingQuestion.all[draft.step]
+    private var purposeQuestion: some View {
         let selected = Set(draft.selections)
         let orderedOptions = draft.purposeOptionsPrioritizingSelections
         return VStack(alignment: .leading, spacing: 24) {
-            Text(question.title)
+            Text(OnboardingPurpose.title)
                 .font(.system(.title, design: .serif).weight(.semibold))
                 .accessibilityAddTraits(.isHeader)
             VStack(spacing: 10) {
@@ -264,7 +197,7 @@ struct OnboardingView: View {
     }
 
     private var mentorQuestion: some View {
-        let index = draft.step - profileQuestionCount
+        let index = draft.step - 1
         let dimension = MentorDimension.allCases[index]
         return MentorChoiceView(
             dimension: dimension,
@@ -290,7 +223,7 @@ struct OnboardingView: View {
                 if isLastQuestion {
                     complete()
                 } else {
-                    if isProfileQuestion {
+                    if isPurposeQuestion {
                         draft.applyRecommendedMentorConfiguration()
                     }
                     draft.step += 1
@@ -315,7 +248,7 @@ struct OnboardingView: View {
 
     private func complete() {
         let profile = draft.makeProfile()
-        let mentorPreferences = draft.makeMentorPreferences()
+        let mentorPreferences = MentorPreferences(configuration: draft.mentor)
         modelContext.insert(profile)
         modelContext.insert(mentorPreferences)
         do {
@@ -325,7 +258,7 @@ struct OnboardingView: View {
         } catch {
             modelContext.delete(profile)
             modelContext.delete(mentorPreferences)
-            saveError = String(localized: "Your starting point couldn't be saved. Please try again.")
+            saveError = String(localized: "Your Sovia setup couldn't be saved. Please try again.")
         }
     }
 }

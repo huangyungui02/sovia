@@ -87,25 +87,9 @@ struct SoviaTests {
         #expect(option.title == String(localized: "Attachment Theory"))
     }
 
-    @Test func legacyOnboardingDraftReceivesDefaultMentorConfiguration() throws {
-        let data = Data(#"{"step":6,"selections":["","","","","",""],"notes":["","","","","",""],"customHelp":false}"#.utf8)
-        let draft = try JSONDecoder().decode(OnboardingDraft.self, from: data)
-        #expect(draft.step == 1)
-        #expect(draft.selections.count == 1)
-        #expect(draft.mentor == .defaultConfiguration)
-    }
-
-    @Test func sevenQuestionDraftMigratesToPurposeAndMentorSteps() throws {
-        let data = Data(#"{"step":10,"selections":["life","focus","value","goal","change","challenge","Understand myself and feel heard"],"notes":["","","","","","",""]}"#.utf8)
-        let draft = try JSONDecoder().decode(OnboardingDraft.self, from: data)
-        #expect(draft.step == 4)
-        #expect(draft.selections == [String(localized: "Understand myself better")])
-    }
-
     @Test func onboardingPurposeUsesTheSixRequestedUniqueOptions() {
-        #expect(OnboardingQuestion.all.count == 1)
-        #expect(OnboardingQuestion.all.count + MentorDimension.allCases.count == 4)
-        let options = OnboardingQuestion(kind: .purpose).options
+        #expect(1 + MentorDimension.allCases.count == 4)
+        let options = OnboardingPurpose.options
         #expect(options.count == 6)
         #expect(Set(options).count == options.count)
     }

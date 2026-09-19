@@ -13,17 +13,6 @@
     "•" : {
 
     },
-    "A decision" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "一个决定"
-          }
-        }
-      }
-    },
     "A decision or major change" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -64,17 +53,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "一个值得停下来思考的问题"
-          }
-        }
-      }
-    },
-    "A relationship" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "一段关系"
           }
         }
       }
@@ -490,17 +468,6 @@
         }
       }
     },
-    "Build something of my own" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "建立自己的事业或作品"
-          }
-        }
-      }
-    },
     "Building or running something of my own" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -682,17 +649,6 @@
         }
       }
     },
-    "Choose something important to you. Add what it means to you." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "选择对你重要的内容，也可以补充它对你的意义。"
-          }
-        }
-      }
-    },
     "Choose the area taking up the most space in your mind right now." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -733,17 +689,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "选择此刻对你最重要的一项价值。"
-          }
-        }
-      }
-    },
-    "Choose what feels closest. You can add a little context in your own words." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "选一个最接近的，也可以用自己的话补充一些背景。"
           }
         }
       }
@@ -796,28 +741,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "表达清楚、直接，直奔重点。"
-          }
-        }
-      }
-    },
-    "Close relationships" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "亲密关系"
-          }
-        }
-      }
-    },
-    "Closer relationships" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "更亲近的关系"
           }
         }
       }
@@ -945,17 +868,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "继续"
-          }
-        }
-      }
-    },
-    "Continue my education" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "继续深造"
           }
         }
       }
@@ -1218,17 +1130,6 @@
         }
       }
     },
-    "Develop my career" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "发展事业"
-          }
-        }
-      }
-    },
     "Develop my skills or leadership" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1429,17 +1330,6 @@
         }
       }
     },
-    "Feeling less stuck" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "不再那么停滞"
-          }
-        }
-      }
-    },
     "Feeling stuck" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1447,38 +1337,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "感觉卡住了"
-          }
-        }
-      }
-    },
-    "Figuring things out" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "还在摸索"
-          }
-        }
-      }
-    },
-    "Find direction" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "找到方向"
-          }
-        }
-      }
-    },
-    "Find direction and priorities" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "找到方向和优先级"
           }
         }
       }
@@ -1885,17 +1743,6 @@
         }
       }
     },
-    "I'm not sure yet" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "还不确定"
-          }
-        }
-      }
-    },
     "Identify the next useful question" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1914,17 +1761,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "明确什么最重要"
-          }
-        }
-      }
-    },
-    "If the next few months went well, what would be different?" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "如果接下来的几个月真的变好了，你希望有什么不同？"
           }
         }
       }
@@ -1993,17 +1829,6 @@
         }
       }
     },
-    "In transition" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "处于转变期"
-          }
-        }
-      }
-    },
     "In transition, taking a break, or figuring things out" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -2021,39 +1846,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "内在矛盾"
-          }
-        }
-      }
-    },
-    "Invest in my relationships" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "长期经营重要关系"
-          }
-        }
-      }
-    },
-    "Is there a long-term goal you have decided to pursue?" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你是否有已经决定追求的长期目标？"
-          }
-        }
-      }
-    },
-    "It could be a decision, a relationship, work, your future — or something harder to name." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "可以是一个决定、一段关系、工作、未来，也可以是暂时说不清的事情。"
           }
         }
       }
@@ -2078,17 +1870,6 @@
         }
       }
     },
-    "Just think" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "有个空间想一想"
-          }
-        }
-      }
-    },
     "Lasting constraints and difficulties that affect your choices or progress." : {
       "localizations" : {
         "zh-Hans" : {
@@ -2106,17 +1887,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "学习或重新接受培训"
-          }
-        }
-      }
-    },
-    "Learning and growth" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "学习与成长"
           }
         }
       }
@@ -2167,27 +1937,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "长期目标"
-          }
-        }
-      }
-    },
-    "Make a change" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "做出改变"
-          }
-        }
-      }
-    },
-    "Make a decision" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "想清楚一个决定"
           }
         }
       }
@@ -2266,17 +2015,6 @@
         }
       }
     },
-    "Meaningful work" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "有意义的工作"
-          }
-        }
-      }
-    },
     "Meaningful work and contribution" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -2284,16 +2022,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "有意义的工作与贡献"
-          }
-        }
-      }
-    },
-    "Meet your mentor" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "认识你的导师"
           }
         }
       }
@@ -2361,17 +2089,6 @@
         }
       }
     },
-    "More clarity" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "更清楚自己的想法"
-          }
-        }
-      }
-    },
     "More clarity and direction" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -2401,17 +2118,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "更多休息和属于自己的空间"
-          }
-        }
-      }
-    },
-    "More room for myself" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "给自己更多空间"
           }
         }
       }
@@ -2456,17 +2162,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "现实条件或资源有限"
-          }
-        }
-      }
-    },
-    "My future" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "我的未来"
           }
         }
       }
@@ -2596,32 +2291,12 @@
         }
       }
     },
-    "No preference" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "未设置"
-          }
-        }
-      }
-    },
     "No reflection recorded for this day." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "这一天还没有反思记录。"
-          }
-        }
-      }
-    },
-    "Not answered yet" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "暂未回答"
           }
         }
       }
@@ -2721,17 +2396,6 @@
         }
       }
     },
-    "Only include something you've decided to pursue. It's okay not to have a goal yet." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "只填写你已经决定投入的目标。暂时没有目标也没关系。"
-          }
-        }
-      }
-    },
     "Only save what feels true to you. Your profile stays unchanged unless you choose to update it." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -2749,28 +2413,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "打开设置"
-          }
-        }
-      }
-    },
-    "Or use your own words…" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "也可以用自己的话补充…"
-          }
-        }
-      }
-    },
-    "Other" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "其他"
           }
         }
       }
@@ -2887,17 +2529,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "个人档案已更新"
-          }
-        }
-      }
-    },
-    "Progress on something meaningful" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在有意义的事情上有所进展"
           }
         }
       }
@@ -3114,16 +2745,6 @@
         }
       }
     },
-    "Save my starting point" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "完成设置"
-          }
-        }
-      }
-    },
     "Save to my profile" : {
       "localizations" : {
         "zh-Hans" : {
@@ -3265,17 +2886,6 @@
         }
       }
     },
-    "Shape how Sovia talks with you, helps you, and thinks through things with you." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "塑造 Sovia 与你交谈、帮助你并与你共同思考的方式。"
-          }
-        }
-      }
-    },
     "Slow down and sort through my thoughts" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3283,17 +2893,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "慢下来，梳理我的想法"
-          }
-        }
-      }
-    },
-    "Something harder to name" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "暂时说不清的事"
           }
         }
       }
@@ -3347,17 +2946,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "语音识别已停止。可以重试，或修改下方文字。"
-          }
-        }
-      }
-    },
-    "Stability" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "稳定"
           }
         }
       }
@@ -3467,17 +3055,6 @@
         }
       }
     },
-    "Studying" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在读书"
-          }
-        }
-      }
-    },
     "Studying or training" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3536,17 +3113,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "系统思维"
-          }
-        }
-      }
-    },
-    "Taking a break" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "暂时休息"
           }
         }
       }
@@ -3613,27 +3179,6 @@
         }
       }
     },
-    "These are starting points, not rigid rules. Sovia will use them to shape how it talks with you, helps you, and approaches your questions." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "这些只是起点，并非一成不变的规则。Sovia 会据此调整与你交流、协助你和思考问题的方式。"
-          }
-        }
-      }
-    },
-    "These are your words, a starting point for understanding you. You can edit your profile as things change." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "这些是你自己的表达，也是 Sovia 了解你的起点。随着想法和处境变化，你随时可以修改档案。"
-          }
-        }
-      }
-    },
     "These choices are a starting point for your experience with Sovia. You can change your mentor settings anytime." : {
       "localizations" : {
         "zh-Hans" : {
@@ -3687,34 +3232,12 @@
         }
       }
     },
-    "Think less about what you “should” do — and more about what you'd actually like to change." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "少想一些你“应该”做什么，多想一些你真正希望改变什么。"
-          }
-        }
-      }
-    },
     "Thinking with you" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在和你一起思考"
-          }
-        }
-      }
-    },
-    "This is a starting point. You can change it whenever you need." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "这是一个起点，你随时可以改变方向。"
           }
         }
       }
@@ -3807,27 +3330,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "理解亲密与安全感的需要如何影响你在关系中的互动模式。"
-          }
-        }
-      }
-    },
-    "Understand myself" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "理解自己"
-          }
-        }
-      }
-    },
-    "Understand myself and feel heard" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "理解自己，并被倾听"
           }
         }
       }
@@ -4046,17 +3548,6 @@
         }
       }
     },
-    "What matters most to you?" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你最在乎什么？"
-          }
-        }
-      }
-    },
     "What matters to me" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -4131,17 +3622,6 @@
         }
       }
     },
-    "What would you like Sovia to help you with right now?" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "现在，你最希望 Sovia 帮你做什么？"
-          }
-        }
-      }
-    },
     "What would you like Sovia to help you with?" : {
       "localizations" : {
         "zh-Hans" : {
@@ -4152,34 +3632,12 @@
         }
       }
     },
-    "What's been on your mind the most lately?" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最近，什么事情最占据你的思绪？"
-          }
-        }
-      }
-    },
     "What's on your mind?" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "此刻，你在想什么？"
-          }
-        }
-      }
-    },
-    "Where are you in life right now?" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你现在处于怎样的人生阶段？"
           }
         }
       }
@@ -4259,27 +3717,6 @@
         }
       }
     },
-    "Work or studying" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "工作或学业"
-          }
-        }
-      }
-    },
-    "Work through emotions or relationships" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "梳理情绪或关系"
-          }
-        }
-      }
-    },
     "Work through something difficult" : {
       "localizations" : {
         "zh-Hans" : {
@@ -4297,17 +3734,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "工作、学习或事业"
-          }
-        }
-      }
-    },
-    "Working" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在工作"
           }
         }
       }
@@ -4449,22 +3875,12 @@
         }
       }
     },
-    "Your starting point" : {
+    "Your Sovia setup couldn't be saved. Please try again." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的起点"
-          }
-        }
-      }
-    },
-    "Your starting point couldn't be saved. Please try again." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "暂时无法保存设置，请再试一次。"
+            "value" : "暂时无法保存 Sovia 设置，请再试一次。"
           }
         }
       }
