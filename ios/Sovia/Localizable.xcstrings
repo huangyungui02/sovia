@@ -10,6 +10,9 @@
     "%lld / 6" : {
 
     },
+    "%lld / %lld" : {
+
+    },
     "•" : {
 
     },
@@ -2933,6 +2936,141 @@
           }
         }
       }
+    },
+    "Acceptance & Commitment" : {
+      "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "接纳与承诺" } } }
+    },
+    "Advise" : {
+      "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "建议" } } }
+    },
+    "Approach" : {
+      "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "方式" } } }
+    },
+    "Ask thoughtful questions that help you discover your own answers." : {
+      "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "提出值得思考的问题，帮助你找到自己的答案。" } } }
+    },
+    "Based on Acceptance and Commitment Therapy (ACT)." : {
+      "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "基于接纳与承诺疗法（ACT）。" } } }
+    },
+    "Behavioral Science" : {
+      "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "行为科学" } } }
+    },
+    "Calm" : {
+      "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "沉稳" } } }
+    },
+    "Candid" : {
+      "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "坦率" } } }
+    },
+    "Challenge" : {
+      "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "挑战" } } }
+    },
+    "Choose up to %lld." : {
+      "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "最多选择 %lld 项。" } } }
+    },
+    "Clarify" : {
+      "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "澄清" } } }
+    },
+    "Clear, straightforward, and to the point." : {
+      "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "清晰、直接、切中重点。" } } }
+    },
+    "Customize Sovia" : {
+      "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "定制 Sovia" } } }
+    },
+    "Create your mentor" : {
+      "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "创建你的导师" } } }
+    },
+    "Direct" : {
+      "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "直接" } } }
+    },
+    "Existentialism" : {
+      "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "存在主义" } } }
+    },
+    "Explore" : {
+      "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "探索" } } }
+    },
+    "Explore what truly matters to you and make choices with greater intention." : {
+      "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "探索什么对你真正重要，更有意识地作出选择。" } } }
+    },
+    "Focus on what you can control, accept what you can't, and choose how to respond." : {
+      "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "专注于你能控制的，接纳无法控制的，并选择如何回应。" } } }
+    },
+    "Grounded, patient, and steady." : {
+      "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "踏实、耐心、稳定。" } } }
+    },
+    "Help you untangle your thoughts and see things more clearly." : {
+      "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "帮你理清思绪，更清楚地看见问题。" } } }
+    },
+    "Honest, even when the truth may be uncomfortable." : {
+      "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "诚实面对，即使真相可能令人不适。" } } }
+    },
+    "How should Sovia feel?" : {
+      "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "你希望 Sovia 给你怎样的感受？" } } }
+    },
+    "How should Sovia help you?" : {
+      "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "你希望 Sovia 如何帮助你？" } } }
+    },
+    "Light, lively, and comfortable using humor." : {
+      "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "轻松、有活力，也可以自然地使用幽默。" } } }
+    },
+    "Make room for difficult thoughts and feelings while acting on what matters to you." : {
+      "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "容纳困难的想法和感受，同时为重要之事采取行动。" } } }
+    },
+    "Meet your mentor" : {
+      "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "认识你的导师" } } }
+    },
+    "No preference" : {
+      "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "暂无偏好" } } }
+    },
+    "Offer perspectives, recommendations, and concrete next steps." : {
+      "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "提供观点、建议和具体的下一步。" } } }
+    },
+    "Perspective" : {
+      "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "视角" } } }
+    },
+    "Playful" : {
+      "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "轻松" } } }
+    },
+    "Question your assumptions and point out what you may be missing." : {
+      "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "质疑你的假设，指出你可能忽略的部分。" } } }
+    },
+    "See patterns, connections, root causes, and the bigger picture." : {
+      "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "看见模式、联系、根本原因和更大的全貌。" } } }
+    },
+    "Shape how Sovia talks with you, helps you, and thinks through things with you." : {
+      "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "塑造 Sovia 与你交谈、帮助你并与你共同思考的方式。" } } }
+    },
+    "Stoicism" : {
+      "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "斯多葛主义" } } }
+    },
+    "Style" : {
+      "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "风格" } } }
+    },
+    "Supportive, empathetic, and encouraging." : {
+      "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "支持、共情，并给予鼓励。" } } }
+    },
+    "Systems Thinking" : {
+      "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "系统思维" } } }
+    },
+    "These are starting points, not rigid rules. Sovia will use them to shape how it talks with you, helps you, and approaches your questions." : {
+      "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "这些是起点，而不是僵硬的规则。Sovia 会据此调整与你交谈、帮助你和理解问题的方式。" } } }
+    },
+    "Understand what drives your behavior and turn insight into practical change." : {
+      "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "理解行为背后的驱动力，把洞见转化为实际改变。" } } }
+    },
+    "Warm" : {
+      "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "温暖" } } }
+    },
+    "What perspectives should Sovia think with?" : {
+      "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "你希望 Sovia 从哪些视角思考？" } } }
+    },
+    "You can change these anytime." : {
+      "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "你可以随时修改。" } } }
+    },
+    "Your Mentor" : {
+      "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "你的导师" } } }
+    },
+    "Your mentor settings couldn't be saved. Please try again." : {
+      "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "暂时无法保存导师设置，请重试。" } } }
     }
   },
   "version" : "1.0"

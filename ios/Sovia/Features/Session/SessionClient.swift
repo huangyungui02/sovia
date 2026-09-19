@@ -27,6 +27,7 @@ struct SessionClient: Sendable {
         threadID: UUID,
         message: String,
         profile: SessionProfileContext?,
+        mentor: SessionMentorContext,
         actions: [SessionActionContext],
         memories: [SessionMemoryContext],
         dailyReflection: SessionDailyReflectionContext? = nil,
@@ -44,7 +45,7 @@ struct SessionClient: Sendable {
                     request.httpMethod = "POST"
                     request.setValue("application/json", forHTTPHeaderField: "Content-Type")
                     request.httpBody = try JSONEncoder().encode(
-                        MessageRequest(message: message, profile: profile, actions: actions, memories: memories, dailyReflection: dailyReflection, onboarding: onboarding)
+                        MessageRequest(message: message, profile: profile, mentor: mentor, actions: actions, memories: memories, dailyReflection: dailyReflection, onboarding: onboarding)
                     )
 
                     let (bytes, response) = try await session.bytes(for: request)
@@ -99,6 +100,7 @@ struct SessionClient: Sendable {
 private struct MessageRequest: Encodable {
     let message: String
     let profile: SessionProfileContext?
+    let mentor: SessionMentorContext
     let actions: [SessionActionContext]
     let memories: [SessionMemoryContext]
     let dailyReflection: SessionDailyReflectionContext?

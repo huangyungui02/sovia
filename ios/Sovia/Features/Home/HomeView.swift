@@ -13,6 +13,7 @@ struct HomeView: View {
     @State private var selectedSession: HomeSession?
     @State private var inputMode: ReflectionInputMode?
     @State private var selectedDate = Calendar.current.startOfDay(for: Date.now)
+    @State private var showsMentorSettings = false
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 60)) { timeline in
@@ -41,6 +42,20 @@ struct HomeView: View {
         .safeAreaInset(edge: .bottom) { reflectionActions }
         .navigationTitle("Sovia")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    showsMentorSettings = true
+                } label: {
+                    Image(systemName: "camera.filters")
+                }
+                .accessibilityLabel("Customize Sovia")
+                .accessibilityIdentifier("home.mentorSettings")
+            }
+        }
+        .sheet(isPresented: $showsMentorSettings) {
+            MentorSettingsView()
+        }
         .sheet(item: $inputMode, onDismiss: {
             if !submittedPrompt.isEmpty {
                 selectedSession = .freeform(submittedPrompt)

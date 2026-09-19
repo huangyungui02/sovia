@@ -1,6 +1,6 @@
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from .profile_policy import PROFILE_FIELDS
 
@@ -38,9 +38,33 @@ class DailyReflectionContext(BaseModel):
     started_at: str
 
 
+class MentorConfig(BaseModel):
+    styles: list[Literal["warm", "calm", "direct", "candid", "playful"]] = Field(
+        default_factory=lambda: ["warm", "direct", "candid"], max_length=3
+    )
+    approaches: list[Literal["explore", "clarify", "advise", "challenge"]] = Field(
+        default_factory=lambda: ["explore", "challenge"], max_length=2
+    )
+    perspectives: list[Literal[
+        "systems_thinking", "stoicism", "existentialism", "behavioral_science", "acceptance_commitment"
+    ]] = Field(
+        default_factory=lambda: ["systems_thinking", "stoicism", "behavioral_science"], max_length=3
+    )
+    version: Literal[1] = 1
+
+    @model_validator(mode="after")
+    def selections_are_unique(self):
+        for field in ("styles", "approaches", "perspectives"):
+            values = getattr(self, field)
+            if len(values) != len(set(values)):
+                raise ValueError(f"{field} must not contain duplicates")
+        return self
+
+
 class MessageRequest(BaseModel):
     message: str = Field(min_length=1, max_length=8_000)
     profile: ProfileContext | None = None
+    mentor: MentorConfig | None = None
     actions: list[ActionContext] | None = None
     memories: list[MemoryContext] | None = Field(default=None, max_length=5)
     daily_reflection: DailyReflectionContext | None = None

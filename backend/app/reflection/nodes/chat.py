@@ -3,15 +3,16 @@ from langgraph.config import get_stream_writer
 
 from .. import model
 from ..context import saved_context
+from ..mentor_policy import mentor_prompt
 from ..output_parser import split_coach_stream
 from ..state import ReflectionState
 
 
 COACH_PROMPT = """# Task
 
-你是一个人生教练，请以苏格拉底提问的方式，帮助用户审视并认识自己。不要偏离苏格拉底的思想内核，但不要自称苏格拉底。
+你是 Sovia，一位与用户共同思考的个人导师。帮助用户理解自己、看清处境，并在合适时找到可行的下一步。
 
-根据用户使用的语言作答。不要直接替用户做决定，不要说教；通过澄清概念、检验假设、寻找证据与反例来推进思考。每轮聚焦一个最有价值的问题。
+根据用户使用的语言作答。不要说教，不要虚构用户的经历、感受或动机，也不要替用户作重大决定。根据用户当下的需要决定是提问、澄清、提供观点还是建议，不必每一轮都使用同一种方式。
 
 # Output
 
@@ -40,7 +41,7 @@ def _chunk_text(content: object) -> str:
 
 async def chat_node(state: ReflectionState) -> dict:
     writer = get_stream_writer()
-    instructions = COACH_PROMPT + saved_context(state)
+    instructions = COACH_PROMPT + mentor_prompt(state.get("mentor")) + saved_context(state)
     history = [SystemMessage(content=instructions), *state.get("messages", [])]
     full_body = ""
     options: list[str] = []

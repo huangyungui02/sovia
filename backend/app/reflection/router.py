@@ -36,7 +36,7 @@ async def create_message(thread_id: str, request: MessageRequest) -> StreamingRe
                 final_turn = 0
                 async for part in reflection_graph.astream(
                     chat_input(
-                        message, profile=request.profile, onboarding=request.onboarding,
+                        message, profile=request.profile, mentor=request.mentor, onboarding=request.onboarding,
                         actions=request.actions, memories=request.memories,
                         daily_reflection=request.daily_reflection,
                     ),

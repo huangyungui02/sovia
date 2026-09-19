@@ -39,6 +39,41 @@ struct SoviaTests {
         #expect(summary.actions.isEmpty)
     }
 
+    @Test func mentorContextEncodesStableIdentifiers() throws {
+        let context = SessionMentorContext(configuration: .defaultConfiguration)
+        let data = try JSONEncoder().encode(context)
+        let payload = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        #expect(payload["styles"] as? [String] == ["warm", "direct", "candid"])
+        #expect(payload["approaches"] as? [String] == ["explore", "challenge"])
+        #expect(payload["perspectives"] as? [String] == ["systems_thinking", "stoicism", "behavioral_science"])
+        #expect(payload["version"] as? Int == 1)
+    }
+
+    @MainActor @Test func mentorPreferencesCanBeChangedAndPersisted() throws {
+        let container = try ModelContainer(
+            for: MentorPreferences.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        let preferences = MentorPreferences()
+        container.mainContext.insert(preferences)
+        preferences.apply(MentorConfiguration(
+            styles: ["calm"], approaches: ["clarify"],
+            perspectives: ["acceptance_commitment"], version: 1
+        ))
+        try container.mainContext.save()
+        let saved = try #require(container.mainContext.fetch(FetchDescriptor<MentorPreferences>()).first)
+        #expect(saved.configuration.styles == ["calm"])
+        #expect(saved.configuration.approaches == ["clarify"])
+        #expect(saved.configuration.perspectives == ["acceptance_commitment"])
+    }
+
+    @Test func legacyOnboardingDraftReceivesDefaultMentorConfiguration() throws {
+        let data = Data(#"{"step":6,"selections":["","","","","",""],"notes":["","","","","",""],"customHelp":false}"#.utf8)
+        let draft = try JSONDecoder().decode(OnboardingDraft.self, from: data)
+        #expect(draft.step == 6)
+        #expect(draft.mentor == .defaultConfiguration)
+    }
+
     @MainActor @Test func actionContextSelectsNearestActiveAndLocalDayEvents() throws {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = try #require(TimeZone(secondsFromGMT: 8 * 3600))

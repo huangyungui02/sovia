@@ -6,7 +6,7 @@ from uuid import uuid4
 from fastapi.testclient import TestClient
 from langchain_core.messages import AIMessageChunk, HumanMessage
 
-from app.reflection.schemas import MemoryDraft, ProfileContext, ProfilePatch, SessionSummary, SuggestedAction
+from app.reflection.schemas import MemoryDraft, MentorConfig, ProfileContext, ProfilePatch, SessionSummary, SuggestedAction
 from main import app
 
 
@@ -53,6 +53,22 @@ class FakeModel:
 
 
 class AppTests(unittest.TestCase):
+    def test_mentor_configuration_enforces_limits_values_and_uniqueness(self) -> None:
+        config = MentorConfig(
+            styles=["warm", "direct", "candid"],
+            approaches=["explore", "challenge"],
+            perspectives=["systems_thinking", "stoicism", "behavioral_science"],
+        )
+        self.assertEqual(config.version, 1)
+        for invalid in (
+            {"styles": ["warm", "calm", "direct", "candid"]},
+            {"approaches": ["explore", "explore"]},
+            {"perspectives": ["unknown"]},
+            {"version": 2},
+        ):
+            with self.assertRaises(ValueError):
+                MentorConfig.model_validate(invalid)
+
     def test_removed_belief_is_ignored_in_legacy_payloads_and_absent_from_schemas(self) -> None:
         for schema in (ProfileContext, ProfilePatch):
             payload = schema.model_validate({"belief": "Old content"}).model_dump()
@@ -135,7 +151,7 @@ class AppTests(unittest.TestCase):
                 self.assertEqual(summary.status_code, 200)
 
         for history in fake_model.chat_messages:
-            self.assertIn("苏格拉底提问", history[0].content)
+            self.assertIn("用户选择的导师偏好", history[0].content)
             self.assertNotIn("第一次使用", history[0].content)
             self.assertIn("I build things", history[0].content)
             self.assertIn("Create meaningful work", history[0].content)
@@ -144,6 +160,50 @@ class AppTests(unittest.TestCase):
                 self.assertIn(value, history[0].content)
         self.assertIn("I build things", fake_model.summary_messages[0].content)
         self.assertIn("首次自我审视", fake_model.summary_messages[0].content)
+
+    def test_mentor_configuration_shapes_chat_but_not_summary_instructions(self) -> None:
+        thread_id = str(uuid4())
+        fake_model = FakeModel()
+        with patch("app.reflection.model.get_model", return_value=fake_model):
+            with TestClient(app) as client:
+                response = client.post(f"/v1/sessions/{thread_id}/messages", json={
+                    "message": "Help me decide",
+                    "mentor": {
+                        "styles": ["playful"],
+                        "approaches": ["advise"],
+                        "perspectives": ["existentialism"],
+                        "version": 1,
+                    },
+                })
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(client.post(f"/v1/sessions/{thread_id}/end").status_code, 200)
+
+        chat_prompt = fake_model.chat_messages[0][0].content
+        summary_prompt = fake_model.summary_messages[0].content
+        self.assertIn("克制的幽默", chat_prompt)
+        self.assertIn("具体下一步", chat_prompt)
+        self.assertIn("存在主义（Existentialism）", chat_prompt)
+        self.assertIn("承担什么责任", chat_prompt)
+        self.assertNotIn("克制的幽默", summary_prompt)
+        self.assertNotIn("用户选择的导师偏好", summary_prompt)
+
+    def test_latest_mentor_configuration_replaces_the_previous_one(self) -> None:
+        thread_id = str(uuid4())
+        fake_model = FakeModel()
+        with patch("app.reflection.model.get_model", return_value=fake_model):
+            with TestClient(app) as client:
+                for mentor in (
+                    {"styles": ["warm"], "approaches": ["explore"], "perspectives": []},
+                    {"styles": ["direct"], "approaches": ["advise"], "perspectives": []},
+                ):
+                    response = client.post(f"/v1/sessions/{thread_id}/messages", json={
+                        "message": "Continue", "mentor": mentor,
+                    })
+                    self.assertEqual(response.status_code, 200)
+
+        self.assertIn("理解、支持和鼓励", fake_model.chat_messages[0][0].content)
+        self.assertNotIn("理解、支持和鼓励", fake_model.chat_messages[1][0].content)
+        self.assertIn("清楚、简洁", fake_model.chat_messages[1][0].content)
 
     def test_saved_actions_and_memories_are_reused_replaced_and_cleared(self) -> None:
         thread_id = str(uuid4())

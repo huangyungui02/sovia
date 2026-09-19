@@ -124,6 +124,28 @@ final class SoviaUITests: XCTestCase {
     }
 
     @MainActor
+    func testMentorSettingsOpenFromHome() throws {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-hasCompletedSelfReflectionOnboarding", "YES",
+            "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+        ]
+        app.launch()
+
+        let settings = app.buttons["home.mentorSettings"]
+        XCTAssertTrue(settings.waitForExistence(timeout: 10))
+        settings.tap()
+        XCTAssertTrue(app.navigationBars["Sovia"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.buttons["mentor.style.warm"].exists)
+        XCTAssertTrue(app.buttons["mentor.approach.explore"].exists)
+        XCTAssertTrue(app.buttons["mentor.perspective.systems_thinking"].exists)
+
+        app.buttons["mentor.style.warm"].tap()
+        app.buttons["Save"].tap()
+        XCTAssertTrue(settings.waitForExistence(timeout: 3))
+    }
+
+    @MainActor
     private func assertDailyCard(_ app: XCUIApplication) {
         if app.buttons["home.daily.start"].exists {
             XCTAssertTrue(app.buttons["home.daily.start"].isHittable)

@@ -59,6 +59,20 @@ struct SessionProfileContext: Encodable {
     }
 }
 
+struct SessionMentorContext: Encodable, Equatable {
+    let styles: [String]
+    let approaches: [String]
+    let perspectives: [String]
+    let version: Int
+
+    init(configuration: MentorConfiguration) {
+        styles = configuration.styles
+        approaches = configuration.approaches
+        perspectives = configuration.perspectives
+        version = configuration.version
+    }
+}
+
 struct SessionActionContext: Encodable {
     let title: String
     let status: String

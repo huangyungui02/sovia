@@ -45,6 +45,22 @@ struct OnboardingDraft: Codable, Equatable {
     var selections = Array(repeating: "", count: 6)
     var notes = Array(repeating: "", count: 6)
     var customHelp = false
+    var mentor = MentorConfiguration.defaultConfiguration
+
+    private enum CodingKeys: String, CodingKey {
+        case step, selections, notes, customHelp, mentor
+    }
+
+    init() {}
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        step = try container.decodeIfPresent(Int.self, forKey: .step) ?? 0
+        selections = try container.decodeIfPresent([String].self, forKey: .selections) ?? Array(repeating: "", count: 6)
+        notes = try container.decodeIfPresent([String].self, forKey: .notes) ?? Array(repeating: "", count: 6)
+        customHelp = try container.decodeIfPresent(Bool.self, forKey: .customHelp) ?? false
+        mentor = try container.decodeIfPresent(MentorConfiguration.self, forKey: .mentor) ?? .defaultConfiguration
+    }
 
     func answer(at index: Int) -> String {
         let isOther = index == 5 && customHelp
@@ -68,6 +84,10 @@ struct OnboardingDraft: Codable, Equatable {
         profile.onboardingCompletedAt = date
         return profile
     }
+
+    func makeMentorPreferences() -> MentorPreferences {
+        MentorPreferences(configuration: mentor)
+    }
 }
 
 struct OnboardingView: View {
@@ -78,26 +98,33 @@ struct OnboardingView: View {
     @FocusState private var isInputFocused: Bool
     let onComplete: () -> Void
 
-    private var isReview: Bool { draft.step == 6 }
-    private var canContinue: Bool { isReview || !draft.answer(at: draft.step).isEmpty }
+    private let profileQuestionCount = OnboardingQuestion.all.count
+    private var totalSteps: Int { profileQuestionCount + MentorDimension.allCases.count }
+    private var isReview: Bool { draft.step == totalSteps }
+    private var isProfileQuestion: Bool { draft.step < profileQuestionCount }
+    private var canContinue: Bool {
+        isReview || !isProfileQuestion || !draft.answer(at: draft.step).isEmpty
+    }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 28) {
-                    ProgressView(value: Double(min(draft.step + 1, 6)), total: 6)
+                    ProgressView(value: Double(min(draft.step + 1, totalSteps)), total: Double(totalSteps))
                         .accessibilityLabel("Onboarding progress")
                     if isReview {
                         review
-                    } else {
+                    } else if isProfileQuestion {
                         question
+                    } else {
+                        mentorQuestion
                     }
                 }
                 .padding(28)
             }
             .scrollDismissesKeyboard(.interactively)
             .safeAreaInset(edge: .bottom) { controls }
-            .navigationTitle("Getting to know you")
+            .navigationTitle(isProfileQuestion || isReview ? String(localized: "Getting to know you") : String(localized: "Create your mentor"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 if draft.step > 0 {
@@ -115,7 +142,7 @@ struct OnboardingView: View {
             .task {
                 if let data = savedDraft.data(using: .utf8),
                    let restored = try? JSONDecoder().decode(OnboardingDraft.self, from: data),
-                   (0...6).contains(restored.step), restored.selections.count == 6, restored.notes.count == 6 {
+                   (0...totalSteps).contains(restored.step), restored.selections.count == 6, restored.notes.count == 6 {
                     draft = restored
                 }
             }
@@ -130,7 +157,7 @@ struct OnboardingView: View {
     private var question: some View {
         let question = OnboardingQuestion.all[draft.step]
         return VStack(alignment: .leading, spacing: 24) {
-            Text("\(draft.step + 1) / 6")
+            Text("\(draft.step + 1) / \(totalSteps)")
                 .font(.subheadline).foregroundStyle(.secondary)
             Text(question.title)
                 .font(.system(.title, design: .serif).weight(.semibold))
@@ -167,6 +194,21 @@ struct OnboardingView: View {
         .id(draft.step)
     }
 
+    private var mentorQuestion: some View {
+        let index = draft.step - profileQuestionCount
+        let dimension = MentorDimension.allCases[index]
+        return VStack(alignment: .leading, spacing: 24) {
+            Text("\(draft.step + 1) / \(totalSteps)")
+                .font(.subheadline).foregroundStyle(.secondary)
+            MentorChoiceView(
+                dimension: dimension,
+                configuration: $draft.mentor,
+                showsStepTitle: false
+            )
+        }
+        .id(draft.step)
+    }
+
     private var review: some View {
         VStack(alignment: .leading, spacing: 24) {
             Text("Your starting point")
@@ -189,7 +231,35 @@ struct OnboardingView: View {
                 }
                 .buttonStyle(.plain)
             }
+            Divider()
+            VStack(alignment: .leading, spacing: 14) {
+                Text("Meet your mentor")
+                    .font(.system(.title2, design: .serif).weight(.semibold))
+                Text("These are starting points, not rigid rules. Sovia will use them to shape how it talks with you, helps you, and approaches your questions.")
+                    .foregroundStyle(.secondary)
+                ForEach(MentorDimension.allCases) { dimension in
+                    Button {
+                        draft.step = profileQuestionCount + (MentorDimension.allCases.firstIndex(of: dimension) ?? 0)
+                    } label: {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text(dimension.title).font(.subheadline.weight(.semibold))
+                            Text(mentorSummary(for: dimension))
+                                .font(.body).foregroundStyle(.secondary)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.vertical, 4)
+                        .foregroundStyle(.primary)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
         }
+    }
+
+    private func mentorSummary(for dimension: MentorDimension) -> String {
+        let selected = dimension.selections(in: draft.mentor)
+        let names = selected.compactMap { id in dimension.options.first { $0.id == id }?.title }
+        return names.isEmpty ? String(localized: "No preference") : names.joined(separator: " · ")
     }
 
     private var controls: some View {
@@ -212,7 +282,7 @@ struct OnboardingView: View {
             .buttonBorderShape(.capsule)
             .disabled(!canContinue)
             .accessibilityIdentifier("onboarding.continue")
-            if !isReview {
+            if !isReview && isProfileQuestion {
                 Button("Skip for now") {
                     isInputFocused = false
                     draft.selections[draft.step] = ""
@@ -231,13 +301,16 @@ struct OnboardingView: View {
 
     private func complete() {
         let profile = draft.makeProfile()
+        let mentorPreferences = draft.makeMentorPreferences()
         modelContext.insert(profile)
+        modelContext.insert(mentorPreferences)
         do {
             try modelContext.save()
             savedDraft = ""
             onComplete()
         } catch {
             modelContext.delete(profile)
+            modelContext.delete(mentorPreferences)
             saveError = String(localized: "Your starting point couldn't be saved. Please try again.")
         }
     }
@@ -245,5 +318,5 @@ struct OnboardingView: View {
 
 #Preview {
     OnboardingView(onComplete: {})
-        .modelContainer(for: ReflectionProfile.self, inMemory: true)
+        .modelContainer(PreviewData.makeModelContainer())
 }

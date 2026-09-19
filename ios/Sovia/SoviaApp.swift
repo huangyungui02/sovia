@@ -11,7 +11,7 @@ import SwiftData
 @main
 struct SoviaApp: App {
     var sharedModelContainer: ModelContainer = {
-        let schema = Schema([ActionItem.self, MemoryEntry.self, ReflectionProfile.self])
+        let schema = Schema([ActionItem.self, MemoryEntry.self, ReflectionProfile.self, MentorPreferences.self])
         let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
 
         do {

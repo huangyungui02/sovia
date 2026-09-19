@@ -30,6 +30,7 @@ enum PreviewData {
             ActionItem.self,
             MemoryEntry.self,
             ReflectionProfile.self,
+            MentorPreferences.self,
         ])
         let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
         let container: ModelContainer
@@ -44,6 +45,7 @@ enum PreviewData {
         makeActions().forEach(context.insert)
         makeMemories().forEach(context.insert)
         context.insert(makeProfile())
+        context.insert(MentorPreferences())
 
         return container
     }

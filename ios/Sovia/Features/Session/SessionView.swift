@@ -14,6 +14,7 @@ struct SessionView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @Query private var profiles: [ReflectionProfile]
+    @Query private var mentorPreferences: [MentorPreferences]
 
     let startingPrompt: String
     var isOnboarding = false
@@ -382,6 +383,9 @@ struct SessionView: View {
                 dailySnapshot = try DailyReflectionSnapshot.load(in: modelContext)
             }
             let profile = profiles.first.map { SessionProfileContext(profile: $0) }
+            let mentor = SessionMentorContext(
+                configuration: mentorPreferences.first?.configuration ?? .defaultConfiguration
+            )
             let contextActions: [SessionActionContext]
             let memories: [SessionMemoryContext]
             if let dailySnapshot {
@@ -395,6 +399,7 @@ struct SessionView: View {
                 threadID: threadID,
                 message: message,
                 profile: profile,
+                mentor: mentor,
                 actions: contextActions,
                 memories: memories,
                 dailyReflection: dailySnapshot?.context,
