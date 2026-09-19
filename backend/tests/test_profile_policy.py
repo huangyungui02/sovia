@@ -18,7 +18,11 @@ class ProfilePolicyTests(unittest.TestCase):
                 self.assertIn(name + "_to_remove", ProfilePatch.model_fields)
 
     def test_chat_receives_shared_meanings_and_update_examples(self):
-        context = saved_context({"profile": ProfileContext().model_dump()})
+        context = saved_context({
+            "profile": ProfileContext().model_dump(),
+            "actions": [],
+            "memories": [],
+        })
         self.assertIn(PROFILE_POLICY, context)
         for meaning in PROFILE_FIELDS.values():
             self.assertIn(meaning, context)

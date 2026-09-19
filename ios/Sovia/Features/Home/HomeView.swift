@@ -127,19 +127,19 @@ private struct DailyReflectionCard: View {
             NavigationLink {
                 MemoryDetailView(entry: completed)
             } label: {
-                content(completed: completed)
+                content
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("home.daily.completed")
         } else if isToday {
-            content(completed: nil)
+            content
         } else {
-            content(completed: nil)
+            content
                 .accessibilityIdentifier("home.daily.empty")
         }
     }
 
-    private func content(completed: MemoryEntry?) -> some View {
+    private var content: some View {
         VStack(alignment: .leading, spacing: 28) {
             Text(date.formatted(.dateTime.weekday(.wide).month(.wide).day()))
                 .font(.subheadline)

@@ -10,16 +10,7 @@ import XCTest
 final class SoviaUITests: XCTestCase {
 
     override func setUpWithError() throws {
-        // Put setup code here. This method is called before the invocation of each test method in the class.
-
-        // In UI tests it is usually best to stop immediately when a failure occurs.
         continueAfterFailure = false
-
-        // In UI tests it’s important to set the initial state - such as interface orientation - required for your tests before they run. The setUp method is a good place to do this.
-    }
-
-    override func tearDownWithError() throws {
-        // Put teardown code here. This method is called after the invocation of each test method in the class.
     }
 
     @MainActor
@@ -33,8 +24,6 @@ final class SoviaUITests: XCTestCase {
         let me = app.tabBars.buttons["Me"]
         XCTAssertTrue(me.waitForExistence(timeout: 10))
         me.tap()
-        XCTAssertFalse(app.buttons["profile.section.belief"].exists)
-
         let sections = [
             ("aboutMe", "About Me"), ("lifeContext", "Life Context"),
             ("currentFocus", "Current Focus"),
@@ -91,7 +80,7 @@ final class SoviaUITests: XCTestCase {
     }
 
     @MainActor
-    func testDailyReflectionHomeReplacesExplorationPrompts() throws {
+    func testDailyReflectionHomeInEnglishAndChinese() throws {
         let app = XCUIApplication()
         app.launchArguments = [
             "-hasCompletedSelfReflectionOnboarding", "YES",
@@ -102,7 +91,6 @@ final class SoviaUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Daily Reflection"].exists)
         XCTAssertTrue(app.buttons["Speak"].exists)
         XCTAssertTrue(app.buttons["Write"].exists)
-        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'home.prompt.'")).firstMatch.exists)
         assertDailyCard(app)
         let english = XCTAttachment(screenshot: app.screenshot())
         english.name = "Daily Reflection home — English"
@@ -158,7 +146,6 @@ final class SoviaUITests: XCTestCase {
 
     @MainActor
     func testLaunchPerformance() throws {
-        // This measures how long it takes to launch your application.
         measure(metrics: [XCTApplicationLaunchMetric()]) {
             XCUIApplication().launch()
         }

@@ -1,12 +1,5 @@
 from collections.abc import Iterable
 
-
-DEFAULT_MENTOR = {
-    "styles": ["warm", "direct", "candid"],
-    "approaches": ["explore", "challenge"],
-    "perspectives": ["systems_thinking", "stoicism", "behavioral_science"],
-}
-
 STYLE_RULES = {
     "warm": "表达理解、支持和鼓励，但不要过度安慰、赞美或淡化问题。",
     "calm": "保持沉稳、耐心和稳定；即使用户焦虑，也不要制造紧迫感。",
@@ -33,14 +26,13 @@ PERSPECTIVE_RULES = {
 
 
 def _rules_for(ids: Iterable[str], rules: dict[str, str]) -> list[str]:
-    return [rules[value] for value in ids if value in rules]
+    return [rules[value] for value in ids]
 
 
-def mentor_prompt(configuration: dict | None) -> str:
-    selected = configuration or DEFAULT_MENTOR
-    styles = _rules_for(selected.get("styles", []), STYLE_RULES)
-    approaches = _rules_for(selected.get("approaches", []), APPROACH_RULES)
-    perspectives = _rules_for(selected.get("perspectives", []), PERSPECTIVE_RULES)
+def mentor_prompt(configuration: dict) -> str:
+    styles = _rules_for(configuration["styles"], STYLE_RULES)
+    approaches = _rules_for(configuration["approaches"], APPROACH_RULES)
+    perspectives = _rules_for(configuration["perspectives"], PERSPECTIVE_RULES)
 
     sections = [
         "\n# 用户选择的导师偏好\n",

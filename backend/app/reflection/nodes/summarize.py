@@ -31,7 +31,7 @@ async def summarize_node(state: ReflectionState) -> dict:
     summary = await structured_model.ainvoke(
         [
             SystemMessage(content=instructions),
-            *state.get("messages", []),
+            *state["messages"],
             HumanMessage(content=SUMMARY_REQUEST),
         ]
     )

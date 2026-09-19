@@ -79,15 +79,13 @@ struct MemoryView: View {
         .scrollDismissesKeyboard(.interactively)
     }
 
-    private func emptyState(title: LocalizedStringKey, detail: LocalizedStringKey?) -> some View {
+    private func emptyState(title: LocalizedStringKey, detail: LocalizedStringKey) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
                 .font(.system(.title3, design: .serif).weight(.medium))
-            if let detail {
-                Text(detail)
-                    .font(.body)
-                    .foregroundStyle(.secondary)
-            }
+            Text(detail)
+                .font(.body)
+                .foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, 48)
@@ -135,6 +133,7 @@ struct MemoryDetailView: View {
     @ScaledMetric(relativeTo: .body) private var summaryFontSize = 19
 
     var body: some View {
+        let conversation = entry.conversation
         ScrollView {
             VStack(alignment: .leading, spacing: 32) {
                 VStack(alignment: .leading, spacing: 18) {
@@ -156,12 +155,12 @@ struct MemoryDetailView: View {
                 Divider()
 
                 VStack(alignment: .leading, spacing: 32) {
-                    if entry.conversation.isEmpty {
+                    if conversation.isEmpty {
                         Text("No conversation details were saved for this reflection.")
                             .font(.body)
                             .foregroundStyle(.secondary)
                     } else {
-                        ForEach(Array(entry.conversation.enumerated()), id: \.offset) { _, turn in
+                        ForEach(Array(conversation.enumerated()), id: \.offset) { _, turn in
                             ReflectionMessageView(content: turn.userMessage, isUser: true)
                             ReflectionMessageView(content: turn.coachResponse, isUser: false)
                         }

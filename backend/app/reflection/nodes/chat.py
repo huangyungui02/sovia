@@ -41,8 +41,8 @@ def _chunk_text(content: object) -> str:
 
 async def chat_node(state: ReflectionState) -> dict:
     writer = get_stream_writer()
-    instructions = COACH_PROMPT + mentor_prompt(state.get("mentor")) + saved_context(state)
-    history = [SystemMessage(content=instructions), *state.get("messages", [])]
+    instructions = COACH_PROMPT + mentor_prompt(state["mentor"]) + saved_context(state)
+    history = [SystemMessage(content=instructions), *state["messages"]]
     full_body = ""
 
     async def model_chunks():

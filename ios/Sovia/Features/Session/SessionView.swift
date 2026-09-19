@@ -8,7 +8,7 @@ struct SessionView: View {
         case ready
         case ending
         case saved
-        case failed(String)
+        case failed
     }
 
     @Environment(\.dismiss) private var dismiss
@@ -315,7 +315,7 @@ struct SessionView: View {
         var view = SessionView(startingPrompt: "", isDailyReflection: true)
         view._hasStarted = State(initialValue: true)
         view._shouldRetrySummary = State(initialValue: saving)
-        view._phase = State(initialValue: .failed(""))
+        view._phase = State(initialValue: .failed)
         return view
     }
 
@@ -396,7 +396,7 @@ struct SessionView: View {
         } catch is CancellationError {
             return
         } catch {
-            phase = .failed(error.localizedDescription)
+            phase = .failed
         }
     }
 
@@ -442,7 +442,7 @@ struct SessionView: View {
         } catch is CancellationError {
             phase = .ready
         } catch {
-            phase = .failed(error.localizedDescription)
+            phase = .failed
         }
     }
 }

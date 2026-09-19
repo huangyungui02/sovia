@@ -82,17 +82,17 @@ class AppTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 MentorConfig.model_validate(invalid)
 
-    def test_message_contract_rejects_removed_and_unconsumed_fields(self) -> None:
+    def test_message_contract_requires_context_and_rejects_unknown_fields(self) -> None:
         from app.reflection.schemas import MessageRequest
 
         for invalid in (
             {"message": "Hello"},
-            message_payload("Hello", onboarding=True),
-            message_payload("Hello", mentor=MentorConfig().model_dump() | {"version": 1}),
-            message_payload("Hello", profile={"belief": "Legacy field"}),
+            message_payload("Hello", unused=True),
+            message_payload("Hello", mentor=MentorConfig().model_dump() | {"unused": True}),
+            message_payload("Hello", profile={"unused": "Unknown field"}),
             message_payload("Hello", memories=[{
                 "title": "Memory", "summary": "Summary", "date": "2026-09-17",
-                "conversation": [],
+                "unused": [],
             }]),
         ):
             with self.assertRaises(ValueError):
@@ -163,7 +163,6 @@ class AppTests(unittest.TestCase):
 
         for history in fake_model.chat_messages:
             self.assertIn("用户选择的导师偏好", history[0].content)
-            self.assertNotIn("第一次使用", history[0].content)
             self.assertIn("I build things", history[0].content)
             self.assertIn("Create meaningful work", history[0].content)
         for history in [*fake_model.chat_messages, fake_model.summary_messages]:

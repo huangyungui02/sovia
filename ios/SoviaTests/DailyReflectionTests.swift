@@ -12,12 +12,15 @@ struct DailyReflectionTests {
 
     @Test func firstReflectionCapsEveryActionCategoryAndSortsByItsOwnDate() {
         let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let calendar = Calendar.current
         var actions: [ActionItem] = []
         for index in (1...4).reversed() {
             let event = now.addingTimeInterval(-Double(index) * 60)
-            actions.append(ActionItem(title: "Active \(index)", dueDate: now.addingTimeInterval(Double(index) * 60), createdAt: .distantPast))
+            let activeDueDate = calendar.date(byAdding: .day, value: index, to: now)!
+            let pausedDueDate = calendar.date(byAdding: .day, value: -index, to: now)!
+            actions.append(ActionItem(title: "Active \(index)", dueDate: activeDueDate, createdAt: .distantPast))
             actions.append(ActionItem(title: "Completed \(index)", dueDate: .distantPast, isComplete: true, completedAt: event, createdAt: .distantPast))
-            actions.append(ActionItem(title: "Paused \(index)", dueDate: event, createdAt: .distantPast))
+            actions.append(ActionItem(title: "Paused \(index)", dueDate: pausedDueDate, createdAt: .distantPast))
             actions.append(ActionItem(title: "Cancelled \(index)", dueDate: .distantFuture, isAbandoned: true,
                                       cancellationReason: "Changed priorities", abandonedAt: event, createdAt: .distantPast))
         }
@@ -29,8 +32,11 @@ struct DailyReflectionTests {
     }
 
     @Test func subsequentReflectionExcludesEventsAtOrBeforePreviousCompletionAndAfterStart() {
-        let now = Date(timeIntervalSince1970: 1_800_000_000)
-        let previous = now.addingTimeInterval(-3600)
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: Date(timeIntervalSince1970: 1_800_000_000))
+        let now = calendar.date(byAdding: .hour, value: 12, to: today)!
+        let previousDay = calendar.date(byAdding: .day, value: -3, to: today)!
+        let previous = ActionItem.endOfDay(containing: previousDay, calendar: calendar)
         let dates = [previous.addingTimeInterval(-1), previous, previous.addingTimeInterval(1), now, now.addingTimeInterval(1)]
         var actions: [ActionItem] = []
         for (index, date) in dates.enumerated() {
@@ -38,8 +44,12 @@ struct DailyReflectionTests {
             actions.append(ActionItem(title: "Cancelled \(index)", dueDate: .distantFuture, isAbandoned: true,
                                       cancellationReason: "Changed plans", abandonedAt: date, createdAt: .distantPast))
         }
-        actions.append(ActionItem(title: "Old pause", dueDate: previous, createdAt: .distantPast))
-        actions.append(ActionItem(title: "Recent pause", dueDate: previous.addingTimeInterval(1), createdAt: .distantPast))
+        actions.append(ActionItem(title: "Old pause", dueDate: previousDay, createdAt: .distantPast))
+        actions.append(ActionItem(
+            title: "Recent pause",
+            dueDate: calendar.date(byAdding: .day, value: 1, to: previousDay)!,
+            createdAt: .distantPast
+        ))
         let selected = SessionActionContext.selectForDailyReflection(from: actions, since: previous, at: now)
         #expect(selected.filter { $0.status == "completed" }.map(\.title) == ["Completed 3", "Completed 2"])
         #expect(selected.filter { $0.status == "abandoned" }.map(\.title) == ["Cancelled 3", "Cancelled 2"])

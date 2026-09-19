@@ -87,20 +87,6 @@ struct SessionActionContext: Encodable {
         cancellationReason = action.isCancelled ? action.cancellationReason : nil
     }
 
-    static func select(from actions: [ActionItem], at date: Date = .now, calendar: Calendar = .current) -> [SessionActionContext] {
-        let sorted = actions.sorted { $0.dueDate < $1.dueDate }
-        let active = sorted.filter { $0.status(at: date) == .active }.prefix(3)
-        let today = sorted.filter { action in
-            switch action.status(at: date) {
-            case .active: false
-            case .completed: calendar.isDate(action.completionDate, inSameDayAs: date)
-            case .paused: calendar.isDate(action.dueDate, inSameDayAs: date)
-            case .abandoned: calendar.isDate(action.abandonmentDate, inSameDayAs: date)
-            }
-        }
-        return (Array(active) + today).map { SessionActionContext(action: $0, at: date) }
-    }
-
     static func selectForDailyReflection(from actions: [ActionItem], since previous: Date?, at date: Date) -> [SessionActionContext] {
         let active = actions.filter { $0.status(at: date) == .active && $0.createdAt <= date }
             .sorted { $0.dueDate < $1.dueDate }.prefix(3)

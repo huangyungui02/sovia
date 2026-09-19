@@ -34,8 +34,6 @@ final class MemoryEntry {
         kindRawValue = kind.rawValue
     }
 
-    var isDailyReflection: Bool { kindRawValue == MemoryKind.dailyReflection.rawValue }
-
     static func latestDailyReflection(in context: ModelContext) throws -> MemoryEntry? {
         var query = FetchDescriptor<MemoryEntry>(predicate: #Predicate { $0.kindRawValue == "dailyReflection" },
                                                 sortBy: [SortDescriptor(\MemoryEntry.date, order: .reverse)])

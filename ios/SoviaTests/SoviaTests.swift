@@ -49,7 +49,7 @@ struct SoviaTests {
         #expect(Set(payload.keys) == ["styles", "approaches", "perspectives"])
     }
 
-    @Test func sessionRequestIncludesMentorConfigurationWithoutRemovedFields() throws {
+    @Test func sessionRequestIncludesCompleteContext() throws {
         let request = SessionMessageRequest(
             message: "Help me decide",
             profile: nil,
@@ -60,10 +60,7 @@ struct SoviaTests {
         )
         let data = try JSONEncoder().encode(request)
         let payload = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
-        #expect(payload["mentor"] != nil)
-        #expect(payload["onboarding"] == nil)
-        let mentor = try #require(payload["mentor"] as? [String: Any])
-        #expect(mentor["version"] == nil)
+        #expect(Set(payload.keys) == ["message", "mentor", "actions", "memories"])
     }
 
     @MainActor @Test func mentorPreferencesCanBeChangedAndPersisted() throws {
@@ -171,38 +168,6 @@ struct SoviaTests {
         #expect(draft.selections.count == 2)
         let restored = try JSONDecoder().decode(OnboardingDraft.self, from: JSONEncoder().encode(draft))
         #expect(restored.selections == draft.selections)
-    }
-
-    @MainActor @Test func actionContextSelectsNearestActiveAndLocalDayEvents() throws {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = try #require(TimeZone(secondsFromGMT: 8 * 3600))
-        let now = try #require(ISO8601DateFormatter().date(from: "2026-09-17T00:30:00+08:00"))
-        let today = calendar.startOfDay(for: now)
-        let yesterday = today.addingTimeInterval(-60)
-        let active = (1...4).map {
-            ActionItem(title: "Active \($0)", dueDate: now.addingTimeInterval(Double($0) * 3600))
-        }
-        let completed = (1...4).map {
-            ActionItem(title: "Completed \($0)", dueDate: yesterday, isComplete: true, completedAt: today)
-        }
-        let paused = ActionItem(title: "Paused today", dueDate: today)
-        let cancelled = ActionItem(title: "Cancelled today", dueDate: yesterday, isAbandoned: true,
-                                   cancellationReason: "Plans changed", abandonedAt: today)
-        let excluded = [
-            ActionItem(title: "Paused yesterday", dueDate: yesterday),
-            ActionItem(title: "Completed yesterday", dueDate: today, isComplete: true, completedAt: yesterday),
-            ActionItem(title: "Cancelled yesterday", dueDate: today, isAbandoned: true,
-                       cancellationReason: "Old plans", abandonedAt: yesterday),
-        ]
-        let context = SessionActionContext.select(
-            from: Array(active.reversed()) + completed + [paused, cancelled] + excluded,
-            at: now, calendar: calendar
-        )
-        #expect(context.prefix(3).map(\.title) == ["Active 1", "Active 2", "Active 3"])
-        #expect(Set(context.map(\.title)) == Set(active.prefix(3).map(\.title) + completed.map(\.title) + [paused.title, cancelled.title]))
-        #expect(context.count == 9)
-        #expect(context.first { $0.title == paused.title }?.status == "paused")
-        #expect(context.first { $0.title == cancelled.title }?.cancellationReason == "Plans changed")
     }
 
     @MainActor @Test func memoryContextExcludesSavedConversation() throws {
@@ -340,12 +305,6 @@ struct SoviaTests {
         let next = try converter.convert(input)
         #expect(next !== output)
         #expect(next.frameLength > 0)
-    }
-
-    @Test func example() async throws {
-        // Write your test here and use APIs like `#expect(...)` to check expected conditions.
-        // Swift Testing Documentation
-        // https://developer.apple.com/documentation/testing
     }
 
 }
