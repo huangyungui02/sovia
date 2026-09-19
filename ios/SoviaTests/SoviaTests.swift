@@ -46,7 +46,24 @@ struct SoviaTests {
         #expect(payload["styles"] as? [String] == ["warm", "direct", "candid"])
         #expect(payload["approaches"] as? [String] == ["explore", "challenge"])
         #expect(payload["perspectives"] as? [String] == ["systems_thinking", "stoicism", "behavioral_science"])
-        #expect(payload["version"] as? Int == 1)
+        #expect(Set(payload.keys) == ["styles", "approaches", "perspectives"])
+    }
+
+    @Test func sessionRequestIncludesMentorConfigurationWithoutRemovedFields() throws {
+        let request = SessionMessageRequest(
+            message: "Help me decide",
+            profile: nil,
+            mentor: SessionMentorContext(configuration: .defaultConfiguration),
+            actions: [],
+            memories: [],
+            dailyReflection: nil
+        )
+        let data = try JSONEncoder().encode(request)
+        let payload = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        #expect(payload["mentor"] != nil)
+        #expect(payload["onboarding"] == nil)
+        let mentor = try #require(payload["mentor"] as? [String: Any])
+        #expect(mentor["version"] == nil)
     }
 
     @MainActor @Test func mentorPreferencesCanBeChangedAndPersisted() throws {
@@ -58,7 +75,7 @@ struct SoviaTests {
         container.mainContext.insert(preferences)
         preferences.apply(MentorConfiguration(
             styles: ["calm"], approaches: ["clarify"],
-            perspectives: ["acceptance_commitment", "attachment_theory"], version: 1
+            perspectives: ["acceptance_commitment", "attachment_theory"]
         ))
         try container.mainContext.save()
         let saved = try #require(container.mainContext.fetch(FetchDescriptor<MentorPreferences>()).first)
@@ -71,8 +88,7 @@ struct SoviaTests {
         let configuration = MentorConfiguration(
             styles: [],
             approaches: ["challenge", "explore"],
-            perspectives: [],
-            version: 1
+            perspectives: []
         )
 
         let orderedIDs = MentorDimension.approach
@@ -148,20 +164,13 @@ struct SoviaTests {
         #expect(restored.customizedMentorDimensions == [MentorDimension.style.rawValue])
     }
 
-    @MainActor @Test func onboardingPurposeSupportsMultipleSelectionsWithoutWritingToProfile() throws {
+    @Test func onboardingPurposeSupportsMultipleSelections() throws {
         var draft = OnboardingDraft()
         draft.toggleSelection(String(localized: "Find direction in life"))
         draft.toggleSelection(String(localized: "Feel more at peace"))
         #expect(draft.selections.count == 2)
         let restored = try JSONDecoder().decode(OnboardingDraft.self, from: JSONEncoder().encode(draft))
         #expect(restored.selections == draft.selections)
-        let date = Date(timeIntervalSince1970: 1_000)
-        let profile = draft.makeProfile(at: date)
-        #expect(profile.goals.isEmpty)
-        #expect(profile.desiredChanges.isEmpty)
-        #expect(profile.challenges.isEmpty)
-        #expect(profile.onboardingAnswers.isEmpty)
-        #expect(profile.onboardingCompletedAt == date)
     }
 
     @MainActor @Test func actionContextSelectsNearestActiveAndLocalDayEvents() throws {
@@ -213,11 +222,10 @@ struct SoviaTests {
         let context = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
         #expect(context["goals"] as? [String] == profile.goals)
         #expect(Set(context.keys) == ["about_me", "life_context", "current_focus", "values", "goals", "desired_changes", "tensions", "patterns", "strengths", "challenges"])
-        #expect(context["onboarding_answers"] == nil)
     }
 
     @MainActor @Test func profileCanRemoveFocusAndReviseDesiredChanges() throws {
-        let profile = OnboardingDraft().makeProfile()
+        let profile = ReflectionProfile()
         profile.currentFocus = ["Old situation", "Stability or freedom?"]
         profile.desiredChanges = ["Change jobs"]
         let patch = try JSONDecoder().decode(ProfilePatch.self, from: Data(#"{"current_focus_to_remove":["Old situation","Stability or freedom?"],"desired_changes_to_remove":["Change jobs"],"desired_changes_to_add":["Make room for rest"]}"#.utf8))
@@ -225,7 +233,6 @@ struct SoviaTests {
         profile.apply(patch)
         #expect(profile.currentFocus.isEmpty)
         #expect(profile.desiredChanges == ["Make room for rest"])
-        #expect(profile.onboardingAnswers.isEmpty)
     }
 
     @MainActor @Test func editableProfileSurvivesSaving() throws {
@@ -248,11 +255,6 @@ struct SoviaTests {
         #expect(saved.values.isEmpty && saved.challenges.isEmpty)
         #expect(saved.strengths == ["Research experience"])
         #expect(saved.goals == ["Build a product"])
-    }
-
-    @MainActor @Test func removedBeliefDoesNotCreateAProfileUpdate() throws {
-        let patch = try JSONDecoder().decode(ProfilePatch.self, from: Data(#"{"belief":"Old content"}"#.utf8))
-        #expect(!patch.hasChanges)
     }
 
     @MainActor @Test func finalRecognitionRemainsHiddenUntilCleanup() {

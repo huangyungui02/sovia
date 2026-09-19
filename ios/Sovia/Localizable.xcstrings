@@ -299,16 +299,6 @@
         }
       }
     },
-    "Approach" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "方式"
-          }
-        }
-      }
-    },
     "Ask thoughtful questions that help you discover your own answers." : {
       "localizations" : {
         "zh-Hans" : {
@@ -1425,16 +1415,6 @@
         }
       }
     },
-    "Getting to know yourself" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "认识你自己"
-          }
-        }
-      }
-    },
     "Goals" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -2470,16 +2450,6 @@
         }
       }
     },
-    "Perspective" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "视角"
-          }
-        }
-      }
-    },
     "Plan a lower-risk next step" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3066,16 +3036,6 @@
         }
       }
     },
-    "Style" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "风格"
-          }
-        }
-      }
-    },
     "Summary" : {
       "localizations" : {
         "zh-Hans" : {
@@ -3649,16 +3609,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "我是谁"
-          }
-        }
-      }
-    },
-    "Who you are, what you want, and where you are now" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你是谁、你想要什么、你正身处何处"
           }
         }
       }

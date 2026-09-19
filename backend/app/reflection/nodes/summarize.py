@@ -20,7 +20,6 @@ SUMMARY_PROMPT = """请把这段已经由用户主动结束的反思对话，整
 - actions 只提取用户已经表达出意愿或对话中自然形成的具体下一步，不要强行制造任务；可以为空。
 - 每个 action 应可执行。根据用户表达的时间和行动本身需要的节奏确定 due_in_days。
 - profile_patch 是可选的个人档案更新。只根据用户明确表达或对话中有充分证据的内容更新，可以完全为空或只更新部分字段。
-- 首次自我审视也遵守上述标准；即使信息不多，也不要编造“完整人格画像”。
 """
 
 SUMMARY_REQUEST = "请现在总结以上反思对话，并严格返回要求的结构化结果。"
@@ -29,8 +28,6 @@ SUMMARY_REQUEST = "请现在总结以上反思对话，并严格返回要求的�
 async def summarize_node(state: ReflectionState) -> dict:
     structured_model = model.get_model().with_structured_output(SessionSummary)
     instructions = SUMMARY_PROMPT + ("" if state.get("profile") else PROFILE_POLICY) + saved_context(state)
-    if state.get("onboarding"):
-        instructions += "\n这是首次自我审视，请优先提取用户已表达的身份、愿望和当前行动，但允许档案更新为空。"
     summary = await structured_model.ainvoke(
         [
             SystemMessage(content=instructions),

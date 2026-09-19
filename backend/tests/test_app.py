@@ -10,6 +10,16 @@ from app.reflection.schemas import MemoryDraft, MentorConfig, ProfileContext, Pr
 from main import app
 
 
+def message_payload(message: str, **context) -> dict:
+    return {
+        "message": message,
+        "mentor": MentorConfig().model_dump(),
+        "actions": [],
+        "memories": [],
+        **context,
+    }
+
+
 class FakeStructuredModel:
     def __init__(self, parent):
         self.parent = parent
@@ -65,29 +75,28 @@ class AppTests(unittest.TestCase):
         self.assertEqual(len(config.styles), 5)
         self.assertEqual(len(config.approaches), 4)
         self.assertEqual(len(config.perspectives), 6)
-        self.assertEqual(config.version, 1)
         for invalid in (
             {"approaches": ["explore", "explore"]},
             {"perspectives": ["unknown"]},
-            {"version": 2},
         ):
             with self.assertRaises(ValueError):
                 MentorConfig.model_validate(invalid)
 
-    def test_removed_belief_is_ignored_in_legacy_payloads_and_absent_from_schemas(self) -> None:
-        for schema in (ProfileContext, ProfilePatch):
-            payload = schema.model_validate({"belief": "Old content"}).model_dump()
-            self.assertNotIn("belief", payload)
-            self.assertNotIn("belief", schema.model_json_schema()["properties"])
+    def test_message_contract_rejects_removed_and_unconsumed_fields(self) -> None:
+        from app.reflection.schemas import MessageRequest
 
-    def test_profile_goals_have_no_time_classification(self) -> None:
-        profile = ProfileContext.model_validate({
-            "goals": ["Create meaningful work"],
-            "goal_horizons": ["Long-term"],
-        })
-        self.assertEqual(profile.goals, ["Create meaningful work"])
-        self.assertNotIn("goal_horizons", profile.model_dump())
-        self.assertNotIn("goal_horizons", ProfileContext.model_json_schema()["properties"])
+        for invalid in (
+            {"message": "Hello"},
+            message_payload("Hello", onboarding=True),
+            message_payload("Hello", mentor=MentorConfig().model_dump() | {"version": 1}),
+            message_payload("Hello", profile={"belief": "Legacy field"}),
+            message_payload("Hello", memories=[{
+                "title": "Memory", "summary": "Summary", "date": "2026-09-17",
+                "conversation": [],
+            }]),
+        ):
+            with self.assertRaises(ValueError):
+                MessageRequest.model_validate(invalid)
 
     def test_chat_stream_and_summary_share_thread_state(self) -> None:
         thread_id = str(uuid4())
@@ -97,7 +106,7 @@ class AppTests(unittest.TestCase):
                 with client.stream(
                     "POST",
                     f"/v1/sessions/{thread_id}/messages",
-                    json={"message": "I am deciding"},
+                    json=message_payload("I am deciding"),
                 ) as response:
                     events = [json.loads(line) for line in response.iter_lines()]
 
@@ -105,7 +114,6 @@ class AppTests(unittest.TestCase):
                 body = "".join(event.get("delta", "") for event in events)
                 self.assertEqual(body, "What evidence supports that?\n\n")
                 self.assertIn({"type": "options", "options": ["A", "B", "C"]}, events)
-                self.assertEqual(events[-1], {"type": "done", "step": 1})
 
                 summary = client.post(f"/v1/sessions/{thread_id}/end")
                 self.assertEqual(summary.status_code, 200)
@@ -116,13 +124,12 @@ class AppTests(unittest.TestCase):
                 )
                 self.assertEqual(summary.json()["actions"][0]["due_in_days"], 2)
                 self.assertEqual(summary.json()["profile_patch"]["values_to_add"], ["Freedom"])
-                self.assertNotIn("belief", summary.json()["profile_patch"])
                 self.assertEqual(
                     set(summary.json()["actions"][0]),
                     {"title", "due_in_days"},
                 )
 
-    def test_profile_context_and_onboarding_summary_are_reused(self) -> None:
+    def test_profile_context_is_reused_by_chat_and_summary(self) -> None:
         thread_id = str(uuid4())
         fake_model = FakeModel()
         with patch("app.reflection.model.get_model", return_value=fake_model):
@@ -130,10 +137,9 @@ class AppTests(unittest.TestCase):
                 with client.stream(
                     "POST",
                     f"/v1/sessions/{thread_id}/messages",
-                    json={
-                        "message": "I want to understand myself",
-                        "onboarding": True,
-                        "profile": {
+                    json=message_payload(
+                        "I want to understand myself",
+                        profile={
                             "about_me": "I build things",
                             "current_focus": ["Whether to change jobs", "Stability or freedom?"],
                             "desired_changes": ["More room for myself"],
@@ -141,14 +147,14 @@ class AppTests(unittest.TestCase):
                             "strengths": ["Design experience"],
                             "challenges": ["Limited savings"],
                         },
-                    },
+                    ),
                 ) as response:
                     list(response.iter_lines())
 
                 with client.stream(
                     "POST",
                     f"/v1/sessions/{thread_id}/messages",
-                    json={"message": "I want more freedom"},
+                    json=message_payload("I want more freedom"),
                 ) as response:
                     list(response.iter_lines())
 
@@ -164,22 +170,20 @@ class AppTests(unittest.TestCase):
             for value in ["Whether to change jobs", "Stability or freedom?", "More room for myself", "Design experience", "Limited savings"]:
                 self.assertIn(value, history[0].content)
         self.assertIn("I build things", fake_model.summary_messages[0].content)
-        self.assertIn("首次自我审视", fake_model.summary_messages[0].content)
 
     def test_mentor_configuration_shapes_chat_but_not_summary_instructions(self) -> None:
         thread_id = str(uuid4())
         fake_model = FakeModel()
         with patch("app.reflection.model.get_model", return_value=fake_model):
             with TestClient(app) as client:
-                response = client.post(f"/v1/sessions/{thread_id}/messages", json={
-                    "message": "Help me decide",
-                    "mentor": {
+                response = client.post(f"/v1/sessions/{thread_id}/messages", json=message_payload(
+                    "Help me decide",
+                    mentor={
                         "styles": ["playful"],
                         "approaches": ["advise"],
                         "perspectives": ["existentialism"],
-                        "version": 1,
                     },
-                })
+                ))
                 self.assertEqual(response.status_code, 200)
                 self.assertEqual(client.post(f"/v1/sessions/{thread_id}/end").status_code, 200)
 
@@ -201,9 +205,10 @@ class AppTests(unittest.TestCase):
                     {"styles": ["warm"], "approaches": ["explore"], "perspectives": []},
                     {"styles": ["direct"], "approaches": ["advise"], "perspectives": []},
                 ):
-                    response = client.post(f"/v1/sessions/{thread_id}/messages", json={
-                        "message": "Continue", "mentor": mentor,
-                    })
+                    response = client.post(
+                        f"/v1/sessions/{thread_id}/messages",
+                        json=message_payload("Continue", mentor=mentor),
+                    )
                     self.assertEqual(response.status_code, 200)
 
         self.assertIn("理解、支持和鼓励", fake_model.chat_messages[0][0].content)
@@ -215,20 +220,19 @@ class AppTests(unittest.TestCase):
         fake_model = FakeModel()
         with patch("app.reflection.model.get_model", return_value=fake_model):
             with TestClient(app) as client:
-                initial = {
-                    "message": "Think with me",
-                    "profile": {"about_me": "Complete profile background"},
-                    "actions": [{
+                initial = message_payload(
+                    "Think with me",
+                    profile={"about_me": "Complete profile background"},
+                    actions=[{
                         "title": "An existing action", "status": "active",
                         "due_date": "2026-09-18T00:00:00Z",
                     }],
-                    "memories": [{
+                    memories=[{
                         "title": "A past insight", "summary": "A saved summary",
                         "date": "2026-09-16T00:00:00Z",
-                        "conversation": [{"userMessage": "Do not send this dialogue"}],
                     }],
-                }
-                for payload in (initial, {"message": "Continue"}):
+                )
+                for payload in (initial, initial | {"message": "Continue"}):
                     response = client.post(f"/v1/sessions/{thread_id}/messages", json=payload)
                     self.assertEqual(response.status_code, 200)
                 self.assertEqual(client.post(f"/v1/sessions/{thread_id}/end").status_code, 200)
@@ -236,23 +240,23 @@ class AppTests(unittest.TestCase):
                     self.assertIn("An existing action", history[0].content)
                     self.assertIn("A saved summary", history[0].content)
                     self.assertIn("Complete profile background", history[0].content)
-                    self.assertNotIn("Do not send this dialogue", history[0].content)
 
-                client.post(f"/v1/sessions/{thread_id}/messages", json={
-                    "message": "Update", "actions": [],
-                    "memories": [{
+                client.post(f"/v1/sessions/{thread_id}/messages", json=message_payload(
+                    "Update", actions=[],
+                    memories=[{
                         "title": "Replacement", "summary": "New saved summary",
                         "date": "2026-09-17T00:00:00Z",
                     }],
-                })
+                ))
                 prompt = fake_model.chat_messages[-1][0].content
                 self.assertNotIn("An existing action", prompt)
                 self.assertNotIn("A saved summary", prompt)
                 self.assertIn("New saved summary", prompt)
 
-                client.post(f"/v1/sessions/{thread_id}/messages", json={
-                    "message": "Clear", "actions": [], "memories": [],
-                })
+                client.post(
+                    f"/v1/sessions/{thread_id}/messages",
+                    json=message_payload("Clear"),
+                )
                 self.assertEqual(client.post(f"/v1/sessions/{thread_id}/end").status_code, 200)
                 self.assertNotIn("New saved summary", fake_model.summary_messages[0].content)
                 self.assertIn("Complete profile background", fake_model.summary_messages[0].content)
@@ -262,15 +266,16 @@ class AppTests(unittest.TestCase):
         thread_id = str(uuid4())
         with patch("app.reflection.model.get_model", return_value=fake_model):
             with TestClient(app) as client:
-                for payload in ({
-                    "message": "My daily reflection",
-                    "daily_reflection": {
+                daily_payload = message_payload(
+                    "My daily reflection",
+                    daily_reflection={
                         "previous_completed_at": "2026-09-15T12:00:00Z",
                         "started_at": "2026-09-17T12:00:00Z",
                     },
-                    "actions": [{"title": "Recent completion", "status": "completed",
-                                 "due_date": "2026-09-16T00:00:00Z", "completed_at": "2026-09-16T12:00:00Z"}],
-                }, {"message": "Continue reflecting"}):
+                    actions=[{"title": "Recent completion", "status": "completed",
+                             "due_date": "2026-09-16T00:00:00Z", "completed_at": "2026-09-16T12:00:00Z"}],
+                )
+                for payload in (daily_payload, daily_payload | {"message": "Continue reflecting"}):
                     response = client.post(f"/v1/sessions/{thread_id}/messages", json=payload)
                     self.assertEqual(response.status_code, 200)
                 self.assertEqual(client.post(f"/v1/sessions/{thread_id}/end").status_code, 200)
@@ -283,12 +288,12 @@ class AppTests(unittest.TestCase):
 
     def test_request_rejects_more_than_five_memories(self) -> None:
         with TestClient(app) as client:
-            response = client.post(f"/v1/sessions/{uuid4()}/messages", json={
-                "message": "Hello", "memories": [{
+            response = client.post(f"/v1/sessions/{uuid4()}/messages", json=message_payload(
+                "Hello", memories=[{
                     "title": "Memory", "summary": "Summary",
                     "date": "2026-09-17",
                 }] * 6,
-            })
+            ))
         self.assertEqual(response.status_code, 422)
 
     def test_memory_schemas_have_no_classification(self) -> None:
@@ -300,20 +305,6 @@ class AppTests(unittest.TestCase):
     def test_suggested_action_requires_an_explicit_deadline(self) -> None:
         with self.assertRaises(ValueError):
             SuggestedAction(title="Take the next step")
-
-    def test_turn_counter_is_not_capped_at_six(self) -> None:
-        thread_id = str(uuid4())
-        with patch("app.reflection.model.get_model", return_value=FakeModel()):
-            with TestClient(app) as client:
-                for expected_step in range(1, 8):
-                    with client.stream(
-                        "POST",
-                        f"/v1/sessions/{thread_id}/messages",
-                        json={"message": f"Answer {expected_step}"},
-                    ) as response:
-                        events = [json.loads(line) for line in response.iter_lines()]
-                    self.assertEqual(events[-1], {"type": "done", "step": expected_step})
-
 
 if __name__ == "__main__":
     unittest.main()

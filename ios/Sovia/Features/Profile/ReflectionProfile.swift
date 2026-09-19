@@ -13,9 +13,6 @@ final class ReflectionProfile {
     var patterns: [String] = []
     var strengths: [String] = []
     var challenges: [String] = []
-    // Initial answers are retained locally, separately from the editable profile.
-    var onboardingAnswers: [String] = []
-    var onboardingCompletedAt: Date?
 
     init(
         aboutMe: String = "",

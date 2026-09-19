@@ -4,16 +4,9 @@ import SwiftUI
 struct MentorChoiceView: View {
     let dimension: MentorDimension
     @Binding var configuration: MentorConfiguration
-    var showsStepTitle = true
-    var prioritizesSelectedOptions = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
-            if showsStepTitle {
-                Text(dimension.title)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.secondary)
-            }
             Text(dimension.question)
                 .font(.system(.title, design: .serif).weight(.semibold))
                 .accessibilityAddTraits(.isHeader)
@@ -27,8 +20,7 @@ struct MentorChoiceView: View {
     }
 
     private var orderedOptions: [MentorOption] {
-        guard prioritizesSelectedOptions else { return dimension.options }
-        return dimension.optionsPrioritizingSelection(in: configuration)
+        dimension.optionsPrioritizingSelection(in: configuration)
     }
 
     private func optionButton(_ option: MentorOption) -> some View {
@@ -78,9 +70,7 @@ struct MentorSettingsView: View {
                     ForEach(MentorDimension.allCases) { dimension in
                         MentorChoiceView(
                             dimension: dimension,
-                            configuration: $draft,
-                            showsStepTitle: false,
-                            prioritizesSelectedOptions: true
+                            configuration: $draft
                         )
                         if dimension != MentorDimension.allCases.last { Divider() }
                     }

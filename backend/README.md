@@ -23,16 +23,17 @@ model name.
 Endpoints:
 
 - `POST /v1/sessions/{thread_id}/messages` streams NDJSON events.
-  Send `message` and, when available, the complete locally saved `profile` object.
+  Send `message`, the locally saved mentor configuration, and, when available,
+  the complete locally saved `profile` object.
   Ordinary text and voice reflections supply only the complete profile as saved
-  context, sending empty `actions` and `memories` lists to clear any earlier context.
+  context, sending empty `actions` and `memories` lists.
   Daily Reflection supplies action and memory context as described below. Memory
   context includes only title, summary, and date, never saved conversations.
-  Onboarding uses six fixed questions and saves a local profile without AI calls.
-  The optional `onboarding` flag remains available for older reflection flows. Profile
-  context remains available for later turns and summarization in the same
-  in-memory thread. Supplied action and memory lists replace earlier context;
-  empty lists clear it, while omitted lists preserve it for older clients.
+  Onboarding uses four local questions: the user's purpose followed by three
+  mentor dimensions. It does not call this endpoint or write its purpose answer
+  into the profile. Profile context remains available for later turns and summarization in the same
+  in-memory thread. Mentor configuration plus action and memory lists are required
+  on every message; the lists replace earlier context and may be empty.
   For Daily Reflection, send `daily_reflection` with `previous_completed_at`
   (null on the first reflection) and `started_at`. The client freezes context at
   the start: up to three nearest-deadline active actions, and up to three each of
@@ -62,4 +63,4 @@ are no longer independent profile fields. Shared definitions and update examples
 in `app/reflection/profile_policy.py` are used by both chat and summary prompts.
 Updates remain suggestions requiring explicit confirmation in the app. List edits
 remove the exact saved text and add its revision, preserving unrelated entries.
-Onboarding snapshots remain local and are excluded from AI context. The app stores these fields directly, without legacy field mappings or migration logic.
+The app stores these fields directly, without legacy field mappings or migration logic.

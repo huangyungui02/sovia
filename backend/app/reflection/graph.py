@@ -9,7 +9,7 @@ from .state import ReflectionState
 
 
 def route_operation(state: ReflectionState) -> Literal["chat", "summarize"]:
-    return state.get("operation", "chat")
+    return state["operation"]
 
 
 builder = StateGraph(ReflectionState)

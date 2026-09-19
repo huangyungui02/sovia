@@ -94,16 +94,8 @@ struct OnboardingDraft: Codable, Equatable {
         return MentorConfiguration(
             styles: styles,
             approaches: approaches,
-            perspectives: perspectives,
-            version: 1
+            perspectives: perspectives
         )
-    }
-
-    @MainActor
-    func makeProfile(at date: Date = .now) -> ReflectionProfile {
-        let profile = ReflectionProfile()
-        profile.onboardingCompletedAt = date
-        return profile
     }
 }
 
@@ -207,9 +199,7 @@ struct OnboardingView: View {
                     draft.mentor = configuration
                     draft.markMentorDimensionCustomized(dimension)
                 }
-            ),
-            showsStepTitle: false,
-            prioritizesSelectedOptions: true
+            )
         )
         .id(draft.step)
     }
@@ -247,7 +237,7 @@ struct OnboardingView: View {
     }
 
     private func complete() {
-        let profile = draft.makeProfile()
+        let profile = ReflectionProfile()
         let mentorPreferences = MentorPreferences(configuration: draft.mentor)
         modelContext.insert(profile)
         modelContext.insert(mentorPreferences)

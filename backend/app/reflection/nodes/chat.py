@@ -44,7 +44,6 @@ async def chat_node(state: ReflectionState) -> dict:
     instructions = COACH_PROMPT + mentor_prompt(state.get("mentor")) + saved_context(state)
     history = [SystemMessage(content=instructions), *state.get("messages", [])]
     full_body = ""
-    options: list[str] = []
 
     async def model_chunks():
         async for chunk in model.get_model().astream(history):
@@ -55,13 +54,6 @@ async def chat_node(state: ReflectionState) -> dict:
             full_body += value
             writer({"type": "delta", "delta": value})
         else:
-            options = value
-            writer({"type": "options", "options": options})
+            writer({"type": "options", "options": value})
 
-    turn = state.get("turn", 0) + 1
-    return {
-        "messages": [AIMessage(content=full_body.strip())],
-        "response": full_body.strip(),
-        "options": options,
-        "turn": turn,
-    }
+    return {"messages": [AIMessage(content=full_body.strip())]}

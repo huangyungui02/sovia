@@ -4,14 +4,13 @@ struct SessionStreamEvent: Decodable {
     let type: String
     let delta: String?
     let options: [String]?
-    let step: Int?
     let message: String?
 }
 
 struct SessionSummary: Decodable, Identifiable {
     let memory: MemoryDraft
     let actions: [SuggestedAction]
-    let profilePatch: ProfilePatch?
+    let profilePatch: ProfilePatch
 
     var id: String { memory.title }
 
@@ -63,13 +62,11 @@ struct SessionMentorContext: Encodable, Equatable {
     let styles: [String]
     let approaches: [String]
     let perspectives: [String]
-    let version: Int
 
     init(configuration: MentorConfiguration) {
         styles = configuration.styles
         approaches = configuration.approaches
         perspectives = configuration.perspectives
-        version = configuration.version
     }
 }
 

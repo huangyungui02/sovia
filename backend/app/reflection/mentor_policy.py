@@ -5,7 +5,6 @@ DEFAULT_MENTOR = {
     "styles": ["warm", "direct", "candid"],
     "approaches": ["explore", "challenge"],
     "perspectives": ["systems_thinking", "stoicism", "behavioral_science"],
-    "version": 1,
 }
 
 STYLE_RULES = {

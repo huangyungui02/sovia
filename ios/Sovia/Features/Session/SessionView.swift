@@ -17,16 +17,13 @@ struct SessionView: View {
     @Query private var mentorPreferences: [MentorPreferences]
 
     let startingPrompt: String
-    var isOnboarding = false
     var isDailyReflection = false
-    var onComplete: (() -> Void)?
 
     @State private var threadID = UUID()
     @State private var response = ""
     @State private var options: [String] = []
     @State private var selectedAnswer: String?
     @State private var note = ""
-    @State private var step = 1
     @State private var phase: Phase = .idle
     @State private var lastPrompt = ""
     @State private var conversationTurns: [ReflectionTurn] = []
@@ -44,7 +41,6 @@ struct SessionView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 28) {
-                    if isOnboarding { progress }
                     conversation(proxy: proxy)
                 }
                 .padding(.horizontal, 28)
@@ -72,9 +68,9 @@ struct SessionView: View {
                 }
             }
         }
-        .navigationTitle(isOnboarding ? String(localized: "Getting to know yourself") : isDailyReflection ? String(localized: "Daily Reflection") : String(localized: "Reflection"))
+        .navigationTitle(isDailyReflection ? String(localized: "Daily Reflection") : String(localized: "Reflection"))
         .navigationBarTitleDisplayMode(.inline)
-        .navigationBarBackButtonHidden(isOnboarding || phase == .ending)
+        .navigationBarBackButtonHidden(phase == .ending)
         .toolbarVisibility(.hidden, for: .tabBar)
         .task {
             guard !hasStarted else { return }
@@ -83,31 +79,7 @@ struct SessionView: View {
         }
         .sheet(item: $summaryForConfirmation) { summary in
             ActionConfirmationView(summary: summary) {
-                if isOnboarding {
-                    onComplete?()
-                } else {
-                    dismiss()
-                }
-            }
-        }
-    }
-
-    private var progress: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .firstTextBaseline) {
-                if isOnboarding {
-                    Text("Who you are, what you want, and where you are now")
-                        .font(.subheadline)
-                        .foregroundStyle(.primary)
-                }
-                Spacer()
-                Text(step <= 6 ? "\(step) / 6" : "\(step)")
-                    .font(.subheadline.monospacedDigit())
-                    .foregroundStyle(.primary)
-            }
-            if isOnboarding {
-                ProgressView(value: min(Double(step), 6), total: 6)
-                    .tint(.primary)
+                dismiss()
             }
         }
     }
@@ -402,17 +374,13 @@ struct SessionView: View {
                 mentor: mentor,
                 actions: contextActions,
                 memories: memories,
-                dailyReflection: dailySnapshot?.context,
-                onboarding: isOnboarding
+                dailyReflection: dailySnapshot?.context
             ) {
                 switch event.type {
                 case "delta":
                     response += event.delta ?? ""
                 case "options":
                     options = event.options ?? []
-                case "done":
-                    step = event.step ?? step
-                    phase = .ready
                 default:
                     break
                 }
@@ -531,7 +499,8 @@ private struct ActionConfirmationView: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
 
-                    if let patch = summary.profilePatch, patch.hasChanges {
+                    if summary.profilePatch.hasChanges {
+                        let patch = summary.profilePatch
                         Divider()
                         VStack(alignment: .leading, spacing: 24) {
                             Text("Update personal profile")
@@ -677,7 +646,8 @@ private struct ActionConfirmationView: View {
                 )
             )
         }
-        if approveProfileUpdates, let patch = summary.profilePatch, patch.hasChanges {
+        if approveProfileUpdates, summary.profilePatch.hasChanges {
+            let patch = summary.profilePatch
             let profile = profiles.first ?? ReflectionProfile()
             if profile.modelContext == nil { modelContext.insert(profile) }
             profile.apply(patch)

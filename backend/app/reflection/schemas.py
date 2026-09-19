@@ -1,11 +1,15 @@
 from typing import Literal
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from .profile_policy import PROFILE_FIELDS
 
 
-class ProfileContext(BaseModel):
+class InputModel(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class ProfileContext(InputModel):
     about_me: str = Field(default="", description=PROFILE_FIELDS["about_me"])
     life_context: str = Field(default="", description=PROFILE_FIELDS["life_context"])
     current_focus: list[str] = Field(default_factory=list, description=PROFILE_FIELDS["current_focus"])
@@ -18,7 +22,7 @@ class ProfileContext(BaseModel):
     challenges: list[str] = Field(default_factory=list, description=PROFILE_FIELDS["challenges"])
 
 
-class ActionContext(BaseModel):
+class ActionContext(InputModel):
     title: str
     status: Literal["active", "paused", "abandoned", "completed"]
     due_date: str
@@ -27,18 +31,18 @@ class ActionContext(BaseModel):
     cancellation_reason: str | None = None
 
 
-class MemoryContext(BaseModel):
+class MemoryContext(InputModel):
     title: str
     summary: str
     date: str
 
 
-class DailyReflectionContext(BaseModel):
+class DailyReflectionContext(InputModel):
     previous_completed_at: str | None = None
     started_at: str
 
 
-class MentorConfig(BaseModel):
+class MentorConfig(InputModel):
     styles: list[Literal["warm", "calm", "direct", "candid", "playful"]] = Field(
         default_factory=lambda: ["warm", "direct", "candid"]
     )
@@ -49,7 +53,6 @@ class MentorConfig(BaseModel):
         "systems_thinking", "stoicism", "existentialism", "behavioral_science", "acceptance_commitment",
         "attachment_theory"
     ]] = Field(default_factory=lambda: ["systems_thinking", "stoicism", "behavioral_science"])
-    version: Literal[1] = 1
 
     @model_validator(mode="after")
     def selections_are_unique(self):
@@ -60,14 +63,13 @@ class MentorConfig(BaseModel):
         return self
 
 
-class MessageRequest(BaseModel):
+class MessageRequest(InputModel):
     message: str = Field(min_length=1, max_length=8_000)
     profile: ProfileContext | None = None
-    mentor: MentorConfig | None = None
-    actions: list[ActionContext] | None = None
-    memories: list[MemoryContext] | None = Field(default=None, max_length=5)
+    mentor: MentorConfig
+    actions: list[ActionContext]
+    memories: list[MemoryContext] = Field(max_length=5)
     daily_reflection: DailyReflectionContext | None = None
-    onboarding: bool = False
 
 
 class ProfilePatch(BaseModel):

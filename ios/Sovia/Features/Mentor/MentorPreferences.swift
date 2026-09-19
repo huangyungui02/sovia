@@ -5,13 +5,11 @@ struct MentorConfiguration: Codable, Equatable, Sendable {
     var styles: [String]
     var approaches: [String]
     var perspectives: [String]
-    var version: Int
 
     static let defaultConfiguration = MentorConfiguration(
         styles: ["warm", "direct", "candid"],
         approaches: ["explore", "challenge"],
-        perspectives: ["systems_thinking", "stoicism", "behavioral_science"],
-        version: 1
+        perspectives: ["systems_thinking", "stoicism", "behavioral_science"]
     )
 }
 
@@ -20,21 +18,18 @@ final class MentorPreferences {
     var styles: [String] = []
     var approaches: [String] = []
     var perspectives: [String] = []
-    var configurationVersion: Int = 1
 
     init(configuration: MentorConfiguration = .defaultConfiguration) {
         styles = configuration.styles
         approaches = configuration.approaches
         perspectives = configuration.perspectives
-        configurationVersion = configuration.version
     }
 
     var configuration: MentorConfiguration {
         MentorConfiguration(
             styles: styles,
             approaches: approaches,
-            perspectives: perspectives,
-            version: configurationVersion
+            perspectives: perspectives
         )
     }
 
@@ -42,7 +37,6 @@ final class MentorPreferences {
         styles = configuration.styles
         approaches = configuration.approaches
         perspectives = configuration.perspectives
-        configurationVersion = configuration.version
     }
 }
 
@@ -52,14 +46,6 @@ enum MentorDimension: String, CaseIterable, Identifiable {
     case perspective
 
     var id: Self { self }
-
-    var title: String {
-        switch self {
-        case .style: String(localized: "Style")
-        case .approach: String(localized: "Approach")
-        case .perspective: String(localized: "Perspective")
-        }
-    }
 
     var question: String {
         switch self {

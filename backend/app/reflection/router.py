@@ -32,24 +32,18 @@ async def create_message(thread_id: str, request: MessageRequest) -> StreamingRe
     async def events() -> AsyncIterator[bytes]:
         async with _thread_locks[thread_id]:
             try:
-                yield encode_event({"type": "start"})
-                final_turn = 0
                 async for part in reflection_graph.astream(
                     chat_input(
-                        message, profile=request.profile, mentor=request.mentor, onboarding=request.onboarding,
-                        actions=request.actions, memories=request.memories,
+                        message, mentor=request.mentor, actions=request.actions,
+                        memories=request.memories, profile=request.profile,
                         daily_reflection=request.daily_reflection,
                     ),
                     graph_config(thread_id),
-                    stream_mode=["custom", "updates"],
+                    stream_mode=["custom"],
                     version="v2",
                 ):
                     if part["type"] == "custom":
                         yield encode_event(part["data"])
-                    elif part["type"] == "updates":
-                        chat_update = part["data"].get("chat", {})
-                        final_turn = chat_update.get("turn", final_turn)
-                yield encode_event({"type": "done", "step": final_turn})
             except asyncio.CancelledError:
                 raise
             except Exception as error:

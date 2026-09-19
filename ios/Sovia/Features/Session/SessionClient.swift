@@ -30,8 +30,7 @@ struct SessionClient: Sendable {
         mentor: SessionMentorContext,
         actions: [SessionActionContext],
         memories: [SessionMemoryContext],
-        dailyReflection: SessionDailyReflectionContext? = nil,
-        onboarding: Bool
+        dailyReflection: SessionDailyReflectionContext? = nil
     ) -> AsyncThrowingStream<SessionStreamEvent, Error> {
         AsyncThrowingStream { continuation in
             let task = Task {
@@ -45,7 +44,14 @@ struct SessionClient: Sendable {
                     request.httpMethod = "POST"
                     request.setValue("application/json", forHTTPHeaderField: "Content-Type")
                     request.httpBody = try JSONEncoder().encode(
-                        MessageRequest(message: message, profile: profile, mentor: mentor, actions: actions, memories: memories, dailyReflection: dailyReflection, onboarding: onboarding)
+                        SessionMessageRequest(
+                            message: message,
+                            profile: profile,
+                            mentor: mentor,
+                            actions: actions,
+                            memories: memories,
+                            dailyReflection: dailyReflection
+                        )
                     )
 
                     let (bytes, response) = try await session.bytes(for: request)
@@ -97,17 +103,16 @@ struct SessionClient: Sendable {
     }
 }
 
-private struct MessageRequest: Encodable {
+struct SessionMessageRequest: Encodable {
     let message: String
     let profile: SessionProfileContext?
     let mentor: SessionMentorContext
     let actions: [SessionActionContext]
     let memories: [SessionMemoryContext]
     let dailyReflection: SessionDailyReflectionContext?
-    let onboarding: Bool
 
     enum CodingKeys: String, CodingKey {
-        case message, profile, actions, memories, onboarding
+        case message, profile, mentor, actions, memories
         case dailyReflection = "daily_reflection"
     }
 }
