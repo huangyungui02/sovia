@@ -170,6 +170,45 @@ struct SoviaTests {
         #expect(restored.selections == draft.selections)
     }
 
+    @Test func onboardingInitialMemoryUsesAllSelectedPurposesInEnglish() throws {
+        let bundle = try localizedBundle(for: "en")
+        let content = try #require(OnboardingPurpose.initialMemoryContent(
+            for: [
+                "understand myself better",
+                "find direction in life",
+                "make better decisions",
+            ],
+            bundle: bundle
+        ))
+
+        #expect(content.title == "My First Day with Sovia")
+        #expect(content.summary == "I came here to understand myself better, find direction in life, and make better decisions.")
+    }
+
+    @Test func onboardingInitialMemoryUsesAllSelectedPurposesInChinese() throws {
+        let bundle = try localizedBundle(for: "zh-Hans")
+        let content = try #require(OnboardingPurpose.initialMemoryContent(
+            for: [
+                "更好地理解自己",
+                "找到自己的方向",
+                "做出更好的选择",
+            ],
+            bundle: bundle
+        ))
+
+        #expect(content.title == "来到 Sovia 的第一天")
+        #expect(content.summary == "我来到这里，是想更好地理解自己、找到自己的方向，也希望做出更好的选择。")
+    }
+
+    @Test func onboardingInitialMemoryRequiresAPurpose() {
+        #expect(OnboardingPurpose.initialMemoryContent(for: []) == nil)
+    }
+
+    private func localizedBundle(for language: String) throws -> Bundle {
+        let path = try #require(Bundle.main.path(forResource: language, ofType: "lproj"))
+        return try #require(Bundle(path: path))
+    }
+
     @MainActor @Test func memoryContextExcludesSavedConversation() throws {
         let memory = MemoryEntry(date: .now, title: "An insight", summary: "A concise summary",
                                  conversation: [ReflectionTurn(userMessage: "Private full dialogue", coachResponse: "A question")])

@@ -1,6 +1,11 @@
 import SwiftData
 import SwiftUI
 
+struct OnboardingMemoryContent: Equatable {
+    let title: String
+    let summary: String
+}
+
 enum OnboardingPurpose {
     static var title: String {
         String(localized: "What would you like Sovia to help you with?")
@@ -16,6 +21,60 @@ enum OnboardingPurpose {
             "Turn insight into action",
         ]
         return values.map { String(localized: $0) }
+    }
+
+    static func initialMemoryContent(
+        for selections: [String],
+        bundle: Bundle = .main
+    ) -> OnboardingMemoryContent? {
+        guard let lastSelection = selections.last else { return nil }
+
+        let title = localizedString(
+            "My First Day with Sovia",
+            defaultValue: "My First Day with Sovia",
+            bundle: bundle
+        )
+        let summary: String
+
+        switch selections.count {
+        case 1:
+            let format = localizedString(
+                "onboarding-initial-memory-single-summary",
+                defaultValue: "I came here to %@.",
+                bundle: bundle
+            )
+            summary = String(format: format, locale: .current, lastSelection)
+        case 2:
+            let format = localizedString(
+                "onboarding-initial-memory-two-item-summary",
+                defaultValue: "I came here to %@ and %@.",
+                bundle: bundle
+            )
+            summary = String(format: format, locale: .current, selections[0], lastSelection)
+        default:
+            let separator = localizedString(
+                "onboarding-purpose-list-separator",
+                defaultValue: ", ",
+                bundle: bundle
+            )
+            let precedingSelections = selections.dropLast().joined(separator: separator)
+            let format = localizedString(
+                "onboarding-initial-memory-multiple-item-summary",
+                defaultValue: "I came here to %@, and %@.",
+                bundle: bundle
+            )
+            summary = String(format: format, locale: .current, precedingSelections, lastSelection)
+        }
+
+        return OnboardingMemoryContent(title: title, summary: summary)
+    }
+
+    private static func localizedString(
+        _ key: StaticString,
+        defaultValue: String.LocalizationValue,
+        bundle: Bundle
+    ) -> String {
+        String(localized: key, defaultValue: defaultValue, bundle: bundle)
     }
 }
 
@@ -239,8 +298,14 @@ struct OnboardingView: View {
     private func complete() {
         let profile = ReflectionProfile()
         let mentorPreferences = MentorPreferences(configuration: draft.mentor)
+        let initialMemory = OnboardingPurpose.initialMemoryContent(for: draft.selections).map {
+            MemoryEntry(date: .now, title: $0.title, summary: $0.summary)
+        }
         modelContext.insert(profile)
         modelContext.insert(mentorPreferences)
+        if let initialMemory {
+            modelContext.insert(initialMemory)
+        }
         do {
             try modelContext.save()
             savedDraft = ""
@@ -248,6 +313,9 @@ struct OnboardingView: View {
         } catch {
             modelContext.delete(profile)
             modelContext.delete(mentorPreferences)
+            if let initialMemory {
+                modelContext.delete(initialMemory)
+            }
             saveError = String(localized: "Your Sovia setup couldn't be saved. Please try again.")
         }
     }

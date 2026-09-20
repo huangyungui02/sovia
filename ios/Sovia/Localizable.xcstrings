@@ -1,6 +1,9 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    ", " : {
+
+    },
     "Abandon" : {
       "localizations" : {
         "zh-Hans" : {
@@ -791,6 +794,29 @@
         }
       }
     },
+    "I came here to %@ and %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "I came here to %1$@ and %2$@."
+          }
+        }
+      }
+    },
+    "I came here to %@, and %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "I came here to %1$@, and %2$@."
+          }
+        }
+      }
+    },
+    "I came here to %@." : {
+
+    },
     "Important wishes or values that pull you in different directions." : {
       "localizations" : {
         "zh-Hans" : {
@@ -951,6 +977,16 @@
         }
       }
     },
+    "My First Day with Sovia" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "来到 Sovia 的第一天"
+          }
+        }
+      }
+    },
     "New action" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1067,6 +1103,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "初始问答进度"
+          }
+        }
+      }
+    },
+    "onboarding-initial-memory-multiple-item-summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I came here to %@, and %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我来到这里，是想%@，也希望%@。"
+          }
+        }
+      }
+    },
+    "onboarding-initial-memory-single-summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I came here to %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我来到这里，是想%@。"
+          }
+        }
+      }
+    },
+    "onboarding-initial-memory-two-item-summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I came here to %@ and %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我来到这里，是想%@，也希望%@。"
+          }
+        }
+      }
+    },
+    "onboarding-purpose-list-separator" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", "
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "、"
           }
         }
       }
