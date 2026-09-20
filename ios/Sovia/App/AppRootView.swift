@@ -9,6 +9,7 @@ enum AppTab: Hashable {
 }
 
 struct AppRootView: View {
+    @Environment(\.modelContext) private var modelContext
     @AppStorage("hasCompletedSelfReflectionOnboarding") private var hasCompletedOnboarding = false
     @State private var selection: AppTab = .home
 
@@ -16,6 +17,7 @@ struct AppRootView: View {
         Group {
             if hasCompletedOnboarding {
                 mainTabs
+                    .task { seedSoviaTasksIfNeeded() }
             } else {
                 OnboardingView {
                     hasCompletedOnboarding = true
@@ -23,6 +25,12 @@ struct AppRootView: View {
             }
         }
         .tint(.primary)
+    }
+
+    private func seedSoviaTasksIfNeeded() {
+        guard (try? modelContext.fetchCount(FetchDescriptor<SoviaTask>())) == 0 else { return }
+        SoviaTask.onboardingTasks().forEach(modelContext.insert)
+        try? modelContext.save()
     }
 
     private var mainTabs: some View {

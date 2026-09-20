@@ -30,7 +30,8 @@ struct SessionClient: Sendable {
         mentor: SessionMentorContext,
         actions: [SessionActionContext],
         memories: [SessionMemoryContext],
-        dailyReflection: SessionDailyReflectionContext? = nil
+        dailyReflection: SessionDailyReflectionContext? = nil,
+        taskContext: SessionTaskContext? = nil
     ) -> AsyncThrowingStream<SessionStreamEvent, Error> {
         AsyncThrowingStream { continuation in
             let task = Task {
@@ -50,7 +51,8 @@ struct SessionClient: Sendable {
                             mentor: mentor,
                             actions: actions,
                             memories: memories,
-                            dailyReflection: dailyReflection
+                            dailyReflection: dailyReflection,
+                            taskContext: taskContext
                         )
                     )
 
@@ -110,10 +112,30 @@ struct SessionMessageRequest: Encodable {
     let actions: [SessionActionContext]
     let memories: [SessionMemoryContext]
     let dailyReflection: SessionDailyReflectionContext?
+    let taskContext: SessionTaskContext?
+
+    init(
+        message: String,
+        profile: SessionProfileContext?,
+        mentor: SessionMentorContext,
+        actions: [SessionActionContext],
+        memories: [SessionMemoryContext],
+        dailyReflection: SessionDailyReflectionContext?,
+        taskContext: SessionTaskContext? = nil
+    ) {
+        self.message = message
+        self.profile = profile
+        self.mentor = mentor
+        self.actions = actions
+        self.memories = memories
+        self.dailyReflection = dailyReflection
+        self.taskContext = taskContext
+    }
 
     enum CodingKeys: String, CodingKey {
         case message, profile, mentor, actions, memories
         case dailyReflection = "daily_reflection"
+        case taskContext = "task"
     }
 }
 

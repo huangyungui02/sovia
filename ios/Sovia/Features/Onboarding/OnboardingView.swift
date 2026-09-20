@@ -301,11 +301,13 @@ struct OnboardingView: View {
         let initialMemory = OnboardingPurpose.initialMemoryContent(for: draft.selections).map {
             MemoryEntry(date: .now, title: $0.title, summary: $0.summary)
         }
+        let initialTasks = SoviaTask.onboardingTasks()
         modelContext.insert(profile)
         modelContext.insert(mentorPreferences)
         if let initialMemory {
             modelContext.insert(initialMemory)
         }
+        initialTasks.forEach(modelContext.insert)
         do {
             try modelContext.save()
             savedDraft = ""
@@ -316,6 +318,7 @@ struct OnboardingView: View {
             if let initialMemory {
                 modelContext.delete(initialMemory)
             }
+            initialTasks.forEach(modelContext.delete)
             saveError = String(localized: "Your Sovia setup couldn't be saved. Please try again.")
         }
     }

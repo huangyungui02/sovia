@@ -37,6 +37,7 @@ async def create_message(thread_id: str, request: MessageRequest) -> StreamingRe
                         message, mentor=request.mentor, actions=request.actions,
                         memories=request.memories, profile=request.profile,
                         daily_reflection=request.daily_reflection,
+                        task=request.task,
                     ),
                     graph_config(thread_id),
                     stream_mode=["custom"],

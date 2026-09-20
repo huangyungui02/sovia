@@ -11,13 +11,20 @@ struct SessionSummary: Decodable, Identifiable {
     let memory: MemoryDraft
     let actions: [SuggestedAction]
     let profilePatch: ProfilePatch
+    let nextTask: NextTaskDraft?
 
     var id: String { memory.title }
 
     enum CodingKeys: String, CodingKey {
         case memory, actions
         case profilePatch = "profile_patch"
+        case nextTask = "next_task"
     }
+}
+
+struct NextTaskDraft: Decodable {
+    let title: String
+    let prompt: String
 }
 
 struct SessionProfileContext: Encodable {
@@ -119,6 +126,18 @@ struct SessionDailyReflectionContext: Encodable {
     enum CodingKeys: String, CodingKey {
         case previousCompletedAt = "previous_completed_at"
         case startedAt = "started_at"
+    }
+}
+
+struct SessionTaskContext: Encodable {
+    let title: String
+    let prompt: String
+    let cadence: String
+
+    init(task: SoviaTask) {
+        title = task.displayTitle
+        prompt = task.sessionPrompt
+        cadence = task.cadenceRawValue
     }
 }
 

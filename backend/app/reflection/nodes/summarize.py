@@ -20,6 +20,7 @@ SUMMARY_PROMPT = """请把这段已经由用户主动结束的反思对话，整
 - actions 只提取用户已经表达出意愿或对话中自然形成的具体下一步，不要强行制造任务；可以为空。
 - 每个 action 应可执行。根据用户表达的时间和行动本身需要的节奏确定 due_in_days。
 - profile_patch 是可选的个人档案更新。只根据用户明确表达或对话中有充分证据的内容更新，可以完全为空或只更新部分字段。
+- 如果上下文中的 task.cadence 是 oneTime，必须生成 next_task，作为用户完成当前任务后的下一个一次性 Sovia 任务。根据这次对话和已保存档案，选择一个最值得继续探索、但不要与当前任务重复的主题；title 使用与用户相同的语言，简短、具体且有吸引力；prompt 是给导师的明确任务说明，要求一次只问一个问题。不要把它写成行动清单或周期复盘。如果当前任务不是 oneTime，next_task 必须为空。
 """
 
 SUMMARY_REQUEST = "请现在总结以上反思对话，并严格返回要求的结构化结果。"
@@ -39,4 +40,9 @@ async def summarize_node(state: ReflectionState) -> dict:
         payload = summary.model_dump()
     else:
         payload = SessionSummary.model_validate(summary).model_dump()
+    is_one_time_task = state.get("task", {}).get("cadence") == "oneTime"
+    if is_one_time_task and payload["next_task"] is None:
+        raise ValueError("A completed one-time task must include next_task")
+    if not is_one_time_task:
+        payload["next_task"] = None
     return {"summary": payload}

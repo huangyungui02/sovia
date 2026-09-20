@@ -254,7 +254,29 @@
         }
       }
     },
+    "Begin this reflection" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开始这次反思"
+          }
+        }
+      }
+    },
+    "Begin this task" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开始这个任务"
+          }
+        }
+      }
+    },
     "Begin today's reflection" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -330,6 +352,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你希望生活、状态或行为发生的变化。"
+          }
+        }
+      }
+    },
+    "Check-in" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日回顾"
           }
         }
       }
@@ -525,6 +557,7 @@
       }
     },
     "Daily Reflection" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -734,12 +767,96 @@
         }
       }
     },
+    "Guide me through a reflection on the past month, one question at a time. Help me see the larger patterns, progress, tensions, and priorities emerging in my life." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请带我回顾过去一个月，一次问一个问题。帮我看见生活中逐渐浮现的整体模式、进展、张力和优先事项。"
+          }
+        }
+      }
+    },
+    "Guide me through a reflection on the past month, one question at a time. Help me understand what has been changing in me and in my life recently." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请带我反思过去一个月，一次问一个问题。帮我理解最近自己和生活中发生了哪些变化。"
+          }
+        }
+      }
+    },
+    "Guide me through a reflection on the past week, one question at a time. Help me notice what mattered, what changed, and what deserves attention next." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请带我回顾过去一周，一次问一个问题。帮我看见什么很重要、什么发生了变化，以及接下来什么值得关注。"
+          }
+        }
+      }
+    },
+    "Guide me through a reflection on the past year, one question at a time. Help me understand what shaped me, what I want to carry forward, and what I am ready to change." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请带我回顾过去一年，一次问一个问题。帮我理解什么塑造了我、什么想继续带在身上，以及什么已经准备好改变。"
+          }
+        }
+      }
+    },
+    "Guide me through a review of the past week, one question at a time. Help me notice what kept showing up and what it may be telling me." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请带我回顾过去一周，一次问一个问题。帮我留意哪些事情反复出现，以及它可能在告诉我什么。"
+          }
+        }
+      }
+    },
+    "Guide me through a review of the past year, one question at a time. Help me understand the person I have become over the course of this year." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请带我回顾过去一年，一次问一个问题。帮我理解这一年里，我变成了怎样的人。"
+          }
+        }
+      }
+    },
     "Guide me through my daily reflection, one question at a time. Use my recent actions and reflections when relevant, and start by asking what feels most important to reflect on today." : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "请带我进行每日反思，一次问一个问题。在相关时参考我最近的行动和反思，先问问今天我最想回顾什么。"
+          }
+        }
+      }
+    },
+    "Guide me through today's check-in, one question at a time. Help me look at what happened today and how I am right now. Use my recent actions and memories when relevant." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请带我进行今日回顾，一次问一个问题。帮我看看今天发生了什么，以及我现在怎么样。在相关时参考我最近的行动和记忆。"
+          }
+        }
+      }
+    },
+    "Help me begin knowing myself. Guide me one question at a time to understand who I am, what matters to me, and what I hope to change. Start gently with what feels most relevant right now." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请带我开始认识自己，一次问一个问题，帮助我理解自己是谁、什么对我重要，以及我希望改变什么。先从此刻最贴近我的地方温和地开始。"
           }
         }
       }
@@ -857,6 +974,16 @@
         }
       }
     },
+    "Know Yourself" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "认识你自己"
+          }
+        }
+      }
+    },
     "Lasting constraints and difficulties that affect your choices or progress." : {
       "localizations" : {
         "zh-Hans" : {
@@ -917,6 +1044,28 @@
         }
       }
     },
+    "Look across the year and make sense of what has shaped you." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回望这一年，理解什么塑造了现在的你。"
+          }
+        }
+      }
+    },
+    "Look back on the week and notice what deserves your attention." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回看这一周，留意什么值得你继续关注。"
+          }
+        }
+      }
+    },
     "Make better decisions" : {
       "localizations" : {
         "zh-Hans" : {
@@ -973,6 +1122,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "麦克风音量"
+          }
+        }
+      }
+    },
+    "Monthly Reflection" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "月度反思"
           }
         }
       }
@@ -1058,11 +1217,33 @@
       }
     },
     "No reflection recorded for this day." : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "这一天还没有反思记录。"
+          }
+        }
+      }
+    },
+    "No reflection recorded for this task." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这项任务没有留下反思记录。"
+          }
+        }
+      }
+    },
+    "No result recorded for this task." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这项任务还没有留下记录。"
           }
         }
       }
@@ -1186,6 +1367,7 @@
       }
     },
     "Pause, look back, and make room for what matters. One reflection each day." : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -1492,6 +1674,17 @@
         }
       }
     },
+    "Step back and notice the larger patterns taking shape this month." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退后一步，看看这个月逐渐成形的整体脉络。"
+          }
+        }
+      }
+    },
     "Stoicism" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1538,6 +1731,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "系统思维"
+          }
+        }
+      }
+    },
+    "Take a little time to explore this part of yourself with Sovia." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "花一点时间，和 Sovia 一起探索自己的这一面。"
           }
         }
       }
@@ -1722,12 +1925,63 @@
         }
       }
     },
+    "Weekly Reflection" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每周复盘"
+          }
+        }
+      }
+    },
+    "Weekly Review" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每周复盘"
+          }
+        }
+      }
+    },
+    "What happened today? How are you right now?" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天发生了什么？我现在怎么样？"
+          }
+        }
+      }
+    },
+    "What has been changing for you lately?" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我最近发生了什么变化？"
+          }
+        }
+      }
+    },
     "What is important to you?" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "什么对你来说是重要的？"
+          }
+        }
+      }
+    },
+    "What kept showing up this week?" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这一周有什么反复出现的东西？"
           }
         }
       }
@@ -1782,6 +2036,16 @@
         }
       }
     },
+    "Who have you become over the past year?" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这一年，我变成了怎样的人？"
+          }
+        }
+      }
+    },
     "Why are you abandoning this action?" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1808,6 +2072,27 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "写一写"
+          }
+        }
+      }
+    },
+    "Year in Review" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "年度回顾"
+          }
+        }
+      }
+    },
+    "Yearly Reflection" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每年复盘"
           }
         }
       }

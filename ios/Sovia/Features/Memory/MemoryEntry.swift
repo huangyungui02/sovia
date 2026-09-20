@@ -19,19 +19,22 @@ final class MemoryEntry {
     var summary: String
     var conversationData: Data = Data()
     var kindRawValue: String = "chat"
+    var soviaTaskID: UUID?
 
     init(
         date: Date,
         title: String,
         summary: String,
         conversation: [ReflectionTurn] = [],
-        kind: MemoryKind = .chat
+        kind: MemoryKind = .chat,
+        soviaTaskID: UUID? = nil
     ) {
         self.date = date
         self.title = title
         self.summary = summary
         conversationData = (try? JSONEncoder().encode(conversation)) ?? Data()
         kindRawValue = kind.rawValue
+        self.soviaTaskID = soviaTaskID
     }
 
     static func latestDailyReflection(in context: ModelContext) throws -> MemoryEntry? {

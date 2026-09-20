@@ -42,6 +42,12 @@ class DailyReflectionContext(InputModel):
     started_at: str
 
 
+class TaskContext(InputModel):
+    title: str
+    prompt: str
+    cadence: Literal["oneTime", "daily", "weekly", "monthly", "yearly"]
+
+
 class MentorConfig(InputModel):
     styles: list[Literal["warm", "calm", "direct", "candid", "playful"]] = Field(
         default_factory=lambda: ["warm", "direct", "candid"]
@@ -70,6 +76,7 @@ class MessageRequest(InputModel):
     actions: list[ActionContext]
     memories: list[MemoryContext] = Field(max_length=5)
     daily_reflection: DailyReflectionContext | None = None
+    task: TaskContext | None = None
 
 
 class ProfilePatch(BaseModel):
@@ -107,7 +114,13 @@ class MemoryDraft(BaseModel):
     summary: str = Field(max_length=500, description="A personal record of at most 500 characters, with no fixed sentence count; use only the length the content needs. Preserve the user's voice, narrative perspective, concrete context and uncertainty; include only user-supported thoughts, without forced insights, conclusions, or advice")
 
 
+class NextTask(BaseModel):
+    title: str = Field(description="A short, inviting title for the user's next one-time guided task")
+    prompt: str = Field(description="An instruction that tells the mentor what this next task should explore, one question at a time")
+
+
 class SessionSummary(BaseModel):
     memory: MemoryDraft
     actions: list[SuggestedAction] = Field(default_factory=list, max_length=5)
     profile_patch: ProfilePatch = Field(default_factory=ProfilePatch)
+    next_task: NextTask | None = None

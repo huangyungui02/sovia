@@ -3,12 +3,13 @@ import SwiftData
 import SwiftUI
 
 private enum HomeSession: Hashable {
-    case daily
+    case task(UUID)
     case freeform(String)
 }
 
 struct HomeView: View {
-    @Query(filter: #Predicate<MemoryEntry> { $0.kindRawValue == "dailyReflection" }, sort: \MemoryEntry.date, order: .reverse) private var dailyReflections: [MemoryEntry]
+    @Query(sort: \MemoryEntry.date, order: .reverse) private var memories: [MemoryEntry]
+    @Query(sort: \SoviaTask.createdAt) private var tasks: [SoviaTask]
     @State private var submittedPrompt = ""
     @State private var selectedSession: HomeSession?
     @State private var inputMode: ReflectionInputMode?
@@ -18,15 +19,20 @@ struct HomeView: View {
     var body: some View {
         TimelineView(.periodic(from: .now, by: 60)) { timeline in
             ScrollView {
-                HomeCalendarView(selectedDate: $selectedDate, today: timeline.date, completedDates: dailyReflections.map(\.date))
+                HomeCalendarView(selectedDate: $selectedDate, today: timeline.date, completedDates: memoriesWithTasks.map(\.date))
                     .padding(.horizontal, 28)
 
-                DailyReflectionCard(
-                    date: selectedDate,
-                    isToday: Calendar.current.isDate(selectedDate, inSameDayAs: timeline.date),
-                    completed: dailyReflections.first { Calendar.current.isDate($0.date, inSameDayAs: selectedDate) }
-                ) {
-                    selectedSession = .daily
+                LazyVStack(spacing: 16) {
+                    ForEach(taskOccurrences(on: selectedDate, today: timeline.date), id: \.task.id) { occurrence in
+                        SoviaTaskCard(
+                            task: occurrence.task,
+                            date: selectedDate,
+                            isToday: Calendar.current.isDate(selectedDate, inSameDayAs: timeline.date),
+                            completed: occurrence.memory
+                        ) {
+                            selectedSession = .task(occurrence.task.id)
+                        }
+                    }
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 20)
@@ -67,14 +73,44 @@ struct HomeView: View {
         }
         .navigationDestination(item: $selectedSession) { destination in
             switch destination {
-            case .daily:
-                SessionView(
-                    startingPrompt: String(localized: "Guide me through my daily reflection, one question at a time. Use my recent actions and reflections when relevant, and start by asking what feels most important to reflect on today."),
-                    isDailyReflection: true
-                )
+            case .task(let id):
+                if let task = tasks.first(where: { $0.id == id }) {
+                    SessionView(startingPrompt: task.sessionPrompt, soviaTask: task)
+                }
             case .freeform(let prompt):
                 SessionView(startingPrompt: prompt)
             }
+        }
+    }
+
+    private var memoriesWithTasks: [MemoryEntry] {
+        memories.filter { $0.soviaTaskID != nil || $0.kindRawValue == MemoryKind.dailyReflection.rawValue }
+    }
+
+    private func taskOccurrences(on date: Date, today: Date) -> [(task: SoviaTask, memory: MemoryEntry?)] {
+        tasks
+            .filter { $0.occurs(on: date, today: today) }
+            .sorted { lhs, rhs in
+                cadenceOrder(lhs.cadence) < cadenceOrder(rhs.cadence)
+            }
+            .map { task in
+                let completion = memories.first { memory in
+                    guard Calendar.current.isDate(memory.date, inSameDayAs: date) else { return false }
+                    if memory.soviaTaskID == task.id { return true }
+                    return task.cadence == .daily && memory.soviaTaskID == nil
+                        && memory.kindRawValue == MemoryKind.dailyReflection.rawValue
+                }
+                return (task, completion)
+            }
+    }
+
+    private func cadenceOrder(_ cadence: TaskCadence) -> Int {
+        switch cadence {
+        case .oneTime: 0
+        case .daily: 1
+        case .weekly: 2
+        case .monthly: 3
+        case .yearly: 4
         }
     }
 
@@ -116,7 +152,8 @@ struct HomeView: View {
     }
 }
 
-private struct DailyReflectionCard: View {
+private struct SoviaTaskCard: View {
+    let task: SoviaTask
     let date: Date
     let isToday: Bool
     let completed: MemoryEntry?
@@ -130,12 +167,12 @@ private struct DailyReflectionCard: View {
                 content
             }
             .buttonStyle(.plain)
-            .accessibilityIdentifier("home.daily.completed")
+            .accessibilityIdentifier("home.task.completed")
         } else if isToday {
             content
         } else {
             content
-                .accessibilityIdentifier("home.daily.empty")
+                .accessibilityIdentifier("home.task.empty")
         }
     }
 
@@ -154,12 +191,12 @@ private struct DailyReflectionCard: View {
                         .font(.body)
                         .lineSpacing(6)
                         .foregroundStyle(.secondary)
-                        .accessibilityIdentifier("home.daily.result")
+                        .accessibilityIdentifier("home.task.result.\(task.cadenceRawValue)")
                 } else {
-                    Text("Daily Reflection")
+                    Text(task.displayTitle)
                         .font(.system(.largeTitle, design: .serif).weight(.semibold))
                         .accessibilityAddTraits(.isHeader)
-                    Text(isToday ? String(localized: "Pause, look back, and make room for what matters. One reflection each day.") : String(localized: "No reflection recorded for this day."))
+                    Text(isToday ? taskDescription : String(localized: "No result recorded for this task."))
                         .font(.body)
                         .lineSpacing(6)
                         .foregroundStyle(.secondary)
@@ -184,8 +221,8 @@ private struct DailyReflectionCard: View {
                         .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Begin today's reflection")
-                .accessibilityIdentifier("home.daily.start")
+                .accessibilityLabel(String(localized: "Begin this task"))
+                .accessibilityIdentifier("home.task.start.\(task.cadenceRawValue)")
                 .frame(maxWidth: .infinity, alignment: .center)
             }
         }
@@ -193,6 +230,21 @@ private struct DailyReflectionCard: View {
         .frame(maxWidth: .infinity, minHeight: completed == nil && isToday ? 340 : nil, alignment: .leading)
         .glassEffect(.regular.interactive(completed != nil), in: .rect(cornerRadius: 28))
         .contentShape(RoundedRectangle(cornerRadius: 28))
+    }
+
+    private var taskDescription: String {
+        switch task.cadence {
+        case .oneTime:
+            String(localized: "Take a little time to explore this part of yourself with Sovia.")
+        case .daily:
+            String(localized: "What happened today? How are you right now?")
+        case .weekly:
+            String(localized: "What kept showing up this week?")
+        case .monthly:
+            String(localized: "What has been changing for you lately?")
+        case .yearly:
+            String(localized: "Who have you become over the past year?")
+        }
     }
 }
 
@@ -361,12 +413,12 @@ private struct ReflectionInputSheet: View {
     }
 }
 
-#Preview("Daily Reflection") {
+#Preview("Check-in") {
     NavigationStack { HomeView() }
         .modelContainer(PreviewData.makeModelContainer())
 }
 
-#Preview("Daily Reflection — completed") {
+#Preview("Check-in — completed") {
     let container = PreviewData.makeModelContainer()
     let completedAt = Date.now
     container.mainContext.insert(MemoryEntry(

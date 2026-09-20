@@ -80,7 +80,7 @@ final class SoviaUITests: XCTestCase {
     }
 
     @MainActor
-    func testDailyReflectionHomeInEnglishAndChinese() throws {
+    func testSoviaTasksHomeInEnglishAndChinese() throws {
         let app = XCUIApplication()
         app.launchArguments = [
             "-hasCompletedSelfReflectionOnboarding", "YES",
@@ -88,12 +88,13 @@ final class SoviaUITests: XCTestCase {
         ]
         app.launch()
         XCTAssertTrue(app.tabBars.buttons["Home"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.staticTexts["Daily Reflection"].exists)
+        XCTAssertTrue(app.staticTexts["Know Yourself"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["Speak"].exists)
         XCTAssertTrue(app.buttons["Write"].exists)
-        assertDailyCard(app)
+        assertOneTimeTask(app)
+        reveal("Check-in", in: app)
         let english = XCTAttachment(screenshot: app.screenshot())
-        english.name = "Daily Reflection home — English"
+        english.name = "Sovia tasks home — English"
         english.lifetime = .keepAlways
         add(english)
 
@@ -103,10 +104,11 @@ final class SoviaUITests: XCTestCase {
             "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN",
         ]
         app.launch()
-        XCTAssertTrue(app.staticTexts["每日反思"].waitForExistence(timeout: 10))
-        assertDailyCard(app)
+        XCTAssertTrue(app.staticTexts["认识你自己"].waitForExistence(timeout: 10))
+        assertOneTimeTask(app)
+        reveal("今日回顾", in: app)
         let chinese = XCTAttachment(screenshot: app.screenshot())
-        chinese.name = "Daily Reflection home — Chinese"
+        chinese.name = "Sovia tasks home — Chinese"
         chinese.lifetime = .keepAlways
         add(chinese)
     }
@@ -134,14 +136,22 @@ final class SoviaUITests: XCTestCase {
     }
 
     @MainActor
-    private func assertDailyCard(_ app: XCUIApplication) {
-        if app.buttons["home.daily.start"].exists {
-            XCTAssertTrue(app.buttons["home.daily.start"].isHittable)
-            XCTAssertFalse(app.staticTexts["home.daily.result"].exists)
+    private func assertOneTimeTask(_ app: XCUIApplication) {
+        if app.buttons["home.task.start.oneTime"].exists {
+            XCTAssertTrue(app.buttons["home.task.start.oneTime"].isHittable)
+            XCTAssertFalse(app.staticTexts["home.task.result.oneTime"].exists)
         } else {
-            XCTAssertTrue(app.staticTexts["home.daily.result"].exists)
-            XCTAssertFalse(app.buttons["home.daily.start"].exists)
+            XCTAssertTrue(app.staticTexts["home.task.result.oneTime"].exists)
+            XCTAssertFalse(app.buttons["home.task.start.oneTime"].exists)
         }
+    }
+
+    @MainActor
+    private func reveal(_ title: String, in app: XCUIApplication) {
+        for _ in 0..<5 where !app.staticTexts[title].exists {
+            app.swipeUp()
+        }
+        XCTAssertTrue(app.staticTexts[title].exists)
     }
 
     @MainActor

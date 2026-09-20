@@ -31,6 +31,7 @@ enum PreviewData {
             MemoryEntry.self,
             ReflectionProfile.self,
             MentorPreferences.self,
+            SoviaTask.self,
         ])
         let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
         let container: ModelContainer
@@ -46,6 +47,7 @@ enum PreviewData {
         makeMemories().forEach(context.insert)
         context.insert(makeProfile())
         context.insert(MentorPreferences())
+        SoviaTask.onboardingTasks().forEach(context.insert)
 
         return container
     }

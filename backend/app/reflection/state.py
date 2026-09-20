@@ -4,7 +4,7 @@ from langchain_core.messages import AnyMessage, HumanMessage
 from langgraph.graph import add_messages
 from typing_extensions import TypedDict
 
-from .schemas import ActionContext, DailyReflectionContext, MemoryContext, MentorConfig, ProfileContext
+from .schemas import ActionContext, DailyReflectionContext, MemoryContext, MentorConfig, ProfileContext, TaskContext
 
 
 class ReflectionState(TypedDict, total=False):
@@ -15,6 +15,7 @@ class ReflectionState(TypedDict, total=False):
     actions: list[dict]
     memories: list[dict]
     daily_reflection: dict
+    task: dict
     mentor: dict
 
 
@@ -25,6 +26,7 @@ def chat_input(
     memories: list[MemoryContext],
     profile: ProfileContext | None = None,
     daily_reflection: DailyReflectionContext | None = None,
+    task: TaskContext | None = None,
 ) -> ReflectionState:
     result: ReflectionState = {
         "operation": "chat",
@@ -37,6 +39,8 @@ def chat_input(
         result["profile"] = profile.model_dump()
     if daily_reflection is not None:
         result["daily_reflection"] = daily_reflection.model_dump()
+    if task is not None:
+        result["task"] = task.model_dump()
     return result
 
 

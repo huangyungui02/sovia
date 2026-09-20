@@ -31,6 +31,55 @@ struct SoviaTests {
         #expect(components.second == 59)
     }
 
+    @Test func onboardingCreatesOneTimeTaskBeforePeriodicTasks() {
+        let tasks = SoviaTask.onboardingTasks(on: Date(timeIntervalSince1970: 1_800_000_000))
+        #expect(tasks.map(\.cadence) == [.oneTime, .daily, .weekly, .monthly, .yearly])
+        #expect(tasks.map(\.displayTitle) == [
+            String(localized: "Know Yourself"),
+            String(localized: "Check-in"),
+            String(localized: "Weekly Review"),
+            String(localized: "Monthly Reflection"),
+            String(localized: "Year in Review"),
+        ])
+    }
+
+    @Test func unfinishedOneTimeTaskRollsForwardToToday() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "Asia/Shanghai"))
+        let originalDay = try #require(calendar.date(from: DateComponents(year: 2026, month: 9, day: 18)))
+        let today = try #require(calendar.date(from: DateComponents(year: 2026, month: 9, day: 20)))
+        let task = SoviaTask(title: "认识你自己", prompt: "开始", cadence: .oneTime, startDate: originalDay)
+
+        #expect(!task.occurs(on: originalDay, today: today, calendar: calendar))
+        #expect(task.occurs(on: today, today: today, calendar: calendar))
+    }
+
+    @Test func completedOneTimeTaskStaysOnItsCompletionDay() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "Asia/Shanghai"))
+        let firstDay = try #require(calendar.date(from: DateComponents(year: 2026, month: 9, day: 18)))
+        let completedDay = try #require(calendar.date(from: DateComponents(year: 2026, month: 9, day: 20, hour: 12)))
+        let nextDay = try #require(calendar.date(byAdding: .day, value: 1, to: completedDay))
+        let task = SoviaTask(title: "认识你自己", prompt: "开始", cadence: .oneTime, startDate: firstDay)
+        task.markCompleted(at: completedDay)
+
+        #expect(task.occurs(on: completedDay, today: nextDay, calendar: calendar))
+        #expect(!task.occurs(on: nextDay, today: nextDay, calendar: calendar))
+    }
+
+    @Test func periodicTasksAppearOnlyOnTheirCadence() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "Asia/Shanghai"))
+        let start = try #require(calendar.date(from: DateComponents(year: 2026, month: 9, day: 20)))
+        let sixDaysLater = try #require(calendar.date(byAdding: .day, value: 6, to: start))
+        let sevenDaysLater = try #require(calendar.date(byAdding: .day, value: 7, to: start))
+        let weekly = SoviaTask(title: "Weekly", prompt: "Reflect", cadence: .weekly, startDate: start)
+
+        #expect(weekly.occurs(on: start, today: start, calendar: calendar))
+        #expect(!weekly.occurs(on: sixDaysLater, today: sixDaysLater, calendar: calendar))
+        #expect(weekly.occurs(on: sevenDaysLater, today: sevenDaysLater, calendar: calendar))
+    }
+
     @Test func sessionSummaryDecodesWithOnlyMemoryContent() throws {
         let data = Data(#"{"memory":{"title":"I value agency","summary":"Agency matters."},"actions":[],"profile_patch":{}}"#.utf8)
         let summary = try JSONDecoder().decode(SessionSummary.self, from: data)
@@ -61,6 +110,31 @@ struct SoviaTests {
         let data = try JSONEncoder().encode(request)
         let payload = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
         #expect(Set(payload.keys) == ["message", "mentor", "actions", "memories"])
+    }
+
+    @Test func sessionRequestUsesGenericTaskContract() throws {
+        let task = SoviaTask(
+            title: "Know Yourself",
+            prompt: "Explore who I am",
+            cadence: .oneTime,
+            startDate: .now
+        )
+        let request = SessionMessageRequest(
+            message: "Start",
+            profile: nil,
+            mentor: SessionMentorContext(configuration: .defaultConfiguration),
+            actions: [],
+            memories: [],
+            dailyReflection: nil,
+            taskContext: SessionTaskContext(task: task)
+        )
+        let data = try JSONEncoder().encode(request)
+        let payload = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let taskPayload = try #require(payload["task"] as? [String: Any])
+
+        #expect(Set(payload.keys) == ["message", "mentor", "actions", "memories", "task"])
+        #expect(taskPayload["title"] as? String == "Know Yourself")
+        #expect(taskPayload["cadence"] as? String == "oneTime")
     }
 
     @MainActor @Test func mentorPreferencesCanBeChangedAndPersisted() throws {

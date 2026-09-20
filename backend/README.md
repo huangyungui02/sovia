@@ -27,14 +27,21 @@ Endpoints:
   the complete locally saved `profile` object.
   Ordinary text and voice reflections supply only the complete profile as saved
   context, sending empty `actions` and `memories` lists.
-  Daily Reflection supplies action and memory context as described below. Memory
+  Check-in supplies action and memory context as described below. Memory
   context includes only title, summary, and date, never saved conversations.
   Onboarding uses four local questions: the user's purpose followed by three
   mentor dimensions. It does not call this endpoint or write its purpose answer
-  into the profile. Profile context remains available for later turns and summarization in the same
+  into the profile. Completing onboarding creates the first one-time task
+  (Know Yourself), plus Check-in, Weekly Review, Monthly Reflection, and Year in
+  Review as daily, weekly, monthly, and yearly tasks.
+  Task sessions send `task` with the task title, prompt, and cadence.
+  Completing a one-time task asks the summary model for a tailored
+  `next_task`; the app schedules it for the next local day. An
+  unfinished one-time task rolls forward locally, and only one remains active at
+  a time. Profile context remains available for later turns and summarization in the same
   in-memory thread. Mentor configuration plus action and memory lists are required
   on every message; the lists replace earlier context and may be empty.
-  For Daily Reflection, send `daily_reflection` with `previous_completed_at`
+  For Check-in, send `daily_reflection` with `previous_completed_at`
   (null on the first reflection) and `started_at`. The client freezes context at
   the start: up to three nearest-deadline active actions, and up to three each of
   completed, paused, and cancelled actions after the previous completion and
@@ -42,13 +49,14 @@ Endpoints:
   deadline. Memories are selected inclusively from the previous completion
   through the current start, newest first, limited to five. The first daily
   reflection uses all history with the same limits. The complete profile is
-  still supplied. Daily Reflection is a memory kind with an indexed kind/date
+  still supplied. Check-in completion uses an indexed memory kind/date
   pair, using the memory's existing date, title, and summary for completion time
-  and result. A successful save locks Daily Reflection for the current local
+  and result. A successful save locks Check-in for the current local
   calendar day; deleting that daily memory removes its home result and day lock. Exiting without ending or a failed summary does not count.
 - `POST /v1/sessions/{thread_id}/end` runs the summary node and returns a
   memory, actions that still require confirmation in the app, and a partial
-  `profile_patch`, which also requires explicit user confirmation before saving.
+  `profile_patch`, which also requires explicit user confirmation before saving,
+  plus `next_task` for completed one-time task sessions.
   Null text fields mean no change, empty text clears a field, and `*_to_add` /
   `*_to_remove` arrays update lists without replacing unrelated content.
 - `GET /health` checks whether the process is running.

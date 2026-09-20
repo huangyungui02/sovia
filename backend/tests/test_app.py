@@ -6,7 +6,7 @@ from uuid import uuid4
 from fastapi.testclient import TestClient
 from langchain_core.messages import AIMessageChunk, HumanMessage
 
-from app.reflection.schemas import MemoryDraft, MentorConfig, ProfileContext, ProfilePatch, SessionSummary, SuggestedAction
+from app.reflection.schemas import MemoryDraft, MentorConfig, NextTask, ProfileContext, ProfilePatch, SessionSummary, SuggestedAction
 from main import app
 
 
@@ -40,6 +40,10 @@ class FakeStructuredModel:
                 )
             ],
             profile_patch=ProfilePatch(values_to_add=["Freedom"]),
+            next_task=NextTask(
+                title="Explore what matters next",
+                prompt="Explore the next relevant part of the user's life, one question at a time.",
+            ),
         )
 
 
@@ -117,7 +121,7 @@ class AppTests(unittest.TestCase):
 
                 summary = client.post(f"/v1/sessions/{thread_id}/end")
                 self.assertEqual(summary.status_code, 200)
-                self.assertEqual(set(summary.json()), {"memory", "actions", "profile_patch"})
+                self.assertEqual(set(summary.json()), {"memory", "actions", "profile_patch", "next_task"})
                 self.assertEqual(
                     set(summary.json()["memory"]),
                     {"title", "summary"},
@@ -184,7 +188,8 @@ class AppTests(unittest.TestCase):
                     },
                 ))
                 self.assertEqual(response.status_code, 200)
-                self.assertEqual(client.post(f"/v1/sessions/{thread_id}/end").status_code, 200)
+                summary = client.post(f"/v1/sessions/{thread_id}/end")
+                self.assertEqual(summary.status_code, 200)
 
         chat_prompt = fake_model.chat_messages[0][0].content
         summary_prompt = fake_model.summary_messages[0].content
@@ -234,7 +239,8 @@ class AppTests(unittest.TestCase):
                 for payload in (initial, initial | {"message": "Continue"}):
                     response = client.post(f"/v1/sessions/{thread_id}/messages", json=payload)
                     self.assertEqual(response.status_code, 200)
-                self.assertEqual(client.post(f"/v1/sessions/{thread_id}/end").status_code, 200)
+                summary = client.post(f"/v1/sessions/{thread_id}/end")
+                self.assertEqual(summary.status_code, 200)
                 for history in [*fake_model.chat_messages, fake_model.summary_messages]:
                     self.assertIn("An existing action", history[0].content)
                     self.assertIn("A saved summary", history[0].content)
@@ -279,11 +285,34 @@ class AppTests(unittest.TestCase):
                     self.assertEqual(response.status_code, 200)
                 self.assertEqual(client.post(f"/v1/sessions/{thread_id}/end").status_code, 200)
         for history in [*fake_model.chat_messages, fake_model.summary_messages]:
-            self.assertIn("Daily Reflection", history[0].content)
+            self.assertIn("Check-in", history[0].content)
             self.assertIn("2026-09-15T12:00:00Z", history[0].content)
             self.assertIn("2026-09-17T12:00:00Z", history[0].content)
             self.assertIn("每类按发生时间倒序最多三条", history[0].content)
             self.assertNotIn("用户本地当天", history[0].content)
+
+    def test_one_time_task_is_available_to_chat_and_summary(self) -> None:
+        fake_model = FakeModel()
+        thread_id = str(uuid4())
+        with patch("app.reflection.model.get_model", return_value=fake_model):
+            with TestClient(app) as client:
+                payload = message_payload(
+                    "Start",
+                    task={
+                        "title": "Know Yourself",
+                        "prompt": "Explore what matters to me",
+                        "cadence": "oneTime",
+                    },
+                )
+                self.assertEqual(client.post(f"/v1/sessions/{thread_id}/messages", json=payload).status_code, 200)
+                summary = client.post(f"/v1/sessions/{thread_id}/end")
+                self.assertEqual(summary.status_code, 200)
+                self.assertEqual(summary.json()["next_task"]["title"], "Explore what matters next")
+
+        for history in [*fake_model.chat_messages, fake_model.summary_messages]:
+            self.assertIn("Know Yourself", history[0].content)
+            self.assertIn("Explore what matters to me", history[0].content)
+            self.assertIn("oneTime", history[0].content)
 
     def test_request_rejects_more_than_five_memories(self) -> None:
         with TestClient(app) as client:

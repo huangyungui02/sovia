@@ -6,9 +6,13 @@ from .profile_policy import PROFILE_POLICY
 
 def saved_context(state: ReflectionState) -> str:
     context = ""
+    task = state.get("task")
+    if task:
+        context += "\n这是用户正在完成的 Sovia 任务。围绕任务目标自然推进，一次只问一个问题，不要把任务说明原样复述给用户：\n"
+        context += json.dumps(task, ensure_ascii=False)
     daily = state.get("daily_reflection")
     if daily:
-        context += "\n这是用户的 Daily Reflection（每日反思）。以下时间由设备提供，previous_completed_at 为上次每日反思成功结束并保存的时间，started_at 为本次开始时间；上次时间为空时表示首次每日反思。围绕这段时间的经历、行动与认识逐步提问，一次一个问题，不要逐条盘问或制造打卡压力：\n"
+        context += "\n这是用户的 Check-in（今日回顾）。以下时间由设备提供，previous_completed_at 为上次 Check-in 成功结束并保存的时间，started_at 为本次开始时间；上次时间为空时表示首次 Check-in。围绕这段时间的经历、行动与状态逐步提问，一次一个问题，不要逐条盘问或制造打卡压力：\n"
         context += json.dumps(daily, ensure_ascii=False)
     if state.get("profile"):
         context += PROFILE_POLICY + "\n当前保存的档案，仅在相关时参考；与本次表达冲突时优先本次表达：\n"

@@ -18,6 +18,7 @@ struct SessionView: View {
 
     let startingPrompt: String
     var isDailyReflection = false
+    var soviaTask: SoviaTask?
 
     @State private var threadID = UUID()
     @State private var response = ""
@@ -68,7 +69,7 @@ struct SessionView: View {
                 }
             }
         }
-        .navigationTitle(isDailyReflection ? String(localized: "Daily Reflection") : String(localized: "Reflection"))
+        .navigationTitle(soviaTask?.displayTitle ?? (performsDailyReflection ? String(localized: "Check-in") : String(localized: "Reflection")))
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(phase == .ending)
         .toolbarVisibility(.hidden, for: .tabBar)
@@ -82,6 +83,10 @@ struct SessionView: View {
                 dismiss()
             }
         }
+    }
+
+    private var performsDailyReflection: Bool {
+        isDailyReflection || soviaTask?.cadence == .daily
     }
 
     @ViewBuilder
@@ -347,7 +352,7 @@ struct SessionView: View {
         phase = .loading
 
         do {
-            if isDailyReflection && dailySnapshot == nil {
+            if performsDailyReflection && dailySnapshot == nil {
                 if try MemoryEntry.dailyReflection(on: .now, in: modelContext) != nil {
                     dismiss()
                     return
@@ -374,7 +379,8 @@ struct SessionView: View {
                 mentor: mentor,
                 actions: contextActions,
                 memories: memories,
-                dailyReflection: dailySnapshot?.context
+                dailyReflection: dailySnapshot?.context,
+                taskContext: soviaTask.map(SessionTaskContext.init)
             ) {
                 switch event.type {
                 case "delta":
@@ -417,7 +423,7 @@ struct SessionView: View {
         do {
             let summary = try await client.endSession(threadID: threadID)
             let completedAt = Date.now
-            if isDailyReflection, try MemoryEntry.dailyReflection(on: completedAt, in: modelContext) != nil {
+            if performsDailyReflection, try MemoryEntry.dailyReflection(on: completedAt, in: modelContext) != nil {
                 dismiss()
                 return
             }
@@ -427,9 +433,25 @@ struct SessionView: View {
                     title: summary.memory.title,
                     summary: summary.memory.summary,
                     conversation: conversationTurns,
-                    kind: isDailyReflection ? .dailyReflection : .chat
+                    kind: performsDailyReflection ? .dailyReflection : .chat,
+                    soviaTaskID: soviaTask?.id
                 )
             )
+            if let soviaTask {
+                soviaTask.markCompleted(at: completedAt)
+                if soviaTask.cadence == .oneTime, let next = summary.nextTask {
+                    let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: completedAt) ?? completedAt
+                    modelContext.insert(
+                        SoviaTask(
+                            title: next.title,
+                            prompt: next.prompt,
+                            cadence: .oneTime,
+                            startDate: tomorrow,
+                            createdAt: completedAt
+                        )
+                    )
+                }
+            }
             do {
                 try modelContext.save()
             } catch {
