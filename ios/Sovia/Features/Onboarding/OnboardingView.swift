@@ -299,7 +299,7 @@ struct OnboardingView: View {
         let profile = ReflectionProfile()
         let mentorPreferences = MentorPreferences(configuration: draft.mentor)
         let initialMemory = OnboardingPurpose.initialMemoryContent(for: draft.selections).map {
-            MemoryEntry(date: .now, title: $0.title, summary: $0.summary)
+            MemoryEntry(date: .now, title: $0.title, summary: $0.summary, category: .onboarding)
         }
         let initialTasks = SoviaTask.onboardingTasks()
         modelContext.insert(profile)

@@ -81,7 +81,8 @@ struct EditMemoryView: View {
         entry: MemoryEntry(
             date: .now,
             title: "I can ask for support",
-            summary: "A conversation with someone I trust could help me see the choice more clearly."
+            summary: "A conversation with someone I trust could help me see the choice more clearly.",
+            category: .openReflection
         )
     )
     .modelContainer(for: MemoryEntry.self, inMemory: true)

@@ -15,7 +15,7 @@ struct DailyReflectionSnapshot {
     }
 
     static func load(in context: ModelContext, at date: Date = .now) throws -> DailyReflectionSnapshot {
-        let previous = try MemoryEntry.latestDailyReflection(in: context)?.date
+        let previous = try MemoryEntry.latestCheckIn(in: context)?.date
         let actions = try context.fetch(FetchDescriptor<ActionItem>())
         var query = FetchDescriptor<MemoryEntry>(sortBy: [SortDescriptor(\MemoryEntry.date, order: .reverse)])
         if let previous {

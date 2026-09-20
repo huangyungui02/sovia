@@ -353,7 +353,7 @@ struct SessionView: View {
 
         do {
             if performsDailyReflection && dailySnapshot == nil {
-                if try MemoryEntry.dailyReflection(on: .now, in: modelContext) != nil {
+                if try MemoryEntry.checkIn(on: .now, in: modelContext) != nil {
                     dismiss()
                     return
                 }
@@ -423,7 +423,7 @@ struct SessionView: View {
         do {
             let summary = try await client.endSession(threadID: threadID)
             let completedAt = Date.now
-            if performsDailyReflection, try MemoryEntry.dailyReflection(on: completedAt, in: modelContext) != nil {
+            if performsDailyReflection, try MemoryEntry.checkIn(on: completedAt, in: modelContext) != nil {
                 dismiss()
                 return
             }
@@ -433,7 +433,10 @@ struct SessionView: View {
                     title: summary.memory.title,
                     summary: summary.memory.summary,
                     conversation: conversationTurns,
-                    kind: performsDailyReflection ? .dailyReflection : .chat,
+                    category: .generatedBy(
+                        taskCadence: soviaTask?.cadence,
+                        isCheckIn: performsDailyReflection
+                    ),
                     soviaTaskID: soviaTask?.id
                 )
             )

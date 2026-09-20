@@ -84,7 +84,7 @@ struct HomeView: View {
     }
 
     private var memoriesWithTasks: [MemoryEntry] {
-        memories.filter { $0.soviaTaskID != nil || $0.kindRawValue == MemoryKind.dailyReflection.rawValue }
+        memories.filter { $0.soviaTaskID != nil || $0.category == .checkIn }
     }
 
     private func taskOccurrences(on date: Date, today: Date) -> [(task: SoviaTask, memory: MemoryEntry?)] {
@@ -98,7 +98,7 @@ struct HomeView: View {
                     guard Calendar.current.isDate(memory.date, inSameDayAs: date) else { return false }
                     if memory.soviaTaskID == task.id { return true }
                     return task.cadence == .daily && memory.soviaTaskID == nil
-                        && memory.kindRawValue == MemoryKind.dailyReflection.rawValue
+                        && memory.category == .checkIn
                 }
                 return (task, completion)
             }
@@ -425,7 +425,7 @@ private struct ReflectionInputSheet: View {
         date: completedAt,
         title: "I can make progress without having every answer.",
         summary: "Today's actions reminded me that a small step and an honest conversation can be more useful than waiting for certainty.",
-        kind: .dailyReflection
+        category: .checkIn
     ))
     return NavigationStack { HomeView() }
         .modelContainer(container)

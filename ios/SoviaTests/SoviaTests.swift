@@ -43,6 +43,16 @@ struct SoviaTests {
         ])
     }
 
+    @Test func taskCadenceMapsToItsMemoryCategory() {
+        #expect(MemoryCategory.generatedBy(taskCadence: .oneTime) == .oneTimeTask)
+        #expect(MemoryCategory.generatedBy(taskCadence: .daily) == .checkIn)
+        #expect(MemoryCategory.generatedBy(taskCadence: .weekly) == .weeklyReview)
+        #expect(MemoryCategory.generatedBy(taskCadence: .monthly) == .monthlyReflection)
+        #expect(MemoryCategory.generatedBy(taskCadence: .yearly) == .yearInReview)
+        #expect(MemoryCategory.generatedBy(taskCadence: nil) == .openReflection)
+        #expect(MemoryCategory.generatedBy(taskCadence: nil, isCheckIn: true) == .checkIn)
+    }
+
     @Test func unfinishedOneTimeTaskRollsForwardToToday() throws {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = try #require(TimeZone(identifier: "Asia/Shanghai"))
@@ -305,7 +315,8 @@ struct SoviaTests {
 
     @MainActor @Test func memoryContextExcludesSavedConversation() throws {
         let memory = MemoryEntry(date: .now, title: "An insight", summary: "A concise summary",
-                                 conversation: [ReflectionTurn(userMessage: "Private full dialogue", coachResponse: "A question")])
+                                 conversation: [ReflectionTurn(userMessage: "Private full dialogue", coachResponse: "A question")],
+                                 category: .openReflection)
         let data = try JSONEncoder().encode(SessionMemoryContext(memory: memory))
         let context = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
         #expect(Set(context.keys) == ["title", "summary", "date"])
