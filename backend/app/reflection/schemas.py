@@ -69,14 +69,52 @@ class MentorConfig(InputModel):
         return self
 
 
-class MessageRequest(InputModel):
-    message: str = Field(min_length=1, max_length=8_000)
+class ConversationMessage(InputModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(min_length=1, max_length=400_000)
+
+    @field_validator("content")
+    @classmethod
+    def content_is_not_blank(cls, content: str):
+        if not content.strip():
+            raise ValueError("message content cannot be blank")
+        return content
+
+
+class ReflectionRequest(InputModel):
+    messages: list[ConversationMessage] = Field(min_length=1, max_length=200)
     profile: ProfileContext | None = None
     mentor: MentorConfig
     actions: list[ActionContext]
     memories: list[MemoryContext] = Field(max_length=5)
     daily_reflection: DailyReflectionContext | None = None
     task: TaskContext | None = None
+
+    @field_validator("messages")
+    @classmethod
+    def messages_alternate(cls, messages: list[ConversationMessage]):
+        expected_role = "user"
+        for message in messages:
+            if message.role != expected_role:
+                raise ValueError("messages must start with user and alternate roles")
+            expected_role = "assistant" if expected_role == "user" else "user"
+        return messages
+
+
+class ChatRequest(ReflectionRequest):
+    @model_validator(mode="after")
+    def ends_with_user_message(self):
+        if self.messages[-1].role != "user":
+            raise ValueError("chat messages must end with a user message")
+        return self
+
+
+class SummaryRequest(ReflectionRequest):
+    @model_validator(mode="after")
+    def ends_with_assistant_message(self):
+        if self.messages[-1].role != "assistant":
+            raise ValueError("summary messages must end with an assistant message")
+        return self
 
 
 class ProfilePatch(BaseModel):

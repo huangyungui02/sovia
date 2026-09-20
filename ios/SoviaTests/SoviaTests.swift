@@ -160,7 +160,7 @@ struct SoviaTests {
 
     @Test func sessionRequestIncludesCompleteContext() throws {
         let request = SessionMessageRequest(
-            message: "Help me decide",
+            messages: [.init(role: "user", content: "Help me decide")],
             profile: nil,
             mentor: SessionMentorContext(configuration: .defaultConfiguration),
             actions: [],
@@ -169,7 +169,9 @@ struct SoviaTests {
         )
         let data = try JSONEncoder().encode(request)
         let payload = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
-        #expect(Set(payload.keys) == ["message", "mentor", "actions", "memories"])
+        #expect(Set(payload.keys) == ["messages", "mentor", "actions", "memories"])
+        let messages = try #require(payload["messages"] as? [[String: String]])
+        #expect(messages == [["role": "user", "content": "Help me decide"]])
     }
 
     @Test func sessionRequestUsesGenericTaskContract() throws {
@@ -180,7 +182,7 @@ struct SoviaTests {
             startDate: .now
         )
         let request = SessionMessageRequest(
-            message: "Start",
+            messages: [.init(role: "user", content: "Start")],
             profile: nil,
             mentor: SessionMentorContext(configuration: .defaultConfiguration),
             actions: [],
@@ -192,9 +194,23 @@ struct SoviaTests {
         let payload = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
         let taskPayload = try #require(payload["task"] as? [String: Any])
 
-        #expect(Set(payload.keys) == ["message", "mentor", "actions", "memories", "task"])
+        #expect(Set(payload.keys) == ["messages", "mentor", "actions", "memories", "task"])
         #expect(taskPayload["title"] as? String == "Know Yourself")
         #expect(taskPayload["cadence"] as? String == "oneTime")
+    }
+
+    @Test func conversationMessagesPreserveAssistantTextExactly() {
+        let turns = [
+            ReflectionTurn(userMessage: "First", coachResponse: "Response with trailing space \n\n")
+        ]
+
+        let messages = SessionConversationMessage.conversation(turns, appending: "Second")
+
+        #expect(messages == [
+            .init(role: "user", content: "First"),
+            .init(role: "assistant", content: "Response with trailing space \n\n"),
+            .init(role: "user", content: "Second"),
+        ])
     }
 
     @MainActor @Test func mentorPreferencesCanBeChangedAndPersisted() throws {

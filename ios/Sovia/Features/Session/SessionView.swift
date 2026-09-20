@@ -20,7 +20,6 @@ struct SessionView: View {
     var isDailyReflection = false
     var soviaTask: SoviaTask?
 
-    @State private var threadID = UUID()
     @State private var response = ""
     @State private var options: [String] = []
     @State private var selectedAnswer: String?
@@ -374,8 +373,7 @@ struct SessionView: View {
                 memories = []
             }
             for try await event in client.streamMessage(
-                threadID: threadID,
-                message: message,
+                messages: SessionConversationMessage.conversation(conversationTurns, appending: message),
                 profile: profile,
                 mentor: mentor,
                 actions: contextActions,
@@ -422,7 +420,21 @@ struct SessionView: View {
         shouldRetrySummary = true
         phase = .ending
         do {
-            let summary = try await client.endSession(threadID: threadID)
+            let profile = profiles.first.map { SessionProfileContext(profile: $0) }
+            let mentor = SessionMentorContext(
+                configuration: mentorPreferences.first?.configuration ?? .defaultConfiguration
+            )
+            let contextActions = dailySnapshot?.actions ?? []
+            let memories = dailySnapshot?.memories ?? []
+            let summary = try await client.endSession(
+                messages: SessionConversationMessage.conversation(conversationTurns),
+                profile: profile,
+                mentor: mentor,
+                actions: contextActions,
+                memories: memories,
+                dailyReflection: dailySnapshot?.context,
+                taskContext: soviaTask.map(SessionTaskContext.init)
+            )
             let completedAt = Date.now
             if performsDailyReflection, try MemoryEntry.checkIn(on: completedAt, in: modelContext) != nil {
                 dismiss()

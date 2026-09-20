@@ -1,11 +1,12 @@
-from langchain_core.messages import AIMessage, SystemMessage
-from langgraph.config import get_stream_writer
+from collections.abc import AsyncIterator
 
-from .. import model
-from ..context import saved_context
-from ..mentor_policy import mentor_prompt
-from ..output_parser import split_coach_stream
-from ..state import ReflectionState
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
+
+from . import model
+from .context import saved_context
+from .mentor_policy import mentor_prompt
+from .output_parser import split_coach_stream
+from .schemas import ChatRequest
 
 
 COACH_PROMPT = """# Task
@@ -41,11 +42,15 @@ def _chunk_text(content: object) -> str:
     return ""
 
 
-async def chat_node(state: ReflectionState) -> dict:
-    writer = get_stream_writer()
-    instructions = COACH_PROMPT + mentor_prompt(state["mentor"]) + saved_context(state)
-    history = [SystemMessage(content=instructions), *state["messages"]]
-    full_body = ""
+async def stream_chat(request: ChatRequest) -> AsyncIterator[dict]:
+    instructions = COACH_PROMPT + mentor_prompt(request.mentor.model_dump()) + saved_context(request)
+    history = [SystemMessage(content=instructions)]
+    history.extend(
+        HumanMessage(content=message.content)
+        if message.role == "user"
+        else AIMessage(content=message.content)
+        for message in request.messages
+    )
 
     async def model_chunks():
         async for chunk in model.get_model().astream(history):
@@ -53,9 +58,6 @@ async def chat_node(state: ReflectionState) -> dict:
 
     async for event_type, value in split_coach_stream(model_chunks()):
         if event_type == "delta":
-            full_body += value
-            writer({"type": "delta", "delta": value})
+            yield {"type": "delta", "delta": value}
         else:
-            writer({"type": "options", "options": value})
-
-    return {"messages": [AIMessage(content=full_body.strip())]}
+            yield {"type": "options", "options": value}

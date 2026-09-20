@@ -1,10 +1,11 @@
-from langchain_core.messages import HumanMessage, SystemMessage
+import asyncio
 
-from .. import model
-from ..context import saved_context
-from ..profile_policy import PROFILE_POLICY
-from ..schemas import SessionSummary
-from ..state import ReflectionState
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
+
+from . import model
+from .context import saved_context
+from .profile_policy import PROFILE_POLICY
+from .schemas import SessionSummary, SummaryRequest
 
 
 SUMMARY_PROMPT = """Create a memory entry from this reflection conversation, which the user has chosen to end. When they read it later, it should still feel recognizably like them.
@@ -36,23 +37,35 @@ Requirements:
 SUMMARY_REQUEST = "Summarize the reflection conversation above now. Return only the required structured output."
 
 
-async def summarize_node(state: ReflectionState) -> dict:
+async def summarize(request: SummaryRequest) -> dict:
     structured_model = model.get_model().with_structured_output(SessionSummary)
-    instructions = SUMMARY_PROMPT + ("" if state.get("profile") else PROFILE_POLICY) + saved_context(state)
-    summary = await structured_model.ainvoke(
-        [
-            SystemMessage(content=instructions),
-            *state["messages"],
-            HumanMessage(content=SUMMARY_REQUEST),
-        ]
+    instructions = SUMMARY_PROMPT + ("" if request.profile else PROFILE_POLICY) + saved_context(request)
+    history = [SystemMessage(content=instructions)]
+    history.extend(
+        HumanMessage(content=message.content)
+        if message.role == "user"
+        else AIMessage(content=message.content)
+        for message in request.messages
     )
+    history.append(HumanMessage(content=SUMMARY_REQUEST))
+
+    for attempt in range(3):
+        try:
+            summary = await structured_model.ainvoke(history)
+            break
+        except asyncio.CancelledError:
+            raise
+        except Exception:
+            if attempt == 2:
+                raise
+            await asyncio.sleep(0.5 * 2**attempt)
     if isinstance(summary, SessionSummary):
         payload = summary.model_dump()
     else:
         payload = SessionSummary.model_validate(summary).model_dump()
-    is_one_time_task = state.get("task", {}).get("cadence") == "oneTime"
+    is_one_time_task = request.task is not None and request.task.cadence == "oneTime"
     if is_one_time_task and payload["next_task"] is None:
         raise ValueError("A completed one-time task must include next_task")
     if not is_one_time_task:
         payload["next_task"] = None
-    return {"summary": payload}
+    return payload

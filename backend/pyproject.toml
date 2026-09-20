@@ -1,16 +1,13 @@
 [project]
 name = "backend"
 version = "0.1.0"
-description = "Local FastAPI and LangGraph backend for the Sovia prototype"
+description = "Stateless FastAPI AI gateway for Sovia"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
     "fastapi[standard]>=0.141.1,<1",
-    "langchain>=1,<2",
     "langchain-core>=1,<2",
     "langchain-google-genai>=4.4.0,<5",
-    "langgraph>=1,<2",
-    "langsmith>=0.3",
     "pydantic-settings>=2,<3",
     "uvicorn>=0.53.0,<1",
 ]

@@ -1,69 +1,41 @@
 import asyncio
 import json
-from collections import defaultdict
 from collections.abc import AsyncIterator
 
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import StreamingResponse
 
-from .graph import reflection_graph
-from .schemas import MessageRequest
-from .state import chat_input, summary_input
+from .chat import stream_chat
+from .schemas import ChatRequest, SummaryRequest
+from .summary import summarize
 
 
-router = APIRouter(prefix="/v1/sessions", tags=["reflection"])
-_thread_locks: defaultdict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
+router = APIRouter(prefix="/v1/reflections", tags=["reflection"])
 
 
 def encode_event(payload: dict) -> bytes:
     return (json.dumps(payload, ensure_ascii=False) + "\n").encode("utf-8")
 
 
-def graph_config(thread_id: str) -> dict:
-    return {"configurable": {"thread_id": thread_id}}
-
-
-@router.post("/{thread_id}/messages")
-async def create_message(thread_id: str, request: MessageRequest) -> StreamingResponse:
-    message = request.message.strip()
-    if not message:
-        raise HTTPException(status_code=422, detail="message cannot be blank")
-
+@router.post("/chat")
+async def create_message(request: ChatRequest) -> StreamingResponse:
     async def events() -> AsyncIterator[bytes]:
-        async with _thread_locks[thread_id]:
-            try:
-                async for part in reflection_graph.astream(
-                    chat_input(
-                        message, mentor=request.mentor, actions=request.actions,
-                        memories=request.memories, profile=request.profile,
-                        daily_reflection=request.daily_reflection,
-                        task=request.task,
-                    ),
-                    graph_config(thread_id),
-                    stream_mode=["custom"],
-                    version="v2",
-                ):
-                    if part["type"] == "custom":
-                        yield encode_event(part["data"])
-            except asyncio.CancelledError:
-                raise
-            except Exception as error:
-                yield encode_event({"type": "error", "message": str(error)})
+        try:
+            async for event in stream_chat(request):
+                yield encode_event(event)
+        except asyncio.CancelledError:
+            raise
+        except Exception as error:
+            yield encode_event({"type": "error", "message": str(error)})
 
     return StreamingResponse(events(), media_type="application/x-ndjson")
 
 
-@router.post("/{thread_id}/end")
-async def end_session(thread_id: str) -> dict:
-    async with _thread_locks[thread_id]:
-        snapshot = await reflection_graph.aget_state(graph_config(thread_id))
-        if not snapshot.values.get("messages"):
-            raise HTTPException(status_code=404, detail="session not found")
-        try:
-            result = await reflection_graph.ainvoke(
-                summary_input(),
-                graph_config(thread_id),
-            )
-            return result["summary"]
-        except Exception as error:
-            raise HTTPException(status_code=502, detail=str(error)) from error
+@router.post("/summary")
+async def create_summary(request: SummaryRequest) -> dict:
+    try:
+        return await summarize(request)
+    except asyncio.CancelledError:
+        raise
+    except Exception as error:
+        raise HTTPException(status_code=502, detail=str(error)) from error

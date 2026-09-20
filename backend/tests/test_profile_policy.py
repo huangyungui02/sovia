@@ -1,9 +1,9 @@
 import unittest
 
 from app.reflection.context import saved_context
-from app.reflection.nodes.summarize import SUMMARY_PROMPT
+from app.reflection.summary import SUMMARY_PROMPT
 from app.reflection.profile_policy import PROFILE_FIELDS, PROFILE_POLICY
-from app.reflection.schemas import ProfileContext, ProfilePatch
+from app.reflection.schemas import ChatRequest, ProfileContext, ProfilePatch
 
 
 class ProfilePolicyTests(unittest.TestCase):
@@ -18,11 +18,13 @@ class ProfilePolicyTests(unittest.TestCase):
                 self.assertIn(name + "_to_remove", ProfilePatch.model_fields)
 
     def test_chat_receives_shared_meanings_and_update_examples(self):
-        context = saved_context({
-            "profile": ProfileContext().model_dump(),
-            "actions": [],
-            "memories": [],
-        })
+        context = saved_context(ChatRequest(
+            messages=[{"role": "user", "content": "Hello"}],
+            profile=ProfileContext(),
+            mentor={},
+            actions=[],
+            memories=[],
+        ))
         self.assertIn(PROFILE_POLICY, context)
         for meaning in PROFILE_FIELDS.values():
             self.assertIn(meaning, context)

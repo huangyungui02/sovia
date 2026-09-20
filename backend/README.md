@@ -1,7 +1,9 @@
 # Sovia API
 
-The API keeps conversation state in LangGraph's `InMemorySaver`. State is lost
-whenever the server restarts, which is intentional for this prototype.
+The API is stateless. The iOS client owns the conversation and sends the complete
+ordered message history with every model request. The backend validates the
+request, adds Sovia's system instructions and local profile context, and forwards
+it to the model provider.
 
 ```bash
 cp .env.example .env
@@ -22,9 +24,14 @@ model name.
 
 Endpoints:
 
-- `POST /v1/sessions/{thread_id}/messages` streams NDJSON events.
-  Send `message`, the locally saved mentor configuration, and, when available,
-  the complete locally saved `profile` object.
+- `POST /v1/reflections/chat` streams NDJSON events. Send `messages` as the full
+  alternating conversation beginning and ending with a user message. A message
+  is `{ "role": "user" | "assistant", "content": "..." }`. Store streamed
+  assistant deltas exactly as returned and include that exact text in the next
+  request; keeping the growing prefix byte-for-byte stable allows provider
+  context caching to work.
+  Also send the locally saved mentor configuration and, when available, the
+  complete locally saved `profile` object.
   Ordinary text and voice reflections supply only the complete profile as saved
   context, sending empty `actions` and `memories` lists.
   Check-in supplies action and memory context as described below. Memory
@@ -38,9 +45,8 @@ Endpoints:
   Completing a one-time task asks the summary model for a tailored
   `next_task`; the app schedules it for the next local day. An
   unfinished one-time task rolls forward locally, and only one remains active at
-  a time. Profile context remains available for later turns and summarization in the same
-  in-memory thread. Mentor configuration plus action and memory lists are required
-  on every message; the lists replace earlier context and may be empty.
+  a time. Mentor configuration plus profile, action, memory, daily-reflection,
+  and task context are sent on every request; the lists may be empty.
   For Check-in, send `daily_reflection` with `previous_completed_at`
   (null on the first reflection) and `started_at`. The client freezes context at
   the start: up to three nearest-deadline active actions, and up to three each of
@@ -53,8 +59,9 @@ Endpoints:
   pair, using the memory's existing date, title, and summary for completion time
   and result. A successful save locks Check-in for the current local
   calendar day; deleting that daily memory removes its home result and day lock. Exiting without ending or a failed summary does not count.
-- `POST /v1/sessions/{thread_id}/end` runs the summary node and returns a
-  memory, actions that still require confirmation in the app, and a partial
+- `POST /v1/reflections/summary` accepts the same context plus the complete
+  conversation ending with an assistant message. It returns a memory, actions
+  that still require confirmation in the app, and a partial
   `profile_patch`, which also requires explicit user confirmation before saving,
   plus `next_task` for completed one-time task sessions.
   Each returned memory also contains hidden retrieval keywords grouped into

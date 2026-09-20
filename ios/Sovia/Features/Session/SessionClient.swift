@@ -24,8 +24,7 @@ struct SessionClient: Sendable {
     }
 
     func streamMessage(
-        threadID: UUID,
-        message: String,
+        messages: [SessionConversationMessage],
         profile: SessionProfileContext?,
         mentor: SessionMentorContext,
         actions: [SessionActionContext],
@@ -38,15 +37,15 @@ struct SessionClient: Sendable {
                 do {
                     var request = URLRequest(
                         url: baseURL
-                            .appending(path: "v1/sessions")
-                            .appending(path: threadID.uuidString)
-                            .appending(path: "messages")
+                            .appending(path: "v1")
+                            .appending(path: "reflections")
+                            .appending(path: "chat")
                     )
                     request.httpMethod = "POST"
                     request.setValue("application/json", forHTTPHeaderField: "Content-Type")
                     request.httpBody = try JSONEncoder().encode(
                         SessionMessageRequest(
-                            message: message,
+                            messages: messages,
                             profile: profile,
                             mentor: mentor,
                             actions: actions,
@@ -79,14 +78,34 @@ struct SessionClient: Sendable {
         }
     }
 
-    func endSession(threadID: UUID) async throws -> SessionSummary {
+    func endSession(
+        messages: [SessionConversationMessage],
+        profile: SessionProfileContext?,
+        mentor: SessionMentorContext,
+        actions: [SessionActionContext],
+        memories: [SessionMemoryContext],
+        dailyReflection: SessionDailyReflectionContext? = nil,
+        taskContext: SessionTaskContext? = nil
+    ) async throws -> SessionSummary {
         var request = URLRequest(
             url: baseURL
-                .appending(path: "v1/sessions")
-                .appending(path: threadID.uuidString)
-                .appending(path: "end")
+                .appending(path: "v1")
+                .appending(path: "reflections")
+                .appending(path: "summary")
         )
         request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try JSONEncoder().encode(
+            SessionMessageRequest(
+                messages: messages,
+                profile: profile,
+                mentor: mentor,
+                actions: actions,
+                memories: memories,
+                dailyReflection: dailyReflection,
+                taskContext: taskContext
+            )
+        )
         let (data, response) = try await session.data(for: request)
         try Self.validate(response, body: data)
         return try decoder.decode(SessionSummary.self, from: data)
@@ -106,7 +125,7 @@ struct SessionClient: Sendable {
 }
 
 struct SessionMessageRequest: Encodable {
-    let message: String
+    let messages: [SessionConversationMessage]
     let profile: SessionProfileContext?
     let mentor: SessionMentorContext
     let actions: [SessionActionContext]
@@ -115,7 +134,7 @@ struct SessionMessageRequest: Encodable {
     let taskContext: SessionTaskContext?
 
     init(
-        message: String,
+        messages: [SessionConversationMessage],
         profile: SessionProfileContext?,
         mentor: SessionMentorContext,
         actions: [SessionActionContext],
@@ -123,7 +142,7 @@ struct SessionMessageRequest: Encodable {
         dailyReflection: SessionDailyReflectionContext?,
         taskContext: SessionTaskContext? = nil
     ) {
-        self.message = message
+        self.messages = messages
         self.profile = profile
         self.mentor = mentor
         self.actions = actions
@@ -133,9 +152,27 @@ struct SessionMessageRequest: Encodable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case message, profile, mentor, actions, memories
+        case messages, profile, mentor, actions, memories
         case dailyReflection = "daily_reflection"
         case taskContext = "task"
+    }
+}
+
+struct SessionConversationMessage: Encodable, Equatable {
+    let role: String
+    let content: String
+
+    static func conversation(_ turns: [ReflectionTurn], appending message: String? = nil) -> [Self] {
+        var result = turns.flatMap { turn in
+            [
+                Self(role: "user", content: turn.userMessage),
+                Self(role: "assistant", content: turn.coachResponse),
+            ]
+        }
+        if let message {
+            result.append(Self(role: "user", content: message))
+        }
+        return result
     }
 }
 
