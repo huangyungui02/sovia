@@ -37,5 +37,5 @@ TypeScript.
 The same ignored `.env` file is uploaded as Worker secrets during deployment:
 
 ```bash
-pnpm deploy
+pnpm run deploy
 ```
