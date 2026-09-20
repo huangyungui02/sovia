@@ -1239,6 +1239,7 @@
       }
     },
     "No result recorded for this task." : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
