@@ -339,7 +339,7 @@ private struct ActionCard: View {
     }
 }
 
-private struct ActionDetailView: View {
+struct ActionDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @Bindable var item: ActionItem

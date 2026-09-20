@@ -139,9 +139,9 @@ final class SoviaUITests: XCTestCase {
     private func assertOneTimeTask(_ app: XCUIApplication) {
         if app.buttons["home.task.start.oneTime"].exists {
             XCTAssertTrue(app.buttons["home.task.start.oneTime"].isHittable)
-            XCTAssertFalse(app.staticTexts["home.task.result.oneTime"].exists)
+            XCTAssertFalse(app.buttons["home.memory.oneTimeTask"].exists)
         } else {
-            XCTAssertTrue(app.staticTexts["home.task.result.oneTime"].exists)
+            XCTAssertTrue(app.buttons["home.memory.oneTimeTask"].exists)
             XCTAssertFalse(app.buttons["home.task.start.oneTime"].exists)
         }
     }

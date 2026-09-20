@@ -10,6 +10,7 @@ private enum HomeSession: Hashable {
 struct HomeView: View {
     @Query(sort: \MemoryEntry.date, order: .reverse) private var memories: [MemoryEntry]
     @Query(sort: \SoviaTask.createdAt) private var tasks: [SoviaTask]
+    @Query(sort: \ActionItem.createdAt) private var actions: [ActionItem]
     @State private var submittedPrompt = ""
     @State private var selectedSession: HomeSession?
     @State private var inputMode: ReflectionInputMode?
@@ -19,21 +20,10 @@ struct HomeView: View {
     var body: some View {
         TimelineView(.periodic(from: .now, by: 60)) { timeline in
             ScrollView {
-                HomeCalendarView(selectedDate: $selectedDate, today: timeline.date, completedDates: memoriesWithTasks.map(\.date))
+                HomeCalendarView(selectedDate: $selectedDate, today: timeline.date, completedDates: activityDates)
                     .padding(.horizontal, 28)
 
-                LazyVStack(spacing: 16) {
-                    ForEach(taskOccurrences(on: selectedDate, today: timeline.date), id: \.task.id) { occurrence in
-                        SoviaTaskCard(
-                            task: occurrence.task,
-                            date: selectedDate,
-                            isToday: Calendar.current.isDate(selectedDate, inSameDayAs: timeline.date),
-                            completed: occurrence.memory
-                        ) {
-                            selectedSession = .task(occurrence.task.id)
-                        }
-                    }
-                }
+                homeFeed(at: selectedDate, today: timeline.date)
                 .padding(.horizontal, 20)
                 .padding(.top, 20)
                 .padding(.bottom, 32)
@@ -83,25 +73,44 @@ struct HomeView: View {
         }
     }
 
-    private var memoriesWithTasks: [MemoryEntry] {
-        memories.filter { $0.soviaTaskID != nil || $0.category == .checkIn }
+    private var activityDates: [Date] {
+        memories.map(\.date) + actions.compactMap(\.completedAt)
     }
 
-    private func taskOccurrences(on date: Date, today: Date) -> [(task: SoviaTask, memory: MemoryEntry?)] {
+    private func explorationTasks(on date: Date, today: Date) -> [SoviaTask] {
         tasks
             .filter { $0.occurs(on: date, today: today) }
+            .filter { completionMemory(for: $0, on: date) == nil }
             .sorted { lhs, rhs in
                 cadenceOrder(lhs.cadence) < cadenceOrder(rhs.cadence)
             }
-            .map { task in
-                let completion = memories.first { memory in
-                    guard Calendar.current.isDate(memory.date, inSameDayAs: date) else { return false }
-                    if memory.soviaTaskID == task.id { return true }
-                    return task.cadence == .daily && memory.soviaTaskID == nil
-                        && memory.category == .checkIn
-                }
-                return (task, completion)
-            }
+    }
+
+    private func completionMemory(for task: SoviaTask, on date: Date) -> MemoryEntry? {
+        memories.first { memory in
+            guard Calendar.current.isDate(memory.date, inSameDayAs: date) else { return false }
+            if memory.soviaTaskID == task.id { return true }
+            return task.cadence == .daily && memory.soviaTaskID == nil
+                && memory.category == .checkIn
+        }
+    }
+
+    private func activeActions(at today: Date) -> [ActionItem] {
+        actions
+            .filter { $0.status(at: today) == .active }
+            .sorted { $0.dueDate < $1.dueDate }
+    }
+
+    private func completedActions(on date: Date) -> [ActionItem] {
+        actions
+            .filter { $0.isComplete && Calendar.current.isDate($0.completionDate, inSameDayAs: date) }
+            .sorted { $0.completionDate > $1.completionDate }
+    }
+
+    private func memories(on date: Date) -> [MemoryEntry] {
+        memories
+            .filter { Calendar.current.isDate($0.date, inSameDayAs: date) }
+            .sorted { $0.date > $1.date }
     }
 
     private func cadenceOrder(_ cadence: TaskCadence) -> Int {
@@ -111,6 +120,64 @@ struct HomeView: View {
         case .weekly: 2
         case .monthly: 3
         case .yearly: 4
+        }
+    }
+
+    private func homeFeed(at date: Date, today: Date) -> some View {
+        let calendar = Calendar.current
+        let selectedDay = calendar.startOfDay(for: date)
+        let todayStart = calendar.startOfDay(for: today)
+        let isPast = selectedDay < todayStart
+        let exploration = isPast ? [] : explorationTasks(on: selectedDay, today: today)
+        let inProgress = isPast ? [] : activeActions(at: today)
+        let completed = isPast ? completedActions(on: selectedDay) : []
+        let dayMemories = memories(on: selectedDay)
+
+        return LazyVStack(alignment: .leading, spacing: 26) {
+            if !exploration.isEmpty {
+                HomeFeedSection(title: "Explore") {
+                    ForEach(exploration, id: \.id) { task in
+                        SoviaTaskCard(
+                            task: task,
+                            canStart: calendar.isDate(selectedDay, inSameDayAs: today)
+                        ) {
+                            selectedSession = .task(task.id)
+                        }
+                    }
+                }
+            }
+
+            if !inProgress.isEmpty {
+                HomeFeedSection(title: "Active") {
+                    HomeActiveActionsCard(items: inProgress)
+                }
+            }
+
+            if !completed.isEmpty {
+                HomeFeedSection(title: "Completed") {
+                    ForEach(completed, id: \.persistentModelID) { item in
+                        NavigationLink {
+                            ActionDetailView(item: item)
+                        } label: {
+                            HomeCompletedActionCard(item: item)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+
+            if !dayMemories.isEmpty {
+                HomeFeedSection(title: "Memory") {
+                    ForEach(dayMemories, id: \.persistentModelID) { entry in
+                        NavigationLink {
+                            MemoryDetailView(entry: entry)
+                        } label: {
+                            HomeMemoryCard(entry: entry)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
         }
     }
 
@@ -149,102 +216,6 @@ struct HomeView: View {
         }
         .frame(maxWidth: .infinity, minHeight: 56)
         .padding(.vertical, 4)
-    }
-}
-
-private struct SoviaTaskCard: View {
-    let task: SoviaTask
-    let date: Date
-    let isToday: Bool
-    let completed: MemoryEntry?
-    let onStart: () -> Void
-
-    var body: some View {
-        if let completed {
-            NavigationLink {
-                MemoryDetailView(entry: completed)
-            } label: {
-                content
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("home.task.completed")
-        } else if isToday {
-            content
-        } else {
-            content
-                .accessibilityIdentifier("home.task.empty")
-        }
-    }
-
-    private var content: some View {
-        VStack(alignment: .leading, spacing: 28) {
-            Text(date.formatted(.dateTime.weekday(.wide).month(.wide).day()))
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-
-            VStack(alignment: .leading, spacing: 14) {
-                if let completed {
-                    Text(completed.title)
-                        .font(.system(.title, design: .serif).weight(.semibold))
-                        .accessibilityAddTraits(.isHeader)
-                    Text(completed.summary)
-                        .font(.body)
-                        .lineSpacing(6)
-                        .foregroundStyle(.secondary)
-                        .accessibilityIdentifier("home.task.result.\(task.cadenceRawValue)")
-                } else {
-                    Text(task.displayTitle)
-                        .font(.system(.largeTitle, design: .serif).weight(.semibold))
-                        .accessibilityAddTraits(.isHeader)
-                    Text(isToday ? taskDescription : String(localized: "No result recorded for this task."))
-                        .font(.body)
-                        .lineSpacing(6)
-                        .foregroundStyle(.secondary)
-                }
-            }
-            .fixedSize(horizontal: false, vertical: true)
-
-            if completed == nil && isToday {
-                Spacer(minLength: 12)
-
-                Button(action: onStart) {
-                    Image(systemName: "play")
-                        .font(.system(size: 20, weight: .regular))
-                        .foregroundStyle(.primary.opacity(0.75))
-                        .frame(width: 48, height: 48)
-                        .overlay {
-                            Circle()
-                                .strokeBorder(.primary.opacity(0.75), lineWidth: 0.75)
-                                .allowsHitTesting(false)
-                        }
-                        .frame(width: 56, height: 56)
-                        .contentShape(Circle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(String(localized: "Begin this task"))
-                .accessibilityIdentifier("home.task.start.\(task.cadenceRawValue)")
-                .frame(maxWidth: .infinity, alignment: .center)
-            }
-        }
-        .padding(28)
-        .frame(maxWidth: .infinity, minHeight: completed == nil && isToday ? 340 : nil, alignment: .leading)
-        .glassEffect(.regular.interactive(completed != nil), in: .rect(cornerRadius: 28))
-        .contentShape(RoundedRectangle(cornerRadius: 28))
-    }
-
-    private var taskDescription: String {
-        switch task.cadence {
-        case .oneTime:
-            String(localized: "Take a little time to explore this part of yourself with Sovia.")
-        case .daily:
-            String(localized: "What happened today? How are you right now?")
-        case .weekly:
-            String(localized: "What kept showing up this week?")
-        case .monthly:
-            String(localized: "What has been changing for you lately?")
-        case .yearly:
-            String(localized: "Who have you become over the past year?")
-        }
     }
 }
 
