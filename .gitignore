@@ -44,5 +44,27 @@ __pycache__/
 *.py[cod]
 /backend/.env
 
+# Hono / Cloudflare Workers
+/hono-backend/dist/
+/hono-backend/node_modules/
+/hono-backend/.wrangler/
+/hono-backend/worker-configuration.d.ts
+/hono-backend/.yarn/*
+!/hono-backend/.yarn/releases/
+/hono-backend/.vscode/*
+!/hono-backend/.vscode/launch.json
+!/hono-backend/.vscode/*.code-snippets
+/hono-backend/.idea/workspace.xml
+/hono-backend/.idea/usage.statistics.xml
+/hono-backend/.idea/shelf/
+/hono-backend/.env
+/hono-backend/logs/
+/hono-backend/*.log
+/hono-backend/npm-debug.log*
+/hono-backend/yarn-debug.log*
+/hono-backend/yarn-error.log*
+/hono-backend/pnpm-debug.log*
+/hono-backend/lerna-debug.log*
+
 # Skills
 .agents

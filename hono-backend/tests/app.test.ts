@@ -1,0 +1,85 @@
+import { describe, expect, it } from 'vitest'
+import { app } from '../src/index'
+import { splitCoachStream } from '../src/chat/output-parser'
+import { chatInstructions } from '../src/chat/service'
+import { ChatRequestSchema, MentorConfigSchema, SummaryRequestSchema } from '../src/shared/schemas'
+import { MemoryKeywordsSchema, SuggestedActionSchema } from '../src/summary/schemas'
+
+const messages = (...contents: string[]) => contents.map((content, index) => ({
+  role: index % 2 === 0 ? 'user' as const : 'assistant' as const,
+  content,
+}))
+
+const payload = (conversation: ReturnType<typeof messages>, overrides: Record<string, unknown> = {}) => ({
+  messages: conversation,
+  mentor: {},
+  actions: [],
+  memories: [],
+  ...overrides,
+})
+
+describe('wire contracts', () => {
+  it('applies mentor defaults and rejects duplicate selections', () => {
+    const mentor = MentorConfigSchema.parse({})
+    expect(mentor.styles).toEqual(['warm', 'direct', 'candid'])
+    expect(() => MentorConfigSchema.parse({ approaches: ['explore', 'explore'] })).toThrow()
+  })
+
+  it('requires complete alternating conversations and forbids extra fields', () => {
+    expect(() => ChatRequestSchema.parse(payload([]))).toThrow()
+    expect(() => ChatRequestSchema.parse(payload(messages('Hello', 'Answer')))).toThrow()
+    expect(() => ChatRequestSchema.parse(payload([{ role: 'assistant', content: 'Answer' }]))).toThrow()
+    expect(() => ChatRequestSchema.parse(payload([{ role: 'user', content: '   ' }]))).toThrow()
+    expect(() => ChatRequestSchema.parse({ ...payload(messages('Hello')), unused: true })).toThrow()
+    expect(() => SummaryRequestSchema.parse(payload(messages('Hello')))).toThrow()
+    expect(SummaryRequestSchema.parse(payload(messages('Hello', 'Answer'))).messages).toHaveLength(2)
+  })
+
+  it('keeps profile, memory, and mentor context in the system prompt', () => {
+    const request = ChatRequestSchema.parse(payload(messages('Help me decide'), {
+      mentor: { styles: ['playful'], approaches: ['advise'], perspectives: ['existentialism'] },
+      profile: { about_me: 'I build things', goals: ['Meaningful work'] },
+      actions: [{ title: 'Decide', status: 'active', due_date: '2026-09-30' }],
+      memories: [{ title: 'A past insight', summary: 'Freedom matters', date: '2026-09-17' }],
+    }))
+    const prompt = chatInstructions(request)
+    for (const phrase of ['plain text', 'gently humorous', 'Existentialism', 'I build things', 'Meaningful work', 'Decide', 'Freedom matters']) {
+      expect(prompt).toContain(phrase)
+    }
+  })
+
+  it('normalizes and limits summary values', () => {
+    expect(MemoryKeywordsSchema.parse({ state: ['  self-doubt ', 'SELF-DOUBT', ' '] }).state).toEqual(['self-doubt'])
+    expect(() => MemoryKeywordsSchema.parse({ subject: Array.from({ length: 6 }, (_, index) => `subject-${index}`) })).toThrow()
+    expect(() => SuggestedActionSchema.parse({ title: 'Take the next step' })).toThrow()
+  })
+})
+
+describe('chat stream parser', () => {
+  it('handles a metadata marker split across chunks', async () => {
+    async function* chunks() {
+      yield 'A useful question\n\n---JSON_'
+      yield 'METADATA---\n'
+      yield '{"options":["1","2","3"]}'
+    }
+    const events = []
+    for await (const event of splitCoachStream(chunks())) events.push(event)
+    expect(events.filter((event) => event.type === 'delta').map((event) => event.delta).join('')).toBe('A useful question\n\n')
+    expect(events.at(-1)).toEqual({ type: 'options', options: ['1', '2', '3'] })
+  })
+})
+
+describe('Hono app', () => {
+  it('serves health and returns 422 for invalid input', async () => {
+    const health = await app.request('/health')
+    expect(health.status).toBe(200)
+    expect(await health.json()).toEqual({ status: 'ok' })
+
+    const invalid = await app.request('/v1/chat', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(payload(messages('Hello', 'not a valid chat ending'))),
+    })
+    expect(invalid.status).toBe(422)
+  })
+})

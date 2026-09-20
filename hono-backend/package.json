@@ -3,13 +3,21 @@
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
-    "deploy": "wrangler deploy --minify",
-    "cf-typegen": "wrangler types --env-interface CloudflareBindings"
+    "deploy": "wrangler deploy --minify --secrets-file .env",
+    "cf-typegen": "wrangler types --env-interface CloudflareBindings",
+    "check": "pnpm cf-typegen && tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
-    "hono": "^4.13.8"
+    "@ai-sdk/google": "^4.0.76",
+    "ai": "^7.0.107",
+    "hono": "^4.13.8",
+    "zod": "^4.6.5"
   },
   "devDependencies": {
+    "@types/node": "^26.6.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.1",
     "wrangler": "^4.110.0"
   }
 }
