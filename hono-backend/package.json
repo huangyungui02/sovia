@@ -2,7 +2,7 @@
   "name": "hono-backend",
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev",
+    "dev": "wrangler dev --ip 0.0.0.0 --port 8787",
     "deploy": "wrangler deploy --minify --secrets-file .env",
     "cf-typegen": "wrangler types --env-interface CloudflareBindings",
     "check": "pnpm cf-typegen && tsc --noEmit",

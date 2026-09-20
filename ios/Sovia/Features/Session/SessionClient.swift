@@ -20,7 +20,11 @@ struct SessionClient: Sendable {
         {
             return url
         }
-        return URL(string: "http://brucedemacbook-air.local:8000")!
+        #if DEBUG
+        return URL(string: "http://brucedemacbook-air.local:8787")!
+        #else
+        return URL(string: "https://api.sovia.echoversa.com")!
+        #endif
     }
 
     func streamMessage(

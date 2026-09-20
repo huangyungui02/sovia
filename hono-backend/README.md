@@ -13,6 +13,9 @@ cp .env.example .env
 pnpm dev
 ```
 
+For Cloudflare AI Gateway with Google AI Studio, `AI_BASE_URL` must include the
+provider API version and end with `/google-ai-studio/v1`.
+
 The API contract is unchanged from `backend`:
 
 - `POST /v1/chat` returns `application/x-ndjson` events (`delta`, `options`, or `error`).

@@ -6,6 +6,12 @@
   "compatibility_flags": [
     "nodejs_compat"
   ],
+  "routes": [
+    {
+      "pattern": "api.sovia.echoversa.com",
+      "custom_domain": true
+    }
+  ],
   "secrets": {
     "required": [
       "AI_BASE_URL",
