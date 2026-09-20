@@ -274,7 +274,11 @@ private struct ActionCard: View {
         HStack(alignment: .top, spacing: 13) {
             Button {
                 withAnimation {
-                    item.markComplete()
+                    if status == .completed {
+                        item.reopen()
+                    } else {
+                        item.markComplete()
+                    }
                 }
             } label: {
                 Image(systemName: statusIcon)
@@ -282,29 +286,19 @@ private struct ActionCard: View {
                     .foregroundStyle(status == .active || status == .paused ? Color.secondary : Color.primary)
             }
             .buttonStyle(.plain)
-            .disabled(status == .completed || status == .abandoned)
+            .disabled(status == .abandoned)
+            .accessibilityLabel(status == .completed ? LocalizedStringKey("Reopen") : LocalizedStringKey("Complete"))
             Button(action: onOpen) {
                 HStack(alignment: .top, spacing: 0) {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(item.title)
                             .font(.subheadline.weight(.medium))
-                            .strikethrough(status == .abandoned, color: .secondary)
                         HStack(spacing: 4) {
                             Image(systemName: "calendar")
                             Text(displayDate, format: .relative(presentation: .numeric, unitsStyle: .wide))
                         }
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                        if status == .abandoned {
-                            Text(item.cancellationReason)
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 8)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 10))
-                        }
                     }
                     Spacer(minLength: 0)
                 }

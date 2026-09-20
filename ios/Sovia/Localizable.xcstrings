@@ -1472,7 +1472,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "重新打开"
+            "value" : "取消完成"
           }
         }
       }
