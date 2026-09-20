@@ -1,4 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1254 1254">
-<rect width="1254" height="1254" fill="#FFFFFF"/>
-<rect x="43" y="31" width="1168" height="1192" rx="260" fill="#FCFBF9"/>
+<defs>
+  <filter id="tile-shadow" x="-10%" y="-10%" width="120%" height="120%">
+    <feDropShadow dx="0" dy="8" stdDeviation="22" flood-color="#D8D3CC" flood-opacity="0.12"/>
+  </filter>
+</defs>
+<rect width="1254" height="1254" fill="#FEFDFD"/>
+<rect x="43" y="31" width="1168" height="1192" rx="260" fill="#FCFBF9" filter="url(#tile-shadow)"/>
 </svg>
