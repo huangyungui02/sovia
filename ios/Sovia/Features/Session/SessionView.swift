@@ -433,6 +433,7 @@ struct SessionView: View {
                     title: summary.memory.title,
                     summary: summary.memory.summary,
                     conversation: conversationTurns,
+                    keywords: summary.memory.keywords,
                     category: .generatedBy(
                         taskCadence: soviaTask?.cadence,
                         isCheckIn: performsDailyReflection
@@ -694,7 +695,15 @@ private struct ActionConfirmationView: View {
     {
       "memory": {
         "title": "给自己留出选择的空间",
-        "summary": "今天的反思让我发现，比起把每件事都安排好，我更希望能按自己的节奏作出选择。明天可以先留出一小段不被打扰的时间，再和同事说清楚自己的安排。"
+        "summary": "今天的反思让我发现，比起把每件事都安排好，我更希望能按自己的节奏作出选择。明天可以先留出一小段不被打扰的时间，再和同事说清楚自己的安排。",
+        "keywords": {
+          "person": ["coworker"],
+          "subject": ["work"],
+          "event": [],
+          "state": [],
+          "pattern": [],
+          "value": ["autonomy"]
+        }
       },
       "profile_patch": {
         "values_to_add": ["能按自己的节奏作出选择，而不是总被外界的安排推着走。"],

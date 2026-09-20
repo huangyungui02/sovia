@@ -6,7 +6,7 @@ from uuid import uuid4
 from fastapi.testclient import TestClient
 from langchain_core.messages import AIMessageChunk, HumanMessage
 
-from app.reflection.schemas import MemoryDraft, MentorConfig, NextTask, ProfileContext, ProfilePatch, SessionSummary, SuggestedAction
+from app.reflection.schemas import MemoryDraft, MemoryKeywords, MentorConfig, NextTask, ProfileContext, ProfilePatch, SessionSummary, SuggestedAction
 from main import app
 
 
@@ -32,6 +32,11 @@ class FakeStructuredModel:
             memory=MemoryDraft(
                 title="I value agency",
                 summary="Agency matters.",
+                keywords=MemoryKeywords(
+                    subject=["identity"],
+                    state=["uncertainty"],
+                    value=["autonomy"],
+                ),
             ),
             actions=[
                 SuggestedAction(
@@ -124,7 +129,18 @@ class AppTests(unittest.TestCase):
                 self.assertEqual(set(summary.json()), {"memory", "actions", "profile_patch", "next_task"})
                 self.assertEqual(
                     set(summary.json()["memory"]),
-                    {"title", "summary"},
+                    {"title", "summary", "keywords"},
+                )
+                self.assertEqual(
+                    summary.json()["memory"]["keywords"],
+                    {
+                        "person": [],
+                        "subject": ["identity"],
+                        "event": [],
+                        "state": ["uncertainty"],
+                        "pattern": [],
+                        "value": ["autonomy"],
+                    },
                 )
                 self.assertEqual(summary.json()["actions"][0]["due_in_days"], 2)
                 self.assertEqual(summary.json()["profile_patch"]["values_to_add"], ["Freedom"])
@@ -324,11 +340,26 @@ class AppTests(unittest.TestCase):
             ))
         self.assertEqual(response.status_code, 422)
 
-    def test_memory_schemas_have_no_classification(self) -> None:
+    def test_memory_schemas_keep_classification_private_and_include_retrieval_keywords(self) -> None:
         from app.reflection.schemas import MemoryContext
 
-        self.assertEqual(set(MemoryDraft.model_fields), {"title", "summary"})
+        self.assertEqual(set(MemoryDraft.model_fields), {"title", "summary", "keywords"})
+        self.assertEqual(
+            set(MemoryKeywords.model_fields),
+            {"person", "subject", "event", "state", "pattern", "value"},
+        )
         self.assertEqual(set(MemoryContext.model_fields), {"title", "summary", "date"})
+
+    def test_memory_keywords_allow_empty_dimensions_and_limit_each_dimension(self) -> None:
+        self.assertEqual(MemoryKeywords().model_dump(), {
+            "person": [], "subject": [], "event": [], "state": [], "pattern": [], "value": [],
+        })
+        self.assertEqual(
+            MemoryKeywords(state=["  self-doubt ", "SELF-DOUBT", " "]).state,
+            ["self-doubt"],
+        )
+        with self.assertRaises(ValueError):
+            MemoryKeywords(subject=[f"subject-{index}" for index in range(6)])
 
     def test_suggested_action_requires_an_explicit_deadline(self) -> None:
         with self.assertRaises(ValueError):

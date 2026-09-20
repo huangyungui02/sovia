@@ -1,6 +1,6 @@
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from .profile_policy import PROFILE_FIELDS
 
@@ -109,9 +109,64 @@ class SuggestedAction(BaseModel):
     )
 
 
+class MemoryKeywords(BaseModel):
+    person: list[str] = Field(
+        default_factory=list,
+        max_length=5,
+        description="Important people or relationships, as concise canonical keywords",
+    )
+    subject: list[str] = Field(
+        default_factory=list,
+        max_length=5,
+        description="Topics or domains discussed, as concise canonical keywords",
+    )
+    event: list[str] = Field(
+        default_factory=list,
+        max_length=5,
+        description="Events or transitions that actually happened, as concise canonical keywords",
+    )
+    state: list[str] = Field(
+        default_factory=list,
+        max_length=5,
+        description="Internal emotional or cognitive states, as concise canonical keywords",
+    )
+    pattern: list[str] = Field(
+        default_factory=list,
+        max_length=5,
+        description="Psychological or behavioral mechanisms, as concise canonical keywords",
+    )
+    value: list[str] = Field(
+        default_factory=list,
+        max_length=5,
+        description="Underlying values, as concise canonical keywords",
+    )
+
+    @field_validator("person", "subject", "event", "state", "pattern", "value", mode="before")
+    @classmethod
+    def normalize_keywords(cls, values):
+        if not isinstance(values, list):
+            return values
+        result: list[str] = []
+        seen: set[str] = set()
+        for raw_value in values:
+            if not isinstance(raw_value, str):
+                result.append(raw_value)
+                continue
+            value = " ".join(raw_value.split())
+            key = value.casefold()
+            if value and key not in seen:
+                seen.add(key)
+                result.append(value)
+        return result
+
+
 class MemoryDraft(BaseModel):
     title: str = Field(description="A brief, concrete title using the user's own wording and tone; avoid generic lessons or motivational slogans")
     summary: str = Field(max_length=500, description="A personal record of at most 500 characters, with no fixed sentence count; use only the length the content needs. Preserve the user's voice, narrative perspective, concrete context and uncertainty; include only user-supported thoughts, without forced insights, conclusions, or advice")
+    keywords: MemoryKeywords = Field(
+        default_factory=MemoryKeywords,
+        description="Hidden structured keywords used for later memory retrieval; dimensions may be empty",
+    )
 
 
 class NextTask(BaseModel):

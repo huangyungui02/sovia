@@ -6,6 +6,17 @@ struct ReflectionTurn: Codable, Hashable {
     let coachResponse: String
 }
 
+nonisolated struct MemoryKeywords: Codable, Equatable {
+    var person: [String] = []
+    var subject: [String] = []
+    var event: [String] = []
+    var state: [String] = []
+    var pattern: [String] = []
+    var value: [String] = []
+
+    static let empty = MemoryKeywords()
+}
+
 enum MemoryCategory: String, Codable, CaseIterable {
     case onboarding
     case openReflection
@@ -34,6 +45,7 @@ final class MemoryEntry {
     var title: String
     var summary: String
     var conversationData: Data = Data()
+    var keywordsData: Data
     var categoryRawValue: String
     var soviaTaskID: UUID?
 
@@ -42,6 +54,7 @@ final class MemoryEntry {
         title: String,
         summary: String,
         conversation: [ReflectionTurn] = [],
+        keywords: MemoryKeywords = .empty,
         category: MemoryCategory,
         soviaTaskID: UUID? = nil
     ) {
@@ -49,6 +62,7 @@ final class MemoryEntry {
         self.title = title
         self.summary = summary
         conversationData = (try? JSONEncoder().encode(conversation)) ?? Data()
+        keywordsData = (try? JSONEncoder().encode(keywords)) ?? Data()
         categoryRawValue = category.rawValue
         self.soviaTaskID = soviaTaskID
     }
@@ -77,5 +91,10 @@ final class MemoryEntry {
     var conversation: [ReflectionTurn] {
         guard !conversationData.isEmpty else { return [] }
         return (try? JSONDecoder().decode([ReflectionTurn].self, from: conversationData)) ?? []
+    }
+
+    var keywords: MemoryKeywords {
+        guard !keywordsData.isEmpty else { return .empty }
+        return (try? JSONDecoder().decode(MemoryKeywords.self, from: keywordsData)) ?? .empty
     }
 }

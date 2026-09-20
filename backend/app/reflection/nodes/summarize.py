@@ -17,6 +17,10 @@ SUMMARY_PROMPT = """请把这段已经由用户主动结束的反思对话，整
 - 保留关键的人、事情、处境和用户自己的说法，让记录有具体来处。只整理用户表达过的内容，不把教练的问题、解释或建议写成用户已经认同的认识。
 - 允许记忆停留在困惑、矛盾或没有结论的状态。保留“可能”“还没想好”等原有的不确定性，不编造情绪、动机或决定，不强行加入积极转折、成长感悟或下一步。
 - 不套用“今天的反思让我发现”“比起……我更希望……”“我意识到……的重要性”等固定开头或句式；只有用户确实这样表达且适合保留时才使用。内容少时可以更短，不为凑句数重复或补写。
+- memory.keywords 是仅用于后续检索的隐藏元数据。只提取对找回这条记忆有帮助、且在本次对话中由用户表达支持的关键词；导师说过但用户没有确认的内容，以及只出现在已保存档案或历史记忆、却没有在本次对话中出现的内容，都不能成为关键词。不要求每条记忆都有关键词，也不要求六个维度都有值，每个维度可以有多个值，没有可靠关键词的维度返回空数组。
+- 关键词统一使用简短、可复用的英文规范词，概念使用小写，人物姓名保留原有拼写。每个关键词只表达一个实体或概念，不写句子、判断、情境组合或用户当下的完整想法，也不要为了填满维度而推断。
+- 六个维度分别是：person（重要人物或关系，如 mother、Sarah，不写 conflict with mother）；subject（讨论对象或领域，如 career、startup、identity，不写 career uncertainty）；event（已经发生的事件或转变，如 breakup、dropout，不把 thinking about quitting 等想法当作事件）；state（内在状态，如 anxiety、loneliness、self-doubt、confusion，不写 feeling lost in life）；pattern（有充分证据的心理或行为机制，如 sunk cost、perfectionism、avoidance、comparison，不写 afraid of wasting effort）；value（有充分证据的深层价值，如 autonomy、security、belonging、achievement，不写 wanting others' approval）。
+- 同一维度内不要重复或加入近义词堆砌，每个维度最多 5 个关键词。pattern 和 value 尤其要克制：一次提及不足以证明稳定机制或深层价值时留空。
 - actions 只提取用户已经表达出意愿或对话中自然形成的具体下一步，不要强行制造任务；可以为空。
 - 每个 action 应可执行。根据用户表达的时间和行动本身需要的节奏确定 due_in_days。
 - profile_patch 是可选的个人档案更新。只根据用户明确表达或对话中有充分证据的内容更新，可以完全为空或只更新部分字段。

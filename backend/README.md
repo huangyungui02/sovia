@@ -49,7 +49,7 @@ Endpoints:
   deadline. Memories are selected inclusively from the previous completion
   through the current start, newest first, limited to five. The first daily
   reflection uses all history with the same limits. The complete profile is
-  still supplied. Check-in completion uses an indexed memory kind/date
+  still supplied. Check-in completion uses an indexed memory category/date
   pair, using the memory's existing date, title, and summary for completion time
   and result. A successful save locks Check-in for the current local
   calendar day; deleting that daily memory removes its home result and day lock. Exiting without ending or a failed summary does not count.
@@ -57,6 +57,10 @@ Endpoints:
   memory, actions that still require confirmation in the app, and a partial
   `profile_patch`, which also requires explicit user confirmation before saving,
   plus `next_task` for completed one-time task sessions.
+  Each returned memory also contains hidden retrieval keywords grouped into
+  `person`, `subject`, `event`, `state`, `pattern`, and `value`. Every group may
+  be empty and contains at most five concise canonical terms. The iOS app stores
+  these keywords with the memory but does not display or edit them.
   Null text fields mean no change, empty text clears a field, and `*_to_add` /
   `*_to_remove` arrays update lists without replacing unrelated content.
 - `GET /health` checks whether the process is running.

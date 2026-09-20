@@ -111,11 +111,41 @@ struct SoviaTests {
     }
 
     @Test func sessionSummaryDecodesWithOnlyMemoryContent() throws {
-        let data = Data(#"{"memory":{"title":"I value agency","summary":"Agency matters."},"actions":[],"profile_patch":{}}"#.utf8)
+        let data = Data(#"{"memory":{"title":"I value agency","summary":"Agency matters.","keywords":{"person":[],"subject":["identity"],"event":[],"state":["uncertainty"],"pattern":[],"value":["autonomy"]}},"actions":[],"profile_patch":{}}"#.utf8)
         let summary = try JSONDecoder().decode(SessionSummary.self, from: data)
         #expect(summary.memory.title == "I value agency")
         #expect(summary.memory.summary == "Agency matters.")
+        #expect(summary.memory.keywords.subject == ["identity"])
+        #expect(summary.memory.keywords.state == ["uncertainty"])
+        #expect(summary.memory.keywords.value == ["autonomy"])
         #expect(summary.actions.isEmpty)
+    }
+
+    @MainActor @Test func memoryKeywordsPersistWithoutBeingPartOfEditableContent() throws {
+        let container = try ModelContainer(
+            for: MemoryEntry.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        let keywords = MemoryKeywords(
+            person: ["mother", "Sarah"],
+            subject: ["career"],
+            event: ["breakup"],
+            state: ["anxiety", "self-doubt"],
+            pattern: ["avoidance"],
+            value: ["autonomy"]
+        )
+        container.mainContext.insert(MemoryEntry(
+            date: .now,
+            title: "A difficult choice",
+            summary: "I am still deciding.",
+            keywords: keywords,
+            category: .openReflection
+        ))
+        try container.mainContext.save()
+
+        let reloaded = ModelContext(container)
+        let memory = try #require(reloaded.fetch(FetchDescriptor<MemoryEntry>()).first)
+        #expect(memory.keywords == keywords)
     }
 
     @Test func mentorContextEncodesStableIdentifiers() throws {
