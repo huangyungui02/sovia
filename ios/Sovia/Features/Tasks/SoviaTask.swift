@@ -66,15 +66,15 @@ final class SoviaTask {
     var sessionPrompt: String {
         switch SoviaTaskTemplate(rawValue: templateRawValue ?? "") {
         case .knowYourself:
-            String(localized: "Help me begin knowing myself. Guide me one question at a time to understand who I am, what matters to me, and what I hope to change. Start gently with what feels most relevant right now.")
+            String(localized: "Help me examine myself in the spirit of Socrates' call to know yourself. Explore who I am, what I value, the assumptions and contradictions shaping me, and what I may want to change. Respond with thoughtful observations and perspectives; ask questions when they help, but do not only ask questions.")
         case .checkIn:
-            String(localized: "Guide me through today's check-in, one question at a time. Help me look at what happened today and how I am right now. Use my recent actions and memories when relevant.")
+            String(localized: "Help me reflect on today: what happened, how it affected me, and what deserves my attention now. Use my recent actions and memories when relevant. Offer observations, connections, or suggestions when useful instead of relying only on questions.")
         case .weeklyReview:
-            String(localized: "Guide me through a review of the past week, one question at a time. Help me notice what kept showing up and what it may be telling me.")
+            String(localized: "Help me review the past week. Notice what kept recurring, what changed, and what it may be telling me. Offer observations and perspectives, and ask questions only when they move the reflection forward.")
         case .monthlyReflection:
-            String(localized: "Guide me through a review of the past month, one question at a time. Help me understand what has been changing in me and in my life recently.")
+            String(localized: "Help me review the past month. Identify meaningful changes, recurring patterns, tensions, progress, and what may need attention next. Offer observations and perspectives, not just questions.")
         case .yearInReview:
-            String(localized: "Guide me through a review of the past year, one question at a time. Help me understand the person I have become over the course of this year.")
+            String(localized: "Help me review the past year. Help me understand what shaped me, how I changed, what I want to carry forward, and what I am ready to leave behind. Offer observations and perspectives, not just questions.")
         case nil:
             prompt
         }
@@ -117,7 +117,7 @@ final class SoviaTask {
         return [
             SoviaTask(
                 title: String(localized: "Know Yourself"),
-                prompt: String(localized: "Help me begin knowing myself. Guide me one question at a time to understand who I am, what matters to me, and what I hope to change. Start gently with what feels most relevant right now."),
+                prompt: String(localized: "Help me examine myself in the spirit of Socrates' call to know yourself. Explore who I am, what I value, the assumptions and contradictions shaping me, and what I may want to change. Respond with thoughtful observations and perspectives; ask questions when they help, but do not only ask questions."),
                 cadence: .oneTime,
                 startDate: day,
                 createdAt: date,
@@ -125,7 +125,7 @@ final class SoviaTask {
             ),
             SoviaTask(
                 title: String(localized: "Check-in"),
-                prompt: String(localized: "Guide me through today's check-in, one question at a time. Help me look at what happened today and how I am right now. Use my recent actions and memories when relevant."),
+                prompt: String(localized: "Help me reflect on today: what happened, how it affected me, and what deserves my attention now. Use my recent actions and memories when relevant. Offer observations, connections, or suggestions when useful instead of relying only on questions."),
                 cadence: .daily,
                 startDate: day,
                 createdAt: date,
@@ -133,7 +133,7 @@ final class SoviaTask {
             ),
             SoviaTask(
                 title: String(localized: "Weekly Review"),
-                prompt: String(localized: "Guide me through a review of the past week, one question at a time. Help me notice what kept showing up and what it may be telling me."),
+                prompt: String(localized: "Help me review the past week. Notice what kept recurring, what changed, and what it may be telling me. Offer observations and perspectives, and ask questions only when they move the reflection forward."),
                 cadence: .weekly,
                 startDate: day,
                 createdAt: date,
@@ -141,7 +141,7 @@ final class SoviaTask {
             ),
             SoviaTask(
                 title: String(localized: "Monthly Review"),
-                prompt: String(localized: "Guide me through a review of the past month, one question at a time. Help me understand what has been changing in me and in my life recently."),
+                prompt: String(localized: "Help me review the past month. Identify meaningful changes, recurring patterns, tensions, progress, and what may need attention next. Offer observations and perspectives, not just questions."),
                 cadence: .monthly,
                 startDate: day,
                 createdAt: date,
@@ -149,7 +149,7 @@ final class SoviaTask {
             ),
             SoviaTask(
                 title: String(localized: "Year in Review"),
-                prompt: String(localized: "Guide me through a review of the past year, one question at a time. Help me understand the person I have become over the course of this year."),
+                prompt: String(localized: "Help me review the past year. Help me understand what shaped me, how I changed, what I want to carry forward, and what I am ready to leave behind. Offer observations and perspectives, not just questions."),
                 cadence: .yearly,
                 startDate: day,
                 createdAt: date,

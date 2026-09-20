@@ -281,7 +281,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "开始今日反思"
+            "value" : "开始每日回顾"
           }
         }
       }
@@ -361,7 +361,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今日回顾"
+            "value" : "每日回顾"
           }
         }
       }
@@ -562,7 +562,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每日反思"
+            "value" : "每日回顾"
           }
         }
       }
@@ -767,96 +767,52 @@
         }
       }
     },
-    "Guide me through a reflection on the past month, one question at a time. Help me see the larger patterns, progress, tensions, and priorities emerging in my life." : {
-      "extractionState" : "stale",
+    "Help me examine myself in the spirit of Socrates' call to know yourself. Explore who I am, what I value, the assumptions and contradictions shaping me, and what I may want to change. Respond with thoughtful observations and perspectives; ask questions when they help, but do not only ask questions." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请带我回顾过去一个月，一次问一个问题。帮我看见生活中逐渐浮现的整体模式、进展、张力和优先事项。"
+            "value" : "请以苏格拉底“认识你自己”的精神，帮助我审视自己：我是谁、真正看重什么、哪些假设与矛盾正在影响我，以及我可能想改变什么。请回应我分享的内容，给出有思考的观察与视角；需要时可以提问，但不要只是不停地问问题。"
           }
         }
       }
     },
-    "Guide me through a review of the past month, one question at a time. Help me understand what has been changing in me and in my life recently." : {
+    "Help me reflect on today: what happened, how it affected me, and what deserves my attention now. Use my recent actions and memories when relevant. Offer observations, connections, or suggestions when useful instead of relying only on questions." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请带我回顾过去一个月，一次问一个问题。帮我理解最近自己和生活中发生了哪些变化。"
+            "value" : "陪我回顾今天发生的事、它们如何影响了我，以及此刻什么最值得留意。合适时，可以结合我最近的行动和记忆，也请给出你的观察、联系或建议，不要只靠提问来推进对话。"
           }
         }
       }
     },
-    "Guide me through a reflection on the past week, one question at a time. Help me notice what mattered, what changed, and what deserves attention next." : {
-      "extractionState" : "stale",
+    "Help me review the past month. Identify meaningful changes, recurring patterns, tensions, progress, and what may need attention next. Offer observations and perspectives, not just questions." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请带我回顾过去一周，一次问一个问题。帮我看见什么很重要、什么发生了变化，以及接下来什么值得关注。"
+            "value" : "陪我回顾过去一个月，辨认其中重要的变化、反复出现的模式、内在张力与进展，以及接下来值得关注的事。请给出观察和视角，而不只是提问。"
           }
         }
       }
     },
-    "Guide me through a reflection on the past year, one question at a time. Help me understand what shaped me, what I want to carry forward, and what I am ready to change." : {
-      "extractionState" : "stale",
+    "Help me review the past week. Notice what kept recurring, what changed, and what it may be telling me. Offer observations and perspectives, and ask questions only when they move the reflection forward." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请带我回顾过去一年，一次问一个问题。帮我理解什么塑造了我、什么想继续带在身上，以及什么已经准备好改变。"
+            "value" : "陪我回顾过去一周，看看哪些事情反复出现、什么发生了变化，以及这些经历可能在告诉我什么。请给出观察和视角，只在有助于推进思考时提问。"
           }
         }
       }
     },
-    "Guide me through a review of the past week, one question at a time. Help me notice what kept showing up and what it may be telling me." : {
+    "Help me review the past year. Help me understand what shaped me, how I changed, what I want to carry forward, and what I am ready to leave behind. Offer observations and perspectives, not just questions." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请带我回顾过去一周，一次问一个问题。帮我留意哪些事情反复出现，以及它可能在告诉我什么。"
-          }
-        }
-      }
-    },
-    "Guide me through a review of the past year, one question at a time. Help me understand the person I have become over the course of this year." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "请带我回顾过去一年，一次问一个问题。帮我理解这一年里，我变成了怎样的人。"
-          }
-        }
-      }
-    },
-    "Guide me through my daily reflection, one question at a time. Use my recent actions and reflections when relevant, and start by asking what feels most important to reflect on today." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "请带我进行每日反思，一次问一个问题。在相关时参考我最近的行动和反思，先问问今天我最想回顾什么。"
-          }
-        }
-      }
-    },
-    "Guide me through today's check-in, one question at a time. Help me look at what happened today and how I am right now. Use my recent actions and memories when relevant." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "请带我进行今日回顾，一次问一个问题。帮我看看今天发生了什么，以及我现在怎么样。在相关时参考我最近的行动和记忆。"
-          }
-        }
-      }
-    },
-    "Help me begin knowing myself. Guide me one question at a time to understand who I am, what matters to me, and what I hope to change. Start gently with what feels most relevant right now." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "请带我开始认识自己，一次问一个问题，帮助我理解自己是谁、什么对我重要，以及我希望改变什么。先从此刻最贴近我的地方温和地开始。"
+            "value" : "陪我回顾过去一年，理解什么塑造了我、我发生了哪些变化、什么值得继续带在身上，以及什么已经可以放下。请给出观察和视角，而不只是提问。"
           }
         }
       }
@@ -1761,7 +1717,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "花一点时间，和 Sovia 一起探索自己的这一面。"
+            "value" : "花一点时间，看看你在意什么，又是什么塑造了今天的你。"
           }
         }
       }
@@ -1972,7 +1928,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今天发生了什么？我现在怎么样？"
+            "value" : "回顾今天的关键经历，理清值得继续关注的事。"
           }
         }
       }
@@ -1982,7 +1938,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "我最近发生了什么变化？"
+            "value" : "梳理本月的进展和变化，明确接下来的重点。"
           }
         }
       }
@@ -2002,7 +1958,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "这一周有什么反复出现的东西？"
+            "value" : "回看这一周的变化，发现反复出现的模式。"
           }
         }
       }
@@ -2062,7 +2018,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "这一年，我变成了怎样的人？"
+            "value" : "回看这一年的选择与变化，为下一阶段找到方向。"
           }
         }
       }
