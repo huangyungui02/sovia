@@ -201,8 +201,8 @@ struct MemoryDetailView: View {
     }
 
     private func deleteMemory() {
-        modelContext.delete(entry)
         do {
+            try entry.deleteClearingActionOrigins(in: modelContext)
             try modelContext.save()
             dismiss()
         } catch {

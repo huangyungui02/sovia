@@ -18,6 +18,7 @@ final class ActionItem {
     var completedAt: Date?
     var abandonedAt: Date?
     var createdAt: Date
+    var memoryID: UUID?
 
     init(
         title: String,
@@ -27,7 +28,8 @@ final class ActionItem {
         cancellationReason: String = "",
         completedAt: Date? = nil,
         abandonedAt: Date? = nil,
-        createdAt: Date = .now
+        createdAt: Date = .now,
+        memoryID: UUID? = nil
     ) {
         let trimmedReason = cancellationReason.trimmingCharacters(in: .whitespacesAndNewlines)
         let hasValidCancellation = isAbandoned && !trimmedReason.isEmpty
@@ -40,6 +42,7 @@ final class ActionItem {
         self.completedAt = isValidCompletion ? (completedAt ?? createdAt) : nil
         self.abandonedAt = hasValidCancellation ? (abandonedAt ?? createdAt) : nil
         self.createdAt = createdAt
+        self.memoryID = memoryID
     }
 
     static func endOfDay(containing date: Date, calendar: Calendar = .current) -> Date {

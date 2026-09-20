@@ -116,6 +116,14 @@ struct DailyReflectionTests {
 
 @MainActor
 struct DailyReflectionMemoryTests {
+    private func makeContainer() throws -> ModelContainer {
+        let schema = Schema([ActionItem.self, MemoryEntry.self])
+        return try ModelContainer(
+            for: schema,
+            configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)]
+        )
+    }
+
     @Test func deletingDailyMemoryRemovesDayLockAndRestoresPreviousCompletion() throws {
         let container = try ModelContainer(for: MemoryEntry.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let context = container.mainContext
@@ -134,6 +142,38 @@ struct DailyReflectionMemoryTests {
         #expect(try MemoryEntry.checkIn(on: now, in: reloaded) == nil)
         #expect(try MemoryEntry.latestCheckIn(in: reloaded)?.date == previous)
         #expect(try reloaded.fetch(FetchDescriptor<MemoryEntry>()).count == 2)
+    }
+
+    @Test func deletingMemoryClearsLinkedActionOriginsWithoutDeletingActions() throws {
+        let container = try makeContainer()
+        let context = container.mainContext
+        let memory = MemoryEntry(
+            date: .now,
+            title: "A useful insight",
+            summary: "A summary",
+            category: .openReflection
+        )
+        let linkedAction = ActionItem(title: "Try the next step", dueDate: .now, memoryID: memory.id)
+        let manualAction = ActionItem(title: "Added manually", dueDate: .now)
+        context.insert(memory)
+        context.insert(linkedAction)
+        context.insert(manualAction)
+        try context.save()
+
+        let savedContext = ModelContext(container)
+        let savedMemory = try #require(savedContext.fetch(FetchDescriptor<MemoryEntry>()).first)
+        let savedActions = try savedContext.fetch(FetchDescriptor<ActionItem>())
+        #expect(savedActions.first { $0.title == linkedAction.title }?.memoryID == savedMemory.id)
+        #expect(savedActions.first { $0.title == manualAction.title }?.memoryID == nil)
+
+        try savedMemory.deleteClearingActionOrigins(in: savedContext)
+        try savedContext.save()
+
+        let reloaded = ModelContext(container)
+        let actions = try reloaded.fetch(FetchDescriptor<ActionItem>())
+        #expect(try reloaded.fetch(FetchDescriptor<MemoryEntry>()).isEmpty)
+        #expect(actions.count == 2)
+        #expect(actions.allSatisfy { $0.memoryID == nil })
     }
 
 }

@@ -343,6 +343,7 @@ struct ActionDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @Bindable var item: ActionItem
+    @Query private var memories: [MemoryEntry]
     @State private var title: String
     @State private var dueDate: Date
     @State private var showAbandonSheet = false
@@ -354,6 +355,8 @@ struct ActionDetailView: View {
 
     init(item: ActionItem) {
         self.item = item
+        let sourceMemoryID = item.memoryID ?? UUID()
+        _memories = Query(filter: #Predicate<MemoryEntry> { $0.id == sourceMemoryID })
         _title = State(initialValue: item.title)
         _dueDate = State(initialValue: item.dueDate)
     }
@@ -364,6 +367,11 @@ struct ActionDetailView: View {
 
     private var status: ActionStatus {
         item.status()
+    }
+
+    private var sourceMemory: MemoryEntry? {
+        guard let memoryID = item.memoryID else { return nil }
+        return memories.first { $0.id == memoryID }
     }
 
     var body: some View {
@@ -401,6 +409,20 @@ struct ActionDetailView: View {
                     LabeledContent("Reason") {
                         Text(item.cancellationReason)
                             .multilineTextAlignment(.trailing)
+                    }
+                }
+            }
+
+            if let sourceMemory {
+                Section("Origin") {
+                    NavigationLink {
+                        MemoryDetailView(entry: sourceMemory)
+                    } label: {
+                        LabeledContent("Memory") {
+                            Text(sourceMemory.title)
+                                .multilineTextAlignment(.trailing)
+                                .lineLimit(2)
+                        }
                     }
                 }
             }
@@ -587,6 +609,6 @@ private struct AbandonActionView: View {
     NavigationStack {
         ActionsView()
     }
-    .modelContainer(for: ActionItem.self, inMemory: true)
+    .modelContainer(for: [ActionItem.self, MemoryEntry.self], inMemory: true)
 }
 #endif

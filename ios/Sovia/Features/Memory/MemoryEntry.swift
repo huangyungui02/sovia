@@ -41,6 +41,7 @@ enum MemoryCategory: String, Codable, CaseIterable {
 @Model
 final class MemoryEntry {
     #Index<MemoryEntry>([\.categoryRawValue, \.date])
+    var id: UUID = UUID()
     var date: Date
     var title: String
     var summary: String
@@ -50,6 +51,7 @@ final class MemoryEntry {
     var soviaTaskID: UUID?
 
     init(
+        id: UUID = UUID(),
         date: Date,
         title: String,
         summary: String,
@@ -58,6 +60,7 @@ final class MemoryEntry {
         category: MemoryCategory,
         soviaTaskID: UUID? = nil
     ) {
+        self.id = id
         self.date = date
         self.title = title
         self.summary = summary
@@ -96,5 +99,14 @@ final class MemoryEntry {
     var keywords: MemoryKeywords {
         guard !keywordsData.isEmpty else { return .empty }
         return (try? JSONDecoder().decode(MemoryKeywords.self, from: keywordsData)) ?? .empty
+    }
+
+    func deleteClearingActionOrigins(in context: ModelContext) throws {
+        let memoryID = id
+        let linkedActions = try context.fetch(
+            FetchDescriptor<ActionItem>(predicate: #Predicate { $0.memoryID == memoryID })
+        )
+        linkedActions.forEach { $0.memoryID = nil }
+        context.delete(self)
     }
 }

@@ -43,8 +43,9 @@ enum PreviewData {
         }
 
         let context = container.mainContext
-        makeActions().forEach(context.insert)
-        makeMemories().forEach(context.insert)
+        let memories = makeMemories()
+        makeActions(memoryID: memories.first?.id).forEach(context.insert)
+        memories.forEach(context.insert)
         context.insert(makeProfile())
         context.insert(MentorPreferences())
         SoviaTask.onboardingTasks().forEach(context.insert)
@@ -52,10 +53,10 @@ enum PreviewData {
         return container
     }
 
-    private static func makeActions() -> [ActionItem] {
+    private static func makeActions(memoryID: UUID?) -> [ActionItem] {
         let calendar = Calendar.current
         return [
-            ActionItem(title: "Validate if I can earn my first income from indie hacking", dueDate: calendar.date(byAdding: .day, value: 6, to: .now) ?? .now),
+            ActionItem(title: "Validate if I can earn my first income from indie hacking", dueDate: calendar.date(byAdding: .day, value: 6, to: .now) ?? .now, memoryID: memoryID),
             ActionItem(title: "Reach out to 3 people for honest feedback", dueDate: calendar.date(byAdding: .day, value: 11, to: .now) ?? .now),
             ActionItem(title: "Spend 1 hour reading about a different perspective", dueDate: calendar.date(byAdding: .day, value: 4, to: .now) ?? .now),
             ActionItem(

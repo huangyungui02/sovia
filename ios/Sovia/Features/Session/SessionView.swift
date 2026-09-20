@@ -30,6 +30,7 @@ struct SessionView: View {
     @State private var conversationTurns: [ReflectionTurn] = []
     @State private var hasStarted = false
     @State private var summaryForConfirmation: SessionSummary?
+    @State private var savedMemoryID: UUID?
     @State private var dailySnapshot: DailyReflectionSnapshot?
     @State private var shouldRetrySummary = false
     @FocusState private var isNoteFocused: Bool
@@ -79,7 +80,7 @@ struct SessionView: View {
             await send(startingPrompt)
         }
         .sheet(item: $summaryForConfirmation) { summary in
-            ActionConfirmationView(summary: summary) {
+            ActionConfirmationView(summary: summary, memoryID: savedMemoryID) {
                 dismiss()
             }
         }
@@ -427,20 +428,19 @@ struct SessionView: View {
                 dismiss()
                 return
             }
-            modelContext.insert(
-                MemoryEntry(
-                    date: completedAt,
-                    title: summary.memory.title,
-                    summary: summary.memory.summary,
-                    conversation: conversationTurns,
-                    keywords: summary.memory.keywords,
-                    category: .generatedBy(
-                        taskCadence: soviaTask?.cadence,
-                        isCheckIn: performsDailyReflection
-                    ),
-                    soviaTaskID: soviaTask?.id
-                )
+            let memory = MemoryEntry(
+                date: completedAt,
+                title: summary.memory.title,
+                summary: summary.memory.summary,
+                conversation: conversationTurns,
+                keywords: summary.memory.keywords,
+                category: .generatedBy(
+                    taskCadence: soviaTask?.cadence,
+                    isCheckIn: performsDailyReflection
+                ),
+                soviaTaskID: soviaTask?.id
             )
+            modelContext.insert(memory)
             if let soviaTask {
                 soviaTask.markCompleted(at: completedAt)
                 if soviaTask.cadence == .oneTime, let next = summary.nextTask {
@@ -462,6 +462,7 @@ struct SessionView: View {
                 modelContext.rollback()
                 throw error
             }
+            savedMemoryID = memory.id
             summaryForConfirmation = summary
             shouldRetrySummary = false
             phase = .saved
@@ -501,12 +502,14 @@ private struct ActionConfirmationView: View {
     @State private var saveError: String?
 
     let summary: SessionSummary
+    let memoryID: UUID?
     let onComplete: () -> Void
     @State private var selectedActions: Set<SuggestedAction>
     @ScaledMetric(relativeTo: .body) private var summaryFontSize = 19
 
-    init(summary: SessionSummary, onComplete: @escaping () -> Void) {
+    init(summary: SessionSummary, memoryID: UUID?, onComplete: @escaping () -> Void) {
         self.summary = summary
+        self.memoryID = memoryID
         self.onComplete = onComplete
         _selectedActions = State(initialValue: Set(summary.actions))
     }
@@ -668,7 +671,8 @@ private struct ActionConfirmationView: View {
             modelContext.insert(
                 ActionItem(
                     title: action.title,
-                    dueDate: dueDate
+                    dueDate: dueDate,
+                    memoryID: memoryID
                 )
             )
         }
@@ -715,7 +719,7 @@ private struct ActionConfirmationView: View {
       ]
     }
     """#.utf8))
-    ActionConfirmationView(summary: summary, onComplete: {})
+    ActionConfirmationView(summary: summary, memoryID: UUID(), onComplete: {})
         .environment(\.locale, Locale(identifier: "zh-Hans"))
         .modelContainer(PreviewData.makeModelContainer())
 }
