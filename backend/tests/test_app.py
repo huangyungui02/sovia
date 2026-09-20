@@ -182,7 +182,7 @@ class AppTests(unittest.TestCase):
                 self.assertEqual(summary.status_code, 200)
 
         for history in fake_model.chat_messages:
-            self.assertIn("用户选择的导师偏好", history[0].content)
+            self.assertIn("User-selected mentor preferences", history[0].content)
             self.assertIn("I build things", history[0].content)
             self.assertIn("Create meaningful work", history[0].content)
         for history in [*fake_model.chat_messages, fake_model.summary_messages]:
@@ -209,12 +209,12 @@ class AppTests(unittest.TestCase):
 
         chat_prompt = fake_model.chat_messages[0][0].content
         summary_prompt = fake_model.summary_messages[0].content
-        self.assertIn("克制的幽默", chat_prompt)
-        self.assertIn("具体下一步", chat_prompt)
-        self.assertIn("存在主义（Existentialism）", chat_prompt)
-        self.assertIn("承担什么责任", chat_prompt)
-        self.assertNotIn("克制的幽默", summary_prompt)
-        self.assertNotIn("用户选择的导师偏好", summary_prompt)
+        self.assertIn("gently humorous", chat_prompt)
+        self.assertIn("concrete next step", chat_prompt)
+        self.assertIn("Existentialism", chat_prompt)
+        self.assertIn("responsibility they are willing to take", chat_prompt)
+        self.assertNotIn("gently humorous", summary_prompt)
+        self.assertNotIn("User-selected mentor preferences", summary_prompt)
 
     def test_latest_mentor_configuration_replaces_the_previous_one(self) -> None:
         thread_id = str(uuid4())
@@ -231,9 +231,9 @@ class AppTests(unittest.TestCase):
                     )
                     self.assertEqual(response.status_code, 200)
 
-        self.assertIn("理解、支持和鼓励", fake_model.chat_messages[0][0].content)
-        self.assertNotIn("理解、支持和鼓励", fake_model.chat_messages[1][0].content)
-        self.assertIn("清楚、简洁", fake_model.chat_messages[1][0].content)
+        self.assertIn("understanding, support, and encouragement", fake_model.chat_messages[0][0].content)
+        self.assertNotIn("understanding, support, and encouragement", fake_model.chat_messages[1][0].content)
+        self.assertIn("clearly and concisely", fake_model.chat_messages[1][0].content)
 
     def test_saved_actions_and_memories_are_reused_replaced_and_cleared(self) -> None:
         thread_id = str(uuid4())
@@ -304,8 +304,8 @@ class AppTests(unittest.TestCase):
             self.assertIn("Check-in", history[0].content)
             self.assertIn("2026-09-15T12:00:00Z", history[0].content)
             self.assertIn("2026-09-17T12:00:00Z", history[0].content)
-            self.assertIn("每类按发生时间倒序最多三条", history[0].content)
-            self.assertNotIn("用户本地当天", history[0].content)
+            self.assertIn("ordered from most to least recent", history[0].content)
+            self.assertNotIn("user's current local date", history[0].content)
 
     def test_one_time_task_is_available_to_chat_and_summary(self) -> None:
         fake_model = FakeModel()

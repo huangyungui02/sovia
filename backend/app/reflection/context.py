@@ -8,25 +8,25 @@ def saved_context(state: ReflectionState) -> str:
     context = ""
     task = state.get("task")
     if task:
-        context += "\n这是用户正在完成的 Sovia 任务。围绕任务目标自然推进，一次只问一个问题，不要把任务说明原样复述给用户：\n"
+        context += "\nThe user is currently working through the following Sovia task. Guide the conversation naturally toward its goal, ask only one question at a time, and do not repeat the task instructions verbatim:\n"
         context += json.dumps(task, ensure_ascii=False)
     daily = state.get("daily_reflection")
     if daily:
-        context += "\n这是用户的 Check-in（今日回顾）。以下时间由设备提供，previous_completed_at 为上次 Check-in 成功结束并保存的时间，started_at 为本次开始时间；上次时间为空时表示首次 Check-in。围绕这段时间的经历、行动与状态逐步提问，一次一个问题，不要逐条盘问或制造打卡压力：\n"
+        context += "\nThis is the user's Check-in (daily reflection). The device provides two timestamps: previous_completed_at is when the last Check-in was completed and saved, and started_at is when this one began. If previous_completed_at is null, this is the user's first Check-in. Explore what happened during this period, what the user did, and how they have been doing. Ask one question at a time, and do not turn the Check-in into an interrogation or a compliance exercise:\n"
         context += json.dumps(daily, ensure_ascii=False)
     if state.get("profile"):
-        context += PROFILE_POLICY + "\n当前保存的档案，仅在相关时参考；与本次表达冲突时优先本次表达：\n"
+        context += PROFILE_POLICY + "\nThe user's current saved profile appears below. Draw on it only when it is relevant. If it conflicts with what the user says in this conversation, treat the user's current account as authoritative:\n"
         context += json.dumps(state["profile"], ensure_ascii=False)
     if state["actions"]:
         if daily:
-            context += "\n用户的相关行动：本次开始时截止时间最近的最多三条进行中行动；上次完成之后至本次开始之间已完成、已暂停、已取消的行动，每类按发生时间倒序最多三条。首次每日反思从全部历史中选取，每类仍最多三条。\n"
+            context += "\nRelevant actions are listed below. They include up to three active actions with the nearest due dates when this Check-in began. They also include up to three completed, paused, and abandoned actions in each category, ordered from most to least recent, from the period between the last completed Check-in and the start of this one. For a first Check-in, the same limits apply across the user's full history.\n"
         else:
-            context += "\n用户的相关行动：截止时间最近的最多三条进行中行动，以及用户本地当天完成、暂停、取消的行动。\n"
-        context += "paused 表示截止时间已过，不代表用户主动放弃。仅在与当前话题有关时自然参考，不要催促或根据状态推断人格；不要重复建议已保存的行动：\n"
+            context += "\nRelevant actions are listed below. They include up to three active actions with the nearest due dates, along with actions completed, paused, or abandoned today in the user's local time zone.\n"
+        context += "Here, paused means that the due date has passed; it does not mean the user chose to give up. Mention these actions only when they are relevant to the conversation. Do not pressure the user, draw conclusions about their character from an action's status, or suggest an action that is already saved:\n"
         context += json.dumps(state["actions"], ensure_ascii=False)
     if state["memories"]:
         if daily:
-            context += "\n以下摘要来自上次每日反思完成时（含该时刻的记忆）至本次开始的时间段；首次从全部历史中选取。按日期倒序最多五条。\n"
-        context += "\n用户最近最多五条历史反思摘要，不包含原始对话。仅作为历史背景，不代表本次对话的新证据；不要把历史内容写成本次新发现，或据此重复更新档案：\n"
+            context += "\nThe summaries below come from the period between the last completed daily reflection, including memories saved at that time, and the start of this one. For a first daily reflection, they may come from the user's full history. No more than five are included, ordered from most to least recent.\n"
+        context += "\nBelow are up to five recent reflection summaries; the original conversations are not included. Use them only as background. They are not new evidence from the current conversation, so do not present them as fresh discoveries or use them to propose the same profile update again:\n"
         context += json.dumps(state["memories"], ensure_ascii=False)
     return context

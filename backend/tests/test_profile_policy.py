@@ -26,9 +26,9 @@ class ProfilePolicyTests(unittest.TestCase):
         self.assertIn(PROFILE_POLICY, context)
         for meaning in PROFILE_FIELDS.values():
             self.assertIn(meaning, context)
-        self.assertIn("当天", context)
-        self.assertIn("移除原文并新增修订文本", context)
-        self.assertIn("用户确认", context)
+        self.assertIn("Experiences and insights from this particular day", context)
+        self.assertIn("remove the original text and add the revised text", context)
+        self.assertIn("requires the user's confirmation", context)
 
     def test_empty_patch_is_no_update_and_explicit_clearing_is_distinct(self):
         patch = ProfilePatch().model_dump()

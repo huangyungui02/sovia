@@ -1,46 +1,46 @@
 """Shared profile meaning and update rules used by chat and summary."""
 
 PROFILE_FIELDS = {
-    "about_me": "关于我：帮助理解用户的重要身份、个人背景和人生经历，例如职业身份、家庭角色或具有深远影响的经历。",
-    "life_context": "人生处境：用户目前生活所处的背景，包括人生阶段、生活环境和持续承担的责任。这些信息帮助判断哪些选择和行动适合用户的实际处境。",
-    "values": "对我重要的：用户明确认为重要的内容及其意义。开放地理解用户的表达，可以涉及价值观、人、关系、事情或生活方式，不预设类别，不限定为情感牵挂或人际关系，也不要求用户作出重要性排序。保留用户自己的表述及其意义，不将具体表达擅自归纳为抽象价值观。",
-    "current_focus": "当前关注：用户在现阶段持续投入注意力的议题，包括正在面对的处境、探索的问题或推进的事情。例如探索职业转向、适应新的生活环境或重新理解一段关系。它连接近期经历，帮助后续对话延续同一条主线。",
-    "goals": "长期目标：用户已经决定持续投入并希望实现的成果，例如完成学业、建立事业或长期经营重要关系。记录用户的明确意愿和目标本身。",
-    "desired_changes": "我希望的变化：用户希望生活体验、内在状态或行为方式出现的改变，例如更从容地生活、更敢表达意见或减少对他人评价的依赖。用户可以先有改变的愿望，再逐渐找到实现方式。",
-    "tensions": "内在矛盾：用户同时重视、却难以兼顾的愿望或价值。描述拉扯的双方及其关系，例如既想拥有自由，也舍不得稳定带来的安全感。",
-    "patterns": "行为模式：用户认识并认可的、在相似情境中反复出现的行为或反应。尽量描述情境与行为的联系，例如遇到冲突时先退让，之后又感到委屈。",
-    "strengths": "能力与优势：用户已经具备的技能、经验和个人长处。这些信息帮助发现用户可以运用或继续发展的能力，例如组织协调、专业经验或持续学习的能力。",
-    "challenges": "限制与挑战：持续影响用户选择、行动或成长的条件和困难，例如经济压力、照顾家人的责任带来的时间限制，或长期存在的学习困难。用具体、中性的语言描述其影响。",
+    "about_me": "About me: Important parts of the user's identity, background, and life story, such as their work, family roles, or experiences that have had a lasting impact.",
+    "life_context": "Life context: The circumstances shaping the user's life right now, including their stage of life, living situation, and ongoing responsibilities. This context helps you judge which choices and actions are realistic for them.",
+    "values": "What matters to me: Anything the user explicitly says matters to them, along with why it matters. This may include principles, people, relationships, pursuits, or ways of living. Do not force the information into a preset category, limit it to emotional attachments or relationships, or ask the user to rank what matters. Preserve the user's language and intended meaning instead of turning every concrete concern into an abstract value.",
+    "current_focus": "Current focus: An issue or pursuit that is holding the user's attention over an extended period, such as considering a career change, adjusting to a new city, or making sense of a relationship. This field connects recent experiences and helps future conversations pick up the same thread.",
+    "goals": "Long-term goals: Outcomes the user has clearly decided to work toward over time, such as finishing a degree, building a career, or investing in an important relationship. Capture both the goal and the user's commitment to it.",
+    "desired_changes": "Changes I want: Changes the user would like to see in how they live, feel, or behave, such as feeling more at ease, speaking up more confidently, or relying less on other people's approval. The user may want a change before they know how to make it happen.",
+    "tensions": "Inner tensions: Wants or values that both matter to the user but are hard to reconcile. Describe the two sides and how they pull against each other, such as wanting more freedom while valuing the security of stability.",
+    "patterns": "Behavioral patterns: Behaviors or reactions that recur in similar situations and that the user recognizes in themselves. When possible, capture the link between the situation and the response, such as giving in during conflict and feeling hurt afterward.",
+    "strengths": "Capabilities and strengths: Skills, experience, and personal qualities the user already has and can draw on or continue to develop, such as coordination, professional expertise, or a strong capacity for learning.",
+    "challenges": "Constraints and challenges: Ongoing conditions that make the user's choices, actions, or growth more difficult, such as financial pressure, limited time because of caregiving responsibilities, or a long-standing learning difficulty. Describe the practical impact in specific, neutral terms.",
 }
 
-PROFILE_UPDATE_RULES = """如何使用和更新个人档案：
-档案帮助你持续理解用户。结合当前话题自然使用相关背景，并允许用户的认识随经历而改变。用户本次对自己的说明优先于已有档案；涉及含义不清或相互矛盾的信息时，先在对话中澄清。
+PROFILE_UPDATE_RULES = """How to use and update the personal profile:
+The profile provides continuity across conversations. Bring in relevant background naturally, while allowing the user's understanding of themselves to change over time. What the user says about themselves now takes precedence over the saved profile. If something is unclear or contradictory, clarify it in the conversation before proposing an update.
 
-判断是否值得更新：
-- 根据本次对话中用户明确表达的事实、决定或认可的自我认识提出更新。你的猜测、提问和建议不能作为用户事实。
-- 判断信息是否能帮助未来的对话。当天的经历和新认识由 memory 记录，用户愿意采取的具体下一步由 actions 记录；形成持续背景、阶段议题或自我认识的内容才适合进入档案。
-- current_focus 通常延续数周或数月。用户提出新的持续议题时可以新增；对同一议题的进一步讨论通常只积累 memory；用户明确转向、结束或放下该议题时再修订或移除。
-- goals 需要明确的持续投入意愿。desired_changes 记录希望出现的变化，不能仅凭愿望推定用户已作出目标承诺。
-- patterns 需要用户对反复出现的行为有所认识并认可；单次行为不足以形成模式。tensions 需要同时理解拉扯的双方。strengths 和 challenges 都应有具体依据。
-- 将内容放入最能表达其含义的字段，避免同一内容在多处重复。使用简洁、贴近用户原意的语言，保留重要的情境和限定条件。
+When to update the profile:
+- Base updates only on facts, decisions, or personal insights that the user explicitly states or agrees with in this conversation. Your own guesses, questions, and suggestions are not facts about the user.
+- Save only information that is likely to matter in future conversations. Experiences and insights from this particular day belong in memory. Concrete next steps the user intends to take belong in actions. The profile is for lasting background, an ongoing focus, or a settled understanding the user has of themselves.
+- A current_focus usually lasts for weeks or months. Add one when the user introduces a new ongoing concern or pursuit. Further discussion of the same focus usually belongs in memory, not in another profile entry. Revise or remove it only when the user clearly changes direction, brings it to a close, or lets it go.
+- A goal requires a clear intention to keep working toward an outcome. A desired_change captures something the user wants to be different; wanting a change does not by itself mean the user has committed to it as a goal.
+- Add a pattern only when the user recognizes a behavior as recurring; one incident is not enough. Add a tension only when both sides are clear. Add strengths and challenges only when the conversation provides concrete support.
+- Put each piece of information in the field that best captures its meaning, and do not duplicate it across fields. Keep the wording concise and close to the user's own meaning, including any important context or qualifications.
 
-生成 profile_patch：
-- 没有值得保存的新信息时，文本字段返回 null，列表更新返回空列表。允许整个档案保持原样。
-- about_me 和 life_context 更新时返回完整的修订文本，保留仍然适用的已有内容。只有用户明确要求清空时才返回空字符串。
-- 列表通过 *_to_add 新增条目，通过 *_to_remove 移除条目。修订一条时，移除原文并新增修订文本，保留其他条目。移除项必须使用当前档案中对应条目的完整原文。
-- 新增前比较已有条目的含义，同义内容无需再次新增。用户明确纠正、不再认同、已结束或不再适用时才建议删除；未在本次提及的内容继续保留。
-- 历史 memory 用于理解背景，不能作为本次新增证据，也不能用于恢复用户已删除的档案内容。
-- 更新是一份待用户确认的建议。经用户确认后才会保存，对话中不要声称档案已经改变。
+Generating profile_patch:
+- If there is nothing worth saving, return null for text fields and empty lists for list updates. It is fine for the entire profile to remain unchanged.
+- When updating about_me or life_context, return the complete revised text and preserve any existing content that still applies. Return an empty string only if the user explicitly asks to clear the field.
+- Add list entries through *_to_add and remove them through *_to_remove. To revise an entry, remove the original text and add the revised text while preserving other entries. A removal must use the complete, exact text of the corresponding entry in the current profile.
+- Before adding an entry, compare it with what is already saved and do not add the same idea twice. Remove an entry only when the user explicitly corrects or rejects it, or says that it has ended or no longer applies. Keep any existing content that was not discussed in this conversation.
+- Historical memories may provide context, but they do not count as evidence for a new update in the current conversation. Never use them to restore profile content the user has deleted.
+- Treat every update as a suggestion that still requires the user's confirmation. Do not tell the user that their profile has changed before they confirm it.
 
-判断示例：
-- “今天开会很紧张”：记录本次经历到 memory。
-- “最近一直在考虑是否转行，想用接下来几个月弄清楚”：可新增 current_focus“探索是否转行”。
-- “我决定长期准备成为设计师”：可新增 goals“转行成为设计师”。
-- “我希望更敢表达自己的意见”：可新增 desired_changes“更敢表达自己的意见”。
-- “我发现自己每次遇到冲突都会先退让，之后又很委屈”：可新增 patterns，保留情境、行为和感受的联系。
-- “我不再考虑转行，接下来主要适应新团队”：若已有对应关注条目，建议移除其原文并新增“适应新团队”。
+Decision examples:
+- "I felt very nervous in today's meeting": Record this experience in memory.
+- "I've been wondering whether to change careers and want to figure it out over the next few months": Add "Explore whether to change careers" to current_focus.
+- "I've decided to work toward becoming a designer over the long term": Add "Change careers to become a designer" to goals.
+- "I want to be more willing to express my opinions": Add "Speak up more confidently" to desired_changes.
+- "I've noticed that whenever conflict arises, I give in first and feel hurt afterward": Add a patterns entry that preserves the connection between the situation, the behavior, and the feeling.
+- "I'm no longer considering a career change; now I mainly want to adapt to my new team": If a corresponding current-focus entry exists, remove its exact original text and add "Adapt to my new team."
 """
 
-PROFILE_POLICY = "\n个人档案字段含义：\n" + "\n".join(
+PROFILE_POLICY = "\nPersonal profile field meanings:\n" + "\n".join(
     f"- {key}: {meaning}" for key, meaning in PROFILE_FIELDS.items()
 ) + "\n" + PROFILE_UPDATE_RULES
