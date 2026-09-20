@@ -99,11 +99,11 @@ final class SoviaTask {
         case .daily:
             return true
         case .weekly:
-            return calendar.dateComponents([.day], from: firstDay, to: day).day.map { $0.isMultiple(of: 7) } ?? false
+            return Self.isLastDay(of: .weekOfYear, containing: day, calendar: calendar)
         case .monthly:
-            return Self.recursMonthly(from: firstDay, on: day, calendar: calendar)
+            return Self.isLastDay(of: .month, containing: day, calendar: calendar)
         case .yearly:
-            return Self.recursYearly(from: firstDay, on: day, calendar: calendar)
+            return Self.isLastDay(of: .year, containing: day, calendar: calendar)
         }
     }
 
@@ -158,15 +158,15 @@ final class SoviaTask {
         ]
     }
 
-    private static func recursMonthly(from firstDay: Date, on day: Date, calendar: Calendar) -> Bool {
-        let months = calendar.dateComponents([.month], from: firstDay, to: day).month ?? 0
-        guard let occurrence = calendar.date(byAdding: .month, value: months, to: firstDay) else { return false }
-        return calendar.isDate(occurrence, inSameDayAs: day)
-    }
-
-    private static func recursYearly(from firstDay: Date, on day: Date, calendar: Calendar) -> Bool {
-        let years = calendar.dateComponents([.year], from: firstDay, to: day).year ?? 0
-        guard let occurrence = calendar.date(byAdding: .year, value: years, to: firstDay) else { return false }
-        return calendar.isDate(occurrence, inSameDayAs: day)
+    private static func isLastDay(
+        of component: Calendar.Component,
+        containing day: Date,
+        calendar: Calendar
+    ) -> Bool {
+        guard
+            let interval = calendar.dateInterval(of: component, for: day),
+            let lastDay = calendar.date(byAdding: .day, value: -1, to: interval.end)
+        else { return false }
+        return calendar.isDate(lastDay, inSameDayAs: day)
     }
 }

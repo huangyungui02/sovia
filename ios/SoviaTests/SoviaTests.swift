@@ -67,17 +67,37 @@ struct SoviaTests {
         #expect(!task.occurs(on: nextDay, today: nextDay, calendar: calendar))
     }
 
-    @Test func periodicTasksAppearOnlyOnTheirCadence() throws {
+    @Test func periodicTasksFollowCalendarBoundaries() throws {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = try #require(TimeZone(identifier: "Asia/Shanghai"))
-        let start = try #require(calendar.date(from: DateComponents(year: 2026, month: 9, day: 20)))
-        let sixDaysLater = try #require(calendar.date(byAdding: .day, value: 6, to: start))
-        let sevenDaysLater = try #require(calendar.date(byAdding: .day, value: 7, to: start))
+        calendar.firstWeekday = 2
+        calendar.minimumDaysInFirstWeek = 4
+        let start = try #require(calendar.date(from: DateComponents(year: 2026, month: 9, day: 17)))
         let weekly = SoviaTask(title: "Weekly", prompt: "Reflect", cadence: .weekly, startDate: start)
+        let monthly = SoviaTask(title: "Monthly", prompt: "Reflect", cadence: .monthly, startDate: start)
+        let yearly = SoviaTask(title: "Yearly", prompt: "Reflect", cadence: .yearly, startDate: start)
 
-        #expect(weekly.occurs(on: start, today: start, calendar: calendar))
-        #expect(!weekly.occurs(on: sixDaysLater, today: sixDaysLater, calendar: calendar))
-        #expect(weekly.occurs(on: sevenDaysLater, today: sevenDaysLater, calendar: calendar))
+        let saturday = try #require(calendar.date(from: DateComponents(year: 2026, month: 9, day: 19)))
+        let sunday = try #require(calendar.date(from: DateComponents(year: 2026, month: 9, day: 20)))
+        let september30 = try #require(calendar.date(from: DateComponents(year: 2026, month: 9, day: 30)))
+        let october31 = try #require(calendar.date(from: DateComponents(year: 2026, month: 10, day: 31)))
+        let february27 = try #require(calendar.date(from: DateComponents(year: 2027, month: 2, day: 27)))
+        let february28 = try #require(calendar.date(from: DateComponents(year: 2027, month: 2, day: 28)))
+        let leapFebruary28 = try #require(calendar.date(from: DateComponents(year: 2028, month: 2, day: 28)))
+        let leapFebruary29 = try #require(calendar.date(from: DateComponents(year: 2028, month: 2, day: 29)))
+        let december30 = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 30)))
+        let december31 = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 31)))
+
+        #expect(!weekly.occurs(on: saturday, today: saturday, calendar: calendar))
+        #expect(weekly.occurs(on: sunday, today: sunday, calendar: calendar))
+        #expect(monthly.occurs(on: september30, today: september30, calendar: calendar))
+        #expect(monthly.occurs(on: october31, today: october31, calendar: calendar))
+        #expect(!monthly.occurs(on: february27, today: february27, calendar: calendar))
+        #expect(monthly.occurs(on: february28, today: february28, calendar: calendar))
+        #expect(!monthly.occurs(on: leapFebruary28, today: leapFebruary28, calendar: calendar))
+        #expect(monthly.occurs(on: leapFebruary29, today: leapFebruary29, calendar: calendar))
+        #expect(!yearly.occurs(on: december30, today: december30, calendar: calendar))
+        #expect(yearly.occurs(on: december31, today: december31, calendar: calendar))
     }
 
     @Test func sessionSummaryDecodesWithOnlyMemoryContent() throws {
