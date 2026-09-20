@@ -84,7 +84,7 @@ struct HomeCalendarView: View {
         .buttonStyle(.plain)
         .padding(.horizontal, 3)
         .accessibilityLabel(date.formatted(date: .complete, time: .omitted))
-        .accessibilityValue(completed ? String(localized: "Reflection completed") : "")
+        .accessibilityValue(completed ? String(localized: "Activity recorded") : "")
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }

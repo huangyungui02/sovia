@@ -154,12 +154,12 @@
         }
       }
     },
-    "Add a small step, or find one through reflection." : {
+    "Add a small step, or find one through a conversation." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "添加一个小行动，也可以从反思中找到下一步。"
+            "value" : "添加一个小行动，也可以在对话中找到下一步。"
           }
         }
       }
@@ -778,12 +778,12 @@
         }
       }
     },
-    "Guide me through a reflection on the past month, one question at a time. Help me understand what has been changing in me and in my life recently." : {
+    "Guide me through a review of the past month, one question at a time. Help me understand what has been changing in me and in my life recently." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请带我反思过去一个月，一次问一个问题。帮我理解最近自己和生活中发生了哪些变化。"
+            "value" : "请带我回顾过去一个月，一次问一个问题。帮我理解最近自己和生活中发生了哪些变化。"
           }
         }
       }
@@ -1126,12 +1126,12 @@
         }
       }
     },
-    "Monthly Reflection" : {
+    "Monthly Review" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "月度反思"
+            "value" : "月度回顾"
           }
         }
       }
@@ -1186,12 +1186,12 @@
         }
       }
     },
-    "No conversation details were saved for this reflection." : {
+    "No conversation details were saved." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "这次反思没有保存对话详情。"
+            "value" : "没有保存对话详情。"
           }
         }
       }
@@ -1448,22 +1448,22 @@
         }
       }
     },
-    "Reflection" : {
+    "Conversation" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "反思"
+            "value" : "对话"
           }
         }
       }
     },
-    "Reflection completed" : {
+    "Activity recorded" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "反思已完成"
+            "value" : "已记录"
           }
         }
       }
@@ -1675,12 +1675,12 @@
         }
       }
     },
-    "Start reflection" : {
+    "Send" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "开始反思"
+            "value" : "发送"
           }
         }
       }
@@ -1826,12 +1826,12 @@
         }
       }
     },
-    "This reflection hasn't been saved yet" : {
+    "This conversation hasn't been saved yet" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "这次反思还未保存"
+            "value" : "这次对话还未保存"
           }
         }
       }
@@ -1876,12 +1876,12 @@
         }
       }
     },
-    "Turning this reflection into something you can keep…" : {
+    "Saving this conversation…" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正在把这次反思整理成值得保留的内容……"
+            "value" : "正在保存这次对话……"
           }
         }
       }
@@ -2158,12 +2158,12 @@
         }
       }
     },
-    "Your reflections will appear here." : {
+    "Your saved memories will appear here." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的反思会显示在这里。"
+            "value" : "保存的记忆会显示在这里。"
           }
         }
       }

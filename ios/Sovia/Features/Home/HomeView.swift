@@ -13,7 +13,7 @@ struct HomeView: View {
     @Query(sort: \ActionItem.createdAt) private var actions: [ActionItem]
     @State private var submittedPrompt = ""
     @State private var selectedSession: HomeSession?
-    @State private var inputMode: ReflectionInputMode?
+    @State private var inputMode: SessionInputMode?
     @State private var selectedDate = Calendar.current.startOfDay(for: Date.now)
     @State private var showsMentorSettings = false
 
@@ -35,7 +35,7 @@ struct HomeView: View {
                 }
             }
         }
-        .safeAreaInset(edge: .bottom) { reflectionActions }
+        .safeAreaInset(edge: .bottom) { sessionActions }
         .navigationTitle("Sovia")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -57,7 +57,7 @@ struct HomeView: View {
                 selectedSession = .freeform(submittedPrompt)
             }
         }) { mode in
-            ReflectionInputSheet(mode: mode) { prompt in
+            SessionInputSheet(mode: mode) { prompt in
                 submittedPrompt = prompt
             }
         }
@@ -181,7 +181,7 @@ struct HomeView: View {
         }
     }
 
-    private var reflectionActions: some View {
+    private var sessionActions: some View {
         GlassEffectContainer(spacing: 8) {
             HStack(spacing: 12) {
                 Button {
@@ -219,21 +219,21 @@ struct HomeView: View {
     }
 }
 
-private enum ReflectionInputMode: String, Identifiable {
+private enum SessionInputMode: String, Identifiable {
     case speak, write
 
     var id: String { rawValue }
     var title: String { self == .speak ? String(localized: "Speak") : String(localized: "Write") }
 }
 
-private struct ReflectionInputSheet: View {
+private struct SessionInputSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
     @State private var speech = SpeechInput()
     @FocusState private var isFocused: Bool
 
-    let mode: ReflectionInputMode
+    let mode: SessionInputMode
     let onSubmit: (String) -> Void
 
     private var trimmedText: String {
@@ -339,7 +339,7 @@ private struct ReflectionInputSheet: View {
                     .disabled(!speech.isRecording)
                     .frame(maxWidth: .infinity)
                 } else {
-                    reflectionActions
+                    sessionActions
                 }
             }
         }
@@ -348,7 +348,7 @@ private struct ReflectionInputSheet: View {
         .padding(.bottom, 24)
     }
 
-    private var reflectionActions: some View {
+    private var sessionActions: some View {
         HStack(spacing: 16) {
             if mode == .speak {
                 Button {
@@ -370,8 +370,8 @@ private struct ReflectionInputSheet: View {
                 dismiss()
             } label: {
                 HStack(spacing: 8) {
-                    Image(systemName: "arrow.right")
-                    Text("Start reflection")
+                    Image(systemName: "paperplane")
+                    Text("Send")
                 }
                 .font(.subheadline.weight(.medium))
                 .padding(.horizontal, 16)

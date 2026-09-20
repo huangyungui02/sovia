@@ -119,7 +119,7 @@ class AppTests(unittest.TestCase):
             with TestClient(app) as client:
                 with client.stream(
                     "POST",
-                    "/v1/reflections/chat",
+                    "/v1/chat",
                     json=request_payload(messages("I am deciding")),
                 ) as response:
                     events = [json.loads(line) for line in response.iter_lines()]
@@ -144,7 +144,7 @@ class AppTests(unittest.TestCase):
         )
         with patch("app.reflection.model.get_model", return_value=fake_model):
             with TestClient(app) as client:
-                response = client.post("/v1/reflections/chat", json=payload)
+                response = client.post("/v1/chat", json=payload)
 
         self.assertEqual(response.status_code, 200)
         prompt = fake_model.chat_messages[0][0].content
@@ -157,11 +157,11 @@ class AppTests(unittest.TestCase):
         with patch("app.reflection.model.get_model", return_value=fake_model):
             with TestClient(app) as client:
                 client.post(
-                    "/v1/reflections/chat",
+                    "/v1/chat",
                     json=request_payload(messages("First question")),
                 )
                 client.post(
-                    "/v1/reflections/chat",
+                    "/v1/chat",
                     json=request_payload(messages("First question", assistant_response, "Second question")),
                 )
 
@@ -194,11 +194,11 @@ class AppTests(unittest.TestCase):
         with patch("app.reflection.model.get_model", return_value=fake_model):
             with TestClient(app) as client:
                 client.post(
-                    "/v1/reflections/chat",
+                    "/v1/chat",
                     json=request_payload(messages("First"), **context),
                 )
                 client.post(
-                    "/v1/reflections/chat",
+                    "/v1/chat",
                     json=request_payload(messages("First", "Reply", "Second"), **context),
                 )
 
@@ -213,7 +213,7 @@ class AppTests(unittest.TestCase):
         with patch("app.reflection.model.get_model", return_value=fake_model):
             with TestClient(app) as client:
                 response = client.post(
-                    "/v1/reflections/summary",
+                    "/v1/summary",
                     json=request_payload(conversation),
                 )
 
@@ -236,7 +236,7 @@ class AppTests(unittest.TestCase):
         )
         with patch("app.reflection.model.get_model", return_value=fake_model):
             with TestClient(app) as client:
-                response = client.post("/v1/reflections/summary", json=payload)
+                response = client.post("/v1/summary", json=payload)
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["next_task"]["title"], "Explore what matters next")
@@ -252,7 +252,7 @@ class AppTests(unittest.TestCase):
     def test_context_and_output_schemas_keep_their_limits(self) -> None:
         with TestClient(app) as client:
             response = client.post(
-                "/v1/reflections/chat",
+                "/v1/chat",
                 json=request_payload(
                     messages("Hello"),
                     memories=[{

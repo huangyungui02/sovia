@@ -142,7 +142,7 @@ struct ActionsView: View {
             Text(items.isEmpty ? LocalizedStringKey("No actions yet") : LocalizedStringKey("No actions in this category"))
                 .font(.system(.title3, design: .serif).weight(.medium))
             if items.isEmpty {
-                Text("Add a small step, or find one through reflection.")
+                Text("Add a small step, or find one through a conversation.")
                     .font(.body)
                     .foregroundStyle(.secondary)
             }

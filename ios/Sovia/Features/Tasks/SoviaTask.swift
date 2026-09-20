@@ -57,7 +57,7 @@ final class SoviaTask {
         case .knowYourself: String(localized: "Know Yourself")
         case .checkIn: String(localized: "Check-in")
         case .weeklyReview: String(localized: "Weekly Review")
-        case .monthlyReflection: String(localized: "Monthly Reflection")
+        case .monthlyReflection: String(localized: "Monthly Review")
         case .yearInReview: String(localized: "Year in Review")
         case nil: title
         }
@@ -72,7 +72,7 @@ final class SoviaTask {
         case .weeklyReview:
             String(localized: "Guide me through a review of the past week, one question at a time. Help me notice what kept showing up and what it may be telling me.")
         case .monthlyReflection:
-            String(localized: "Guide me through a reflection on the past month, one question at a time. Help me understand what has been changing in me and in my life recently.")
+            String(localized: "Guide me through a review of the past month, one question at a time. Help me understand what has been changing in me and in my life recently.")
         case .yearInReview:
             String(localized: "Guide me through a review of the past year, one question at a time. Help me understand the person I have become over the course of this year.")
         case nil:
@@ -140,8 +140,8 @@ final class SoviaTask {
                 templateRawValue: SoviaTaskTemplate.weeklyReview.rawValue
             ),
             SoviaTask(
-                title: String(localized: "Monthly Reflection"),
-                prompt: String(localized: "Guide me through a reflection on the past month, one question at a time. Help me understand what has been changing in me and in my life recently."),
+                title: String(localized: "Monthly Review"),
+                prompt: String(localized: "Guide me through a review of the past month, one question at a time. Help me understand what has been changing in me and in my life recently."),
                 cadence: .monthly,
                 startDate: day,
                 createdAt: date,

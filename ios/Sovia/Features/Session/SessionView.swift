@@ -69,7 +69,7 @@ struct SessionView: View {
                 }
             }
         }
-        .navigationTitle(soviaTask?.displayTitle ?? (performsDailyReflection ? String(localized: "Check-in") : String(localized: "Reflection")))
+        .navigationTitle(soviaTask?.displayTitle ?? (performsDailyReflection ? String(localized: "Check-in") : String(localized: "Conversation")))
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(phase == .ending)
         .toolbarVisibility(.hidden, for: .tabBar)
@@ -97,7 +97,7 @@ struct SessionView: View {
         case .ending:
             VStack(spacing: 14) {
                 ProgressView()
-                Text("Turning this reflection into something you can keep…")
+                Text("Saving this conversation…")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -114,7 +114,7 @@ struct SessionView: View {
             speakerMark("Sovia", isUser: false)
 
             VStack(alignment: .leading, spacing: 12) {
-                Text(shouldRetrySummary ? String(localized: "This reflection hasn't been saved yet") : String(localized: "Let's pause for a moment"))
+                Text(shouldRetrySummary ? String(localized: "This conversation hasn't been saved yet") : String(localized: "Let's pause for a moment"))
                     .font(.system(.title2, design: .serif))
                     .foregroundStyle(.primary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -178,7 +178,7 @@ struct SessionView: View {
 
             if phase == .ready {
                 VStack(alignment: .trailing, spacing: 20) {
-                    speakerMark(String(localized: "session.speaker.me", defaultValue: "Me", comment: "Speaker label above the user's reflection answers"), isUser: true)
+                    speakerMark(String(localized: "session.speaker.me", defaultValue: "Me", comment: "Speaker label above the user's messages"), isUser: true)
 
                     VStack(spacing: 12) {
                         ForEach(Array(options.enumerated()), id: \.offset) { _, option in
@@ -286,7 +286,7 @@ struct SessionView: View {
                     isNoteFocused = false
                     Task { await send(currentAnswer) }
                 } label: {
-                    Label("Next", systemImage: "arrow.right")
+                    Label("Send", systemImage: "paperplane")
                         .labelStyle(.titleAndIcon)
                         .font(.subheadline.weight(.semibold))
                         .frame(minWidth: 104, minHeight: 44)
@@ -706,12 +706,12 @@ private struct ActionConfirmationView: View {
 }
 
 #if DEBUG
-#Preview("Daily reflection complete · Profile updates & actions") {
+#Preview("Check-in complete · Profile updates & actions") {
     let summary = try! JSONDecoder().decode(SessionSummary.self, from: Data(#"""
     {
       "memory": {
         "title": "给自己留出选择的空间",
-        "summary": "今天的反思让我发现，比起把每件事都安排好，我更希望能按自己的节奏作出选择。明天可以先留出一小段不被打扰的时间，再和同事说清楚自己的安排。",
+        "summary": "今天的对话让我发现，比起把每件事都安排好，我更希望能按自己的节奏作出选择。明天可以先留出一小段不被打扰的时间，再和同事说清楚自己的安排。",
         "keywords": {
           "person": ["coworker"],
           "subject": ["work"],
@@ -736,20 +736,20 @@ private struct ActionConfirmationView: View {
         .modelContainer(PreviewData.makeModelContainer())
 }
 
-#Preview("Reflection") {
+#Preview("Conversation") {
     NavigationStack {
         SessionView.preview(loading: false)
     }
     .modelContainer(for: [ActionItem.self, MemoryEntry.self, ReflectionProfile.self], inMemory: true)
 }
 
-#Preview("Daily reflection unavailable · Chinese") {
+#Preview("Check-in unavailable · Chinese") {
     NavigationStack { SessionView.failurePreview() }
         .environment(\.locale, Locale(identifier: "zh-Hans"))
         .modelContainer(for: [ActionItem.self, MemoryEntry.self, ReflectionProfile.self], inMemory: true)
 }
 
-#Preview("Reflection not saved") {
+#Preview("Conversation not saved") {
     NavigationStack { SessionView.failurePreview(saving: true) }
         .modelContainer(for: [ActionItem.self, MemoryEntry.self, ReflectionProfile.self], inMemory: true)
 }

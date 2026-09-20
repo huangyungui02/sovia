@@ -40,7 +40,7 @@ struct MemoryView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
                 if entries.isEmpty {
-                    emptyState(title: "No memories yet", detail: "Your reflections will appear here.")
+                    emptyState(title: "No memories yet", detail: "Your saved memories will appear here.")
                 } else {
                     if visibleEntries.isEmpty {
                         emptyState(title: "No matching memories", detail: "Try a different keyword.")
@@ -156,7 +156,7 @@ struct MemoryDetailView: View {
 
                 VStack(alignment: .leading, spacing: 32) {
                     if conversation.isEmpty {
-                        Text("No conversation details were saved for this reflection.")
+                        Text("No conversation details were saved.")
                             .font(.body)
                             .foregroundStyle(.secondary)
                     } else {

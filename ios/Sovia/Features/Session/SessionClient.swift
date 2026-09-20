@@ -38,7 +38,6 @@ struct SessionClient: Sendable {
                     var request = URLRequest(
                         url: baseURL
                             .appending(path: "v1")
-                            .appending(path: "reflections")
                             .appending(path: "chat")
                     )
                     request.httpMethod = "POST"
@@ -90,7 +89,6 @@ struct SessionClient: Sendable {
         var request = URLRequest(
             url: baseURL
                 .appending(path: "v1")
-                .appending(path: "reflections")
                 .appending(path: "summary")
         )
         request.httpMethod = "POST"

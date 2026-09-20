@@ -1,10 +1,10 @@
 from fastapi import FastAPI
 
-from app.reflection.router import router as reflection_router
+from app.reflection.router import router as ai_router
 
 
 app = FastAPI(title="Sovia API", version="0.1.0")
-app.include_router(reflection_router)
+app.include_router(ai_router)
 
 
 @app.get("/health")

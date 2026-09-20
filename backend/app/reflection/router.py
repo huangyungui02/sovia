@@ -10,7 +10,7 @@ from .schemas import ChatRequest, SummaryRequest
 from .summary import summarize
 
 
-router = APIRouter(prefix="/v1/reflections", tags=["reflection"])
+router = APIRouter(prefix="/v1", tags=["ai"])
 
 
 def encode_event(payload: dict) -> bytes:

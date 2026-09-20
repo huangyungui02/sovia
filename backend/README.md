@@ -24,7 +24,7 @@ model name.
 
 Endpoints:
 
-- `POST /v1/reflections/chat` streams NDJSON events. Send `messages` as the full
+- `POST /v1/chat` streams NDJSON events. Send `messages` as the full
   alternating conversation beginning and ending with a user message. A message
   is `{ "role": "user" | "assistant", "content": "..." }`. Store streamed
   assistant deltas exactly as returned and include that exact text in the next
@@ -59,7 +59,7 @@ Endpoints:
   pair, using the memory's existing date, title, and summary for completion time
   and result. A successful save locks Check-in for the current local
   calendar day; deleting that daily memory removes its home result and day lock. Exiting without ending or a failed summary does not count.
-- `POST /v1/reflections/summary` accepts the same context plus the complete
+- `POST /v1/summary` accepts the same context plus the complete
   conversation ending with an assistant message. It returns a memory, actions
   that still require confirmation in the app, and a partial
   `profile_patch`, which also requires explicit user confirmation before saving,
