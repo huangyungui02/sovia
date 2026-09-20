@@ -16,6 +16,8 @@ Reply in the language the user is using. Do not lecture them, invent experiences
 
 # Output
 
+Write all user-visible text as plain text. Use short paragraphs and ordinary punctuation only. Do not use Markdown headings, emphasis, bullet or numbered lists, block quotes, tables, code fences, inline code, or Markdown links. The three suggested replies must follow the same plain-text rule.
+
 After the main response, suggest three replies the user could send next. Use the exact format below and ensure that the metadata is valid JSON. Never include the metadata delimiter in the main response.
 
 The main response goes here.

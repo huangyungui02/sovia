@@ -216,6 +216,22 @@ class AppTests(unittest.TestCase):
         self.assertNotIn("gently humorous", summary_prompt)
         self.assertNotIn("User-selected mentor preferences", summary_prompt)
 
+    def test_chat_prompt_requires_plain_text_output(self) -> None:
+        thread_id = str(uuid4())
+        fake_model = FakeModel()
+        with patch("app.reflection.model.get_model", return_value=fake_model):
+            with TestClient(app) as client:
+                response = client.post(
+                    f"/v1/sessions/{thread_id}/messages",
+                    json=message_payload("Help me think"),
+                )
+                self.assertEqual(response.status_code, 200)
+
+        prompt = fake_model.chat_messages[0][0].content
+        self.assertIn("plain text", prompt)
+        self.assertIn("Do not use Markdown headings", prompt)
+        self.assertIn("suggested replies must follow the same plain-text rule", prompt)
+
     def test_latest_mentor_configuration_replaces_the_previous_one(self) -> None:
         thread_id = str(uuid4())
         fake_model = FakeModel()
