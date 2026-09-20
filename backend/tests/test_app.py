@@ -5,12 +5,11 @@ from unittest.mock import patch
 from fastapi.testclient import TestClient
 from langchain_core.messages import AIMessage, AIMessageChunk, HumanMessage
 
-from app.reflection.schemas import (
-    ChatRequest,
-    MemoryContext,
+from app.features.chat.schemas import ChatRequest
+from app.features.shared.schemas import MemoryContext, MentorConfig
+from app.features.summarize.schemas import (
     MemoryDraft,
     MemoryKeywords,
-    MentorConfig,
     NextTask,
     ProfilePatch,
     SessionSummary,
@@ -115,7 +114,7 @@ class AppTests(unittest.TestCase):
 
     def test_chat_streams_without_server_session_state(self) -> None:
         fake_model = FakeModel()
-        with patch("app.reflection.model.get_model", return_value=fake_model):
+        with patch("app.features.chat.service.get_model", return_value=fake_model):
             with TestClient(app) as client:
                 with client.stream(
                     "POST",
@@ -142,7 +141,7 @@ class AppTests(unittest.TestCase):
                 "perspectives": ["existentialism"],
             },
         )
-        with patch("app.reflection.model.get_model", return_value=fake_model):
+        with patch("app.features.chat.service.get_model", return_value=fake_model):
             with TestClient(app) as client:
                 response = client.post("/v1/chat", json=payload)
 
@@ -154,7 +153,7 @@ class AppTests(unittest.TestCase):
     def test_next_request_preserves_the_exact_cached_prefix(self) -> None:
         fake_model = FakeModel()
         assistant_response = "What evidence supports that?\n\n"
-        with patch("app.reflection.model.get_model", return_value=fake_model):
+        with patch("app.features.chat.service.get_model", return_value=fake_model):
             with TestClient(app) as client:
                 client.post(
                     "/v1/chat",
@@ -191,7 +190,7 @@ class AppTests(unittest.TestCase):
                 "started_at": "2026-09-17T12:00:00Z",
             },
         }
-        with patch("app.reflection.model.get_model", return_value=fake_model):
+        with patch("app.features.chat.service.get_model", return_value=fake_model):
             with TestClient(app) as client:
                 client.post(
                     "/v1/chat",
@@ -210,7 +209,7 @@ class AppTests(unittest.TestCase):
     def test_summary_uses_the_conversation_supplied_by_the_client(self) -> None:
         fake_model = FakeModel()
         conversation = messages("I am deciding", "What evidence supports that?\n\n")
-        with patch("app.reflection.model.get_model", return_value=fake_model):
+        with patch("app.features.summarize.service.get_model", return_value=fake_model):
             with TestClient(app) as client:
                 response = client.post(
                     "/v1/summary",
@@ -234,7 +233,7 @@ class AppTests(unittest.TestCase):
                 "cadence": "oneTime",
             },
         )
-        with patch("app.reflection.model.get_model", return_value=fake_model):
+        with patch("app.features.summarize.service.get_model", return_value=fake_model):
             with TestClient(app) as client:
                 response = client.post("/v1/summary", json=payload)
 

@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 from pydantic import ValidationError
 
-from app.reflection.model import get_model
+from app.features.shared.model import get_model
 from app.settings import Settings, get_settings
 
 
@@ -33,7 +33,7 @@ class ConfigurationTests(unittest.TestCase):
         }
         with patch.dict(os.environ, environment, clear=True):
             settings = Settings(_env_file=None)
-            with patch("app.reflection.model.get_settings", return_value=settings):
+            with patch("app.features.shared.model.get_settings", return_value=settings):
                 model = get_model()
 
         self.assertEqual(model.base_url, environment["AI_BASE_URL"])

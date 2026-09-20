@@ -1,3 +1,5 @@
+"""Translate mentor preferences into chat instructions."""
+
 from collections.abc import Iterable
 
 STYLE_RULES = {

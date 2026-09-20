@@ -1,10 +1,12 @@
+"""Build the saved context shared by chat and summarization."""
+
 import json
 
 from .profile_policy import PROFILE_POLICY
-from .schemas import ReflectionRequest
+from .schemas import ConversationRequest
 
 
-def saved_context(request: ReflectionRequest) -> str:
+def saved_context(request: ConversationRequest) -> str:
     context = ""
     task = request.task
     if task:
@@ -12,7 +14,7 @@ def saved_context(request: ReflectionRequest) -> str:
         context += json.dumps(task.model_dump(), ensure_ascii=False)
     daily = request.daily_reflection
     if daily:
-        context += "\nThis is the user's Check-in (daily reflection). The device provides two timestamps: previous_completed_at is when the last Check-in was completed and saved, and started_at is when this one began. If previous_completed_at is null, this is the user's first Check-in. Explore what happened during this period, what the user did, and how they have been doing. Ask one question at a time, and do not turn the Check-in into an interrogation or a compliance exercise:\n"
+        context += "\nThis is the user's recurring Check-in. The device provides two timestamps: previous_completed_at is when the last Check-in was completed and saved, and started_at is when this one began. If previous_completed_at is null, this is the user's first Check-in. Explore what happened during this period, what the user did, and how they have been doing. Ask one question at a time, and do not turn the Check-in into an interrogation or a compliance exercise:\n"
         context += json.dumps(daily.model_dump(), ensure_ascii=False)
     if request.profile:
         context += PROFILE_POLICY + "\nThe user's current saved profile appears below. Draw on it only when it is relevant. If it conflicts with what the user says in this conversation, treat the user's current account as authoritative:\n"
@@ -26,7 +28,7 @@ def saved_context(request: ReflectionRequest) -> str:
         context += json.dumps([action.model_dump() for action in request.actions], ensure_ascii=False)
     if request.memories:
         if daily:
-            context += "\nThe summaries below come from the period between the last completed daily reflection, including memories saved at that time, and the start of this one. For a first daily reflection, they may come from the user's full history. No more than five are included, ordered from most to least recent.\n"
-        context += "\nBelow are up to five recent reflection summaries; the original conversations are not included. Use them only as background. They are not new evidence from the current conversation, so do not present them as fresh discoveries or use them to propose the same profile update again:\n"
+            context += "\nThe summaries below come from the period between the last completed Check-in, including memories saved at that time, and the start of this one. For a first Check-in, they may come from the user's full history. No more than five are included, ordered from most to least recent.\n"
+        context += "\nBelow are up to five recent conversation summaries; the original conversations are not included. Use them only as background. They are not new evidence from the current conversation, so do not present them as fresh discoveries or use them to propose the same profile update again:\n"
         context += json.dumps([memory.model_dump() for memory in request.memories], ensure_ascii=False)
     return context

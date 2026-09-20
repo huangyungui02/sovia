@@ -1,3 +1,5 @@
+"""Parse the chat stream's visible text and reply suggestions."""
+
 import json
 import re
 from collections.abc import AsyncIterator

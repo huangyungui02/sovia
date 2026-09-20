@@ -1,6 +1,6 @@
 import unittest
 
-from app.reflection.output_parser import DEFAULT_OPTIONS, parse_metadata, split_coach_stream
+from app.features.chat.output_parser import DEFAULT_OPTIONS, parse_metadata, split_coach_stream
 
 
 class OutputParserTests(unittest.IsolatedAsyncioTestCase):

@@ -2,13 +2,13 @@ import asyncio
 
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 
-from . import model
-from .context import saved_context
-from .profile_policy import PROFILE_POLICY
+from ..shared.context import saved_context
+from ..shared.model import get_model
+from ..shared.profile_policy import PROFILE_POLICY
 from .schemas import SessionSummary, SummaryRequest
 
 
-SUMMARY_PROMPT = """Create a memory entry from this reflection conversation, which the user has chosen to end. When they read it later, it should still feel recognizably like them.
+SUMMARY_PROMPT = """Create a memory entry from this conversation, which the user has chosen to end. When they read it later, it should still feel recognizably like them.
 
 Requirements:
 - Write in the same language the user used in the conversation.
@@ -17,7 +17,7 @@ Requirements:
 - Keep memory.summary within 500 characters, with no required sentence count. Use only as much space as the content needs. Write from the user's point of view, capturing what happened, what they thought, and anything they are still unsure about or have only just begun to understand. Preserve the point of view used in the conversation: if the user spoke in the first person, write in the first person. Avoid detached commentary such as "the user realized" or prescriptive language such as "you need to."
 - Keep the entry grounded in the people, events, circumstances, and language the user actually mentioned. Include only ideas the user expressed. Do not turn the mentor's questions, explanations, or suggestions into conclusions the user has accepted.
 - It is fine for the entry to end in uncertainty, tension, or without a conclusion. Preserve uncertainty that was already present, such as "maybe" or "I haven't decided yet." Do not invent feelings, motives, or decisions. Do not force a positive turn, a lesson about personal growth, or a next step.
-- Avoid stock phrasing such as "Today's reflection helped me discover," "Rather than ..., I want ...," or "I realized the importance of ..." unless it genuinely reflects what the user said. If there is little to capture, write less; do not repeat yourself or add material just to make the entry longer.
+- Avoid stock phrasing such as "This conversation helped me discover," "Rather than ..., I want ...," or "I realized the importance of ..." unless it genuinely reflects what the user said. If there is little to capture, write less; do not repeat yourself or add material just to make the entry longer.
 - memory.keywords is hidden metadata used only for retrieval. Include only keywords that would help find this memory later and are supported by something the user said in this conversation. Exclude ideas introduced by the mentor but never confirmed by the user, as well as information found only in the saved profile or earlier memories. Keywords are optional, and any of the six categories may be empty. Return an empty array for a category with no reliable keywords.
 - Write keywords as concise, reusable English terms. Lowercase concepts, but preserve the original spelling and capitalization of people's names. Each keyword should name one entity or concept, not a sentence, judgment, compound situation, or complete thought. Do not guess just to fill a category.
 - Use the six keyword categories as follows:
@@ -34,11 +34,11 @@ Requirements:
 - If task.cadence is oneTime, next_task is required. It should be a new, one-time Sovia task that follows naturally from this conversation and the saved profile without repeating the current task. Write title in the user's language and keep it short, specific, and inviting. Write prompt as a clear instruction to the mentor, including the requirement to ask only one question at a time. Do not turn it into a to-do list or a recurring review. If task.cadence is anything other than oneTime, next_task must be null.
 """
 
-SUMMARY_REQUEST = "Summarize the reflection conversation above now. Return only the required structured output."
+SUMMARY_REQUEST = "Summarize the conversation above now. Return only the required structured output."
 
 
 async def summarize(request: SummaryRequest) -> dict:
-    structured_model = model.get_model().with_structured_output(SessionSummary)
+    structured_model = get_model().with_structured_output(SessionSummary)
     instructions = SUMMARY_PROMPT + ("" if request.profile else PROFILE_POLICY) + saved_context(request)
     history = [SystemMessage(content=instructions)]
     history.extend(

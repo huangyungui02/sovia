@@ -1,9 +1,11 @@
 import unittest
 
-from app.reflection.context import saved_context
-from app.reflection.summary import SUMMARY_PROMPT
-from app.reflection.profile_policy import PROFILE_FIELDS, PROFILE_POLICY
-from app.reflection.schemas import ChatRequest, ProfileContext, ProfilePatch
+from app.features.chat.schemas import ChatRequest
+from app.features.shared.context import saved_context
+from app.features.shared.profile_policy import PROFILE_FIELDS, PROFILE_POLICY
+from app.features.shared.schemas import ProfileContext
+from app.features.summarize.schemas import ProfilePatch
+from app.features.summarize.service import SUMMARY_PROMPT
 
 
 class ProfilePolicyTests(unittest.TestCase):

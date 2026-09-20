@@ -2,8 +2,8 @@ from collections.abc import AsyncIterator
 
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 
-from . import model
-from .context import saved_context
+from ..shared.context import saved_context
+from ..shared.model import get_model
 from .mentor_policy import mentor_prompt
 from .output_parser import split_coach_stream
 from .schemas import ChatRequest
@@ -53,7 +53,7 @@ async def stream_chat(request: ChatRequest) -> AsyncIterator[dict]:
     )
 
     async def model_chunks():
-        async for chunk in model.get_model().astream(history):
+        async for chunk in get_model().astream(history):
             yield _chunk_text(chunk.content)
 
     async for event_type, value in split_coach_stream(model_chunks()):

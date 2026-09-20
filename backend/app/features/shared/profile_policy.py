@@ -1,4 +1,4 @@
-"""Shared profile meaning and update rules used by chat and summary."""
+"""Shared profile field meanings and update rules."""
 
 PROFILE_FIELDS = {
     "about_me": "About me: Important parts of the user's identity, background, and life story, such as their work, family roles, or experiences that have had a lasting impact.",
