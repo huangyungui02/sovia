@@ -117,22 +117,14 @@ struct HomeCompletedActionCard: View {
     let item: ActionItem
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 16) {
-            Text(item.completionDate, format: .dateTime.hour().minute())
-                .font(.system(.caption, design: .serif))
-                .foregroundStyle(.tertiary)
-                .monospacedDigit()
-                .frame(width: 44, alignment: .leading)
-
-            Text(item.title)
-                .font(.system(.body, design: .serif).weight(.medium))
-                .lineLimit(2)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(22)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .homeCardSurface(cornerRadius: 20)
-        .accessibilityIdentifier("home.action.completed")
+        Text(item.title)
+            .font(.system(.body, design: .serif).weight(.medium))
+            .lineLimit(2)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(22)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .homeCardSurface(cornerRadius: 20)
+            .accessibilityIdentifier("home.action.completed")
     }
 }
 
