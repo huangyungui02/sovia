@@ -36,10 +36,12 @@ struct SettingsView: View {
     var body: some View {
         Form {
             Section("Appearance") {
-                Picker("Color Scheme", selection: $appearance) {
+                Picker(selection: $appearance) {
                     ForEach(AppAppearance.allCases) { option in
                         Text(option.title).tag(option.rawValue)
                     }
+                } label: {
+                    Label("Color Scheme", systemImage: "circle.lefthalf.filled")
                 }
                 .pickerStyle(.navigationLink)
             }
@@ -64,7 +66,11 @@ struct SettingsView: View {
             }
 
             Section("About") {
-                LabeledContent("Version", value: AppVersion.display)
+                LabeledContent {
+                    Text(AppVersion.display)
+                } label: {
+                    Label("Version", systemImage: "info.circle")
+                }
             }
         }
         .navigationTitle("Settings")
