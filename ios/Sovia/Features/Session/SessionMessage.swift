@@ -1,4 +1,5 @@
 import Foundation
+import SwiftData
 
 struct SessionStreamEvent: Decodable {
     let type: String
@@ -150,6 +151,14 @@ struct SessionMemoryContext: Encodable {
         title = memory.title
         summary = memory.summary
         date = memory.date.ISO8601Format()
+    }
+
+    static func latest(in context: ModelContext, limit: Int = 5) throws -> [SessionMemoryContext] {
+        var query = FetchDescriptor<MemoryEntry>(
+            sortBy: [SortDescriptor(\MemoryEntry.date, order: .reverse)]
+        )
+        query.fetchLimit = limit
+        return try context.fetch(query).map(SessionMemoryContext.init)
     }
 }
 

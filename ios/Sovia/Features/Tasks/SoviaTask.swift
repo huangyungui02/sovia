@@ -61,7 +61,7 @@ final class SoviaTask {
     var sessionPrompt: String {
         switch SoviaTaskTemplate(rawValue: templateRawValue ?? "") {
         case .knowYourself:
-            String(localized: "Help me examine myself in the spirit of Socrates' call to know yourself. Explore who I am, what I value, the assumptions and contradictions shaping me, and what I may want to change. Respond with thoughtful observations and perspectives; ask questions when they help, but do not only ask questions.")
+            String(localized: "Help the user know themselves through the Socratic method.")
         case .checkIn:
             String(localized: "Help me reflect on today: what happened, how it affected me, and what deserves my attention now. Use my recent actions and memories when relevant. Offer observations, connections, or suggestions when useful instead of relying only on questions.")
         case nil:
@@ -100,7 +100,7 @@ final class SoviaTask {
         return [
             SoviaTask(
                 title: String(localized: "Know Yourself"),
-                prompt: String(localized: "Help me examine myself in the spirit of Socrates' call to know yourself. Explore who I am, what I value, the assumptions and contradictions shaping me, and what I may want to change. Respond with thoughtful observations and perspectives; ask questions when they help, but do not only ask questions."),
+                prompt: String(localized: "Help the user know themselves through the Socratic method."),
                 cadence: .oneTime,
                 startDate: day,
                 createdAt: date,

@@ -787,12 +787,12 @@
         }
       }
     },
-    "Help me examine myself in the spirit of Socrates' call to know yourself. Explore who I am, what I value, the assumptions and contradictions shaping me, and what I may want to change. Respond with thoughtful observations and perspectives; ask questions when they help, but do not only ask questions." : {
+    "Help the user know themselves through the Socratic method." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请以苏格拉底“认识你自己”的精神，帮助我审视自己：我是谁、真正看重什么、哪些假设与矛盾正在影响我，以及我可能想改变什么。请回应我分享的内容，给出有思考的观察与视角；需要时可以提问，但不要只是不停地问问题。"
+            "value" : "请以苏格拉底的方式帮助用户认识自己"
           }
         }
       }

@@ -31,6 +31,7 @@ struct SessionView: View {
     @State private var summaryForConfirmation: SessionSummary?
     @State private var savedMemoryID: UUID?
     @State private var dailySnapshot: DailyReflectionSnapshot?
+    @State private var taskMemories: [SessionMemoryContext]?
     @State private var shouldRetrySummary = false
     @FocusState private var isNoteFocused: Bool
     @ScaledMetric(relativeTo: .body) private var responseFontSize = 19
@@ -358,6 +359,8 @@ struct SessionView: View {
                     return
                 }
                 dailySnapshot = try DailyReflectionSnapshot.load(in: modelContext)
+            } else if !performsDailyReflection && soviaTask != nil && taskMemories == nil {
+                taskMemories = try SessionMemoryContext.latest(in: modelContext)
             }
             let profile = profiles.first.map { SessionProfileContext(profile: $0) }
             let mentor = SessionMentorContext(
@@ -370,7 +373,7 @@ struct SessionView: View {
                 memories = dailySnapshot.memories
             } else {
                 contextActions = []
-                memories = []
+                memories = taskMemories ?? []
             }
             for try await event in client.streamMessage(
                 messages: SessionConversationMessage.conversation(conversationTurns, appending: message),
@@ -425,7 +428,7 @@ struct SessionView: View {
                 configuration: mentorPreferences.first?.configuration ?? .defaultConfiguration
             )
             let contextActions = dailySnapshot?.actions ?? []
-            let memories = dailySnapshot?.memories ?? []
+            let memories = dailySnapshot?.memories ?? taskMemories ?? []
             let summary = try await client.endSession(
                 messages: SessionConversationMessage.conversation(conversationTurns),
                 profile: profile,

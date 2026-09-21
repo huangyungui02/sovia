@@ -340,6 +340,29 @@ struct SoviaTests {
         #expect(!String(decoding: data, as: UTF8.self).contains("Private full dialogue"))
     }
 
+    @MainActor @Test func taskMemoryContextLoadsLatestFiveSummaries() throws {
+        let container = try ModelContainer(
+            for: MemoryEntry.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        let context = container.mainContext
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        for index in 1...7 {
+            context.insert(MemoryEntry(
+                date: now.addingTimeInterval(-Double(index)),
+                title: "Memory \(index)",
+                summary: "Summary \(index)",
+                category: .openReflection
+            ))
+        }
+        try context.save()
+
+        let memories = try SessionMemoryContext.latest(in: context)
+
+        #expect(memories.map(\.title) == (1...5).map { "Memory \($0)" })
+        #expect(memories.map(\.summary) == (1...5).map { "Summary \($0)" })
+    }
+
     @MainActor @Test func profileContextIncludesGoalsWithoutTimeClassification() throws {
         let profile = ReflectionProfile()
         profile.goals = ["Create meaningful work"]
