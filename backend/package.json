@@ -1,5 +1,5 @@
 {
-  "name": "hono-backend",
+  "name": "backend",
   "type": "module",
   "scripts": {
     "dev": "wrangler dev --ip 0.0.0.0 --port 8787",
