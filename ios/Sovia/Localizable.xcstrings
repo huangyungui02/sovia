@@ -657,6 +657,16 @@
         }
       }
     },
+    "Don't Save" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不保存"
+          }
+        }
+      }
+    },
     "Done" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1393,6 +1403,16 @@
         }
       }
     },
+    "Save this conversation?" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要保存这次对话吗？"
+          }
+        }
+      }
+    },
     "Save to my profile" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1536,6 +1556,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sovia 暂时无法回复，你可以稍后再试。"
+          }
+        }
+      }
+    },
+    "Sovia will summarize this conversation and save it to your memories." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sovia 会总结这次对话，并将它保存到你的记忆中。"
           }
         }
       }

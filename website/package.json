@@ -8,12 +8,16 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "deploy": "pnpm build && wrangler deploy",
     "preview": "astro preview",
     "astro": "astro"
   },
   "dependencies": {
     "astro": "^7.3.3",
     "gsap": "^3.15.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.110.0"
   },
   "allowScripts": {
     "esbuild": true

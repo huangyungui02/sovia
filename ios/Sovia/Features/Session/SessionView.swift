@@ -33,6 +33,8 @@ struct SessionView: View {
     @State private var dailySnapshot: DailyReflectionSnapshot?
     @State private var recentMemories: [SessionMemoryContext]?
     @State private var shouldRetrySummary = false
+    @State private var showsExitConfirmation = false
+    @State private var shouldSaveAfterResponse = false
     @FocusState private var isNoteFocused: Bool
     @ScaledMetric(relativeTo: .body) private var responseFontSize = 19
 
@@ -72,7 +74,21 @@ struct SessionView: View {
         }
         .navigationTitle(soviaTask?.displayTitle ?? (performsDailyReflection ? String(localized: "Check-in") : String(localized: "Conversation")))
         .navigationBarTitleDisplayMode(.inline)
-        .navigationBarBackButtonHidden(phase == .ending)
+        .navigationBarBackButtonHidden()
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                if phase != .ending {
+                    Button {
+                        isNoteFocused = false
+                        showsExitConfirmation = true
+                    } label: {
+                        Image(systemName: "chevron.backward")
+                    }
+                    .accessibilityLabel("Back")
+                    .accessibilityIdentifier("session.back")
+                }
+            }
+        }
         .toolbarVisibility(.hidden, for: .tabBar)
         .task {
             guard !hasStarted else { return }
@@ -83,6 +99,17 @@ struct SessionView: View {
             ActionConfirmationView(summary: summary, memoryID: savedMemoryID) {
                 dismiss()
             }
+        }
+        .alert("Save this conversation?", isPresented: $showsExitConfirmation) {
+            Button("Save") {
+                saveBeforeExiting()
+            }
+            Button("Don't Save", role: .destructive) {
+                dismiss()
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Sovia will summarize this conversation and save it to your memories.")
         }
     }
 
@@ -401,6 +428,10 @@ struct SessionView: View {
                     ReflectionTurn(userMessage: message, coachResponse: response)
                 )
             }
+            if shouldSaveAfterResponse {
+                shouldSaveAfterResponse = false
+                await endSession()
+            }
         } catch is CancellationError {
             return
         } catch {
@@ -414,6 +445,14 @@ struct SessionView: View {
             await endSession()
         } else {
             await send(lastPrompt)
+        }
+    }
+
+    private func saveBeforeExiting() {
+        if phase == .idle || phase == .loading {
+            shouldSaveAfterResponse = true
+        } else {
+            Task { await endSession() }
         }
     }
 
