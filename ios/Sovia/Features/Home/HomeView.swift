@@ -96,9 +96,9 @@ struct HomeView: View {
         }
     }
 
-    private func activeActions(at today: Date) -> [ActionItem] {
+    private func activeActions(on date: Date, today: Date) -> [ActionItem] {
         actions
-            .filter { $0.status(at: today) == .active }
+            .filter { $0.isPending(on: date, asOf: today) }
             .sorted { $0.dueDate < $1.dueDate }
     }
 
@@ -127,7 +127,7 @@ struct HomeView: View {
         let todayStart = calendar.startOfDay(for: today)
         let isPast = selectedDay < todayStart
         let exploration = isPast ? [] : explorationTasks(on: selectedDay, today: today)
-        let inProgress = isPast ? [] : activeActions(at: today)
+        let inProgress = isPast ? [] : activeActions(on: selectedDay, today: today)
         let completed = isPast ? completedActions(on: selectedDay) : []
         let dayMemories = memories(on: selectedDay)
 
@@ -147,7 +147,7 @@ struct HomeView: View {
 
             if !inProgress.isEmpty {
                 HomeFeedSection(title: "Active") {
-                    HomeActiveActionsCard(items: inProgress)
+                    HomeActiveActionsCard(items: inProgress, relativeTo: selectedDay)
                 }
             }
 

@@ -31,6 +31,22 @@ struct SoviaTests {
         #expect(components.second == 59)
     }
 
+    @Test func actionRemainsPendingThroughItsDueDay() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "Asia/Shanghai"))
+        let today = try #require(calendar.date(from: DateComponents(year: 2026, month: 9, day: 21, hour: 12)))
+        let dueDay = try #require(calendar.date(from: DateComponents(year: 2026, month: 9, day: 24)))
+        let dayAfterDue = try #require(calendar.date(byAdding: .day, value: 1, to: dueDay))
+        let action = ActionItem(title: "Follow up", dueDate: dueDay, createdAt: today)
+
+        #expect(action.isPending(on: today, asOf: today, calendar: calendar))
+        #expect(action.isPending(on: dueDay, asOf: today, calendar: calendar))
+        #expect(!action.isPending(on: dayAfterDue, asOf: today, calendar: calendar))
+
+        action.markComplete(at: today)
+        #expect(!action.isPending(on: dueDay, asOf: today, calendar: calendar))
+    }
+
     @Test func onboardingCreatesInitialTasks() {
         let tasks = SoviaTask.onboardingTasks(on: Date(timeIntervalSince1970: 1_800_000_000))
         #expect(tasks.map(\.cadence) == [.oneTime, .daily])

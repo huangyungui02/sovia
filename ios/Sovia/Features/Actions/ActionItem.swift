@@ -56,6 +56,11 @@ final class ActionItem {
         return dueDate < date ? .paused : .active
     }
 
+    func isPending(on date: Date, asOf currentDate: Date = .now, calendar: Calendar = .current) -> Bool {
+        guard status(at: currentDate) == .active else { return false }
+        return calendar.startOfDay(for: date) <= calendar.startOfDay(for: dueDate)
+    }
+
     var completionDate: Date {
         completedAt ?? dueDate
     }
