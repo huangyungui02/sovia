@@ -105,6 +105,17 @@ struct ProfileView: View {
         .scrollIndicators(.hidden)
         .navigationTitle("Me")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                NavigationLink {
+                    SettingsView()
+                } label: {
+                    Image(systemName: "gearshape")
+                }
+                .accessibilityLabel("Settings")
+                .accessibilityIdentifier("profile.settings")
+            }
+        }
         .sheet(item: $editingDestination) { destination in
             ProfileSectionEditorView(profile: destination.profile, section: destination.section)
         }
