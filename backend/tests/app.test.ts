@@ -3,7 +3,7 @@ import { app } from '../src/index'
 import { splitCoachStream } from '../src/chat/output-parser'
 import { chatInstructions } from '../src/chat/service'
 import { ChatRequestSchema, MentorConfigSchema, SummaryRequestSchema, TaskContextSchema } from '../src/shared/schemas'
-import { MemoryKeywordsSchema, SuggestedActionSchema } from '../src/summary/schemas'
+import { MemoryKeywordsSchema, NextTaskSchema, SuggestedActionSchema } from '../src/summary/schemas'
 
 const messages = (...contents: string[]) => contents.map((content, index) => ({
   role: index % 2 === 0 ? 'user' as const : 'assistant' as const,
@@ -60,6 +60,16 @@ describe('wire contracts', () => {
     expect(MemoryKeywordsSchema.parse({ state: ['  self-doubt ', 'SELF-DOUBT', ' '] }).state).toEqual(['self-doubt'])
     expect(() => MemoryKeywordsSchema.parse({ subject: Array.from({ length: 6 }, (_, index) => `subject-${index}`) })).toThrow()
     expect(() => SuggestedActionSchema.parse({ title: 'Take the next step' })).toThrow()
+  })
+
+  it('keeps the next task description separate from its mentor prompt', () => {
+    const task = {
+      title: 'Notice what matters',
+      description: 'Explore the moments that have felt most meaningful lately.',
+      prompt: 'Help the user explore recent meaningful moments. Ask one question at a time.',
+    }
+    expect(NextTaskSchema.parse(task)).toEqual(task)
+    expect(() => NextTaskSchema.parse({ title: task.title, prompt: task.prompt })).toThrow()
   })
 })
 

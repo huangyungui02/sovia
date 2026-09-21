@@ -463,6 +463,7 @@ struct SessionView: View {
                     modelContext.insert(
                         SoviaTask(
                             title: next.title,
+                            userDescription: next.description,
                             prompt: next.prompt,
                             cadence: .oneTime,
                             startDate: tomorrow,

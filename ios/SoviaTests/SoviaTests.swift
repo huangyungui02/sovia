@@ -40,6 +40,19 @@ struct SoviaTests {
         ])
     }
 
+    @Test func generatedTaskKeepsItsDescriptionSeparateFromItsPrompt() {
+        let task = SoviaTask(
+            title: "重新理解这段关系",
+            userDescription: "看看这段关系中反复出现的感受。",
+            prompt: "帮助用户探索这段关系，一次只问一个问题。",
+            cadence: .oneTime,
+            startDate: .now
+        )
+
+        #expect(task.displayDescription == task.userDescription)
+        #expect(task.sessionPrompt == task.prompt)
+    }
+
     @Test func taskCadenceMapsToItsMemoryCategory() {
         #expect(MemoryCategory.generatedBy(taskCadence: .oneTime) == .oneTimeTask)
         #expect(MemoryCategory.generatedBy(taskCadence: .daily) == .checkIn)

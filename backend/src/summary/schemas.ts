@@ -78,6 +78,7 @@ export const MemoryDraftSchema = z.strictObject({
 
 export const NextTaskSchema = z.strictObject({
   title: z.string().describe("A short, inviting title for the user's next one-time guided task"),
+  description: z.string().describe('A concise, user-facing sentence describing what they will explore in this task'),
   prompt: z.string().describe('A clear instruction telling the mentor what to explore in the next task and to ask only one question at a time'),
 })
 

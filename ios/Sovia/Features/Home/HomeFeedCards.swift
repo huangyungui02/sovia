@@ -36,7 +36,7 @@ struct SoviaTaskCard: View {
                 .font(.system(.title2, design: .serif).weight(.semibold))
                 .accessibilityAddTraits(.isHeader)
 
-            Text(taskDescription)
+            Text(task.displayDescription)
                 .font(.body)
                 .lineSpacing(4)
                 .foregroundStyle(.secondary)
@@ -66,14 +66,6 @@ struct SoviaTaskCard: View {
         .homeCardSurface(cornerRadius: 24)
     }
 
-    private var taskDescription: String {
-        switch task.cadence {
-        case .oneTime:
-            String(localized: "Take a little time to explore this part of yourself with Sovia.")
-        case .daily:
-            String(localized: "What happened today? How are you right now?")
-        }
-    }
 }
 
 struct HomeActiveActionsCard: View {

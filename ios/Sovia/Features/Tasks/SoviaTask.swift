@@ -15,6 +15,7 @@ private enum SoviaTaskTemplate: String {
 final class SoviaTask {
     @Attribute(.unique) var id: UUID
     var title: String
+    var userDescription: String?
     var prompt: String
     var cadenceRawValue: String
     var startDate: Date
@@ -25,6 +26,7 @@ final class SoviaTask {
     init(
         id: UUID = UUID(),
         title: String,
+        userDescription: String? = nil,
         prompt: String,
         cadence: TaskCadence,
         startDate: Date,
@@ -34,6 +36,7 @@ final class SoviaTask {
     ) {
         self.id = id
         self.title = title
+        self.userDescription = userDescription
         self.prompt = prompt
         cadenceRawValue = cadence.rawValue
         self.startDate = Calendar.current.startOfDay(for: startDate)
@@ -55,6 +58,17 @@ final class SoviaTask {
         case .knowYourself: String(localized: "Know Yourself")
         case .checkIn: String(localized: "Check-in")
         case nil: title
+        }
+    }
+
+    var displayDescription: String {
+        switch SoviaTaskTemplate(rawValue: templateRawValue ?? "") {
+        case .knowYourself:
+            String(localized: "Take a little time to explore this part of yourself with Sovia.")
+        case .checkIn:
+            String(localized: "What happened today? How are you right now?")
+        case nil:
+            userDescription ?? String(localized: "Take a little time to explore this part of yourself with Sovia.")
         }
     }
 

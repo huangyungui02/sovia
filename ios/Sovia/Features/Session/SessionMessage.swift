@@ -25,6 +25,7 @@ struct SessionSummary: Decodable, Identifiable {
 
 struct NextTaskDraft: Decodable {
     let title: String
+    let description: String
     let prompt: String
 }
 
@@ -153,6 +154,7 @@ struct SessionMemoryContext: Encodable {
         date = memory.date.ISO8601Format()
     }
 
+    @MainActor
     static func latest(in context: ModelContext, limit: Int = 5) throws -> [SessionMemoryContext] {
         var query = FetchDescriptor<MemoryEntry>(
             sortBy: [SortDescriptor(\MemoryEntry.date, order: .reverse)]
