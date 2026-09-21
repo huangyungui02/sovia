@@ -85,9 +85,12 @@ struct HomeActiveActionsCard: View {
                             .font(.system(.body, design: .serif).weight(.medium))
                             .lineLimit(2)
 
-                        Text(RelativeDayText.format(item.dueDate, relativeTo: relativeTo, locale: locale))
-                            .font(.caption)
-                            .foregroundStyle(.tertiary)
+                        HStack(spacing: 4) {
+                            Image(systemName: "calendar")
+                            Text(RelativeDayText.format(item.dueDate, relativeTo: relativeTo, locale: locale))
+                        }
+                        .font(.caption)
+                        .foregroundStyle(.tertiary)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 22)
