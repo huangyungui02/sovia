@@ -66,7 +66,7 @@ final class SoviaTask {
         case .knowYourself:
             String(localized: "Take a little time to explore this part of yourself with Sovia.")
         case .checkIn:
-            String(localized: "What happened today? How are you right now?")
+            String(localized: "Reflect on what mattered today.")
         case nil:
             userDescription ?? String(localized: "Take a little time to explore this part of yourself with Sovia.")
         }

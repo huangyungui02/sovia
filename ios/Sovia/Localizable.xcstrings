@@ -1860,7 +1860,7 @@
         }
       }
     },
-    "What happened today? How are you right now?" : {
+    "Reflect on what mattered today." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {

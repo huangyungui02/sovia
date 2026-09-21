@@ -66,6 +66,7 @@ struct SoviaTests {
             String(localized: "Know Yourself"),
             String(localized: "Check-in"),
         ])
+        #expect(tasks[1].displayDescription == String(localized: "Reflect on what mattered today."))
     }
 
     @Test func generatedTaskKeepsItsDescriptionSeparateFromItsPrompt() {

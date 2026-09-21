@@ -79,7 +79,8 @@ struct ProfileView: View {
                     } label: {
                         VStack(alignment: .leading, spacing: 14) {
                             HStack {
-                                Text(section.title).font(.title3.weight(.semibold))
+                                Text(section.title)
+                                    .font(.system(.title3, design: .serif).weight(.semibold))
                                 Spacer()
                                 Image(systemName: "chevron.right").font(.caption.weight(.medium))
                             }
