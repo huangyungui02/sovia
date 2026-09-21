@@ -242,13 +242,14 @@ private struct ReflectionMessageView: View {
     }
 
     private var formattedContent: AttributedString {
-        if isUser { return AttributedString(content) }
+        let trimmedContent = content.trimmingCharacters(in: .whitespacesAndNewlines)
+        if isUser { return AttributedString(trimmedContent) }
         return (
             try? AttributedString(
-                markdown: content,
+                markdown: trimmedContent,
                 options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)
             )
-        ) ?? AttributedString(content)
+        ) ?? AttributedString(trimmedContent)
     }
 }
 
