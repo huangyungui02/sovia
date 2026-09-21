@@ -1,5 +1,5 @@
 {
-  "name": "website",
+  "name": "sovia-website",
   "type": "module",
   "version": "0.0.1",
   "engines": {
@@ -12,7 +12,8 @@
     "astro": "astro"
   },
   "dependencies": {
-    "astro": "^7.3.3"
+    "astro": "^7.3.3",
+    "gsap": "^3.15.0"
   },
   "allowScripts": {
     "esbuild": true
