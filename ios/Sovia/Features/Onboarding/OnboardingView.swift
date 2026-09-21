@@ -324,7 +324,9 @@ struct OnboardingView: View {
     }
 }
 
+#if DEBUG
 #Preview {
     OnboardingView(onComplete: {})
         .modelContainer(PreviewData.makeModelContainer())
 }
+#endif

@@ -382,6 +382,7 @@ private struct SessionInputSheet: View {
     }
 }
 
+#if DEBUG
 #Preview("Check-in") {
     NavigationStack { HomeView() }
         .modelContainer(PreviewData.makeModelContainer())
@@ -399,3 +400,4 @@ private struct SessionInputSheet: View {
     return NavigationStack { HomeView() }
         .modelContainer(container)
 }
+#endif
