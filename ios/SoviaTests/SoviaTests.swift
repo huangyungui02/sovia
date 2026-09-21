@@ -340,7 +340,7 @@ struct SoviaTests {
         #expect(!String(decoding: data, as: UTF8.self).contains("Private full dialogue"))
     }
 
-    @MainActor @Test func taskMemoryContextLoadsLatestFiveSummaries() throws {
+    @MainActor @Test func conversationMemoryContextLoadsLatestFiveSummaries() throws {
         let container = try ModelContainer(
             for: MemoryEntry.self,
             configurations: ModelConfiguration(isStoredInMemoryOnly: true)
