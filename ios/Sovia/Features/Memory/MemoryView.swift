@@ -160,8 +160,11 @@ struct MemoryDetailView: View {
                             .font(.body)
                             .foregroundStyle(.secondary)
                     } else {
-                        ForEach(Array(conversation.enumerated()), id: \.offset) { _, turn in
-                            ReflectionMessageView(content: turn.userMessage, isUser: true)
+                        ForEach(Array(conversation.enumerated()), id: \.offset) { index, turn in
+                            if let userMessage = turn.userMessage,
+                               index > 0 || !entry.category.isTaskConversation {
+                                ReflectionMessageView(content: userMessage, isUser: true)
+                            }
                             ReflectionMessageView(content: turn.coachResponse, isUser: false)
                         }
                     }

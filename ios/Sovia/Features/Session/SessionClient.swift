@@ -166,10 +166,12 @@ struct SessionConversationMessage: Encodable, Equatable {
 
     static func conversation(_ turns: [ReflectionTurn], appending message: String? = nil) -> [Self] {
         var result = turns.flatMap { turn in
-            [
-                Self(role: "user", content: turn.userMessage),
-                Self(role: "assistant", content: turn.coachResponse),
-            ]
+            var messages: [Self] = []
+            if let userMessage = turn.userMessage {
+                messages.append(Self(role: "user", content: userMessage))
+            }
+            messages.append(Self(role: "assistant", content: turn.coachResponse))
+            return messages
         }
         if let message {
             result.append(Self(role: "user", content: message))

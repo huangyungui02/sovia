@@ -482,11 +482,14 @@ struct SessionView: View {
                 dismiss()
                 return
             }
+            let memoryConversation = soviaTask != nil || performsDailyReflection
+                ? conversationTurns.removingInitialUserPrompt()
+                : conversationTurns
             let memory = MemoryEntry(
                 date: completedAt,
                 title: summary.memory.title,
                 summary: summary.memory.summary,
-                conversation: conversationTurns,
+                conversation: memoryConversation,
                 keywords: summary.memory.keywords,
                 category: .generatedBy(
                     taskCadence: soviaTask?.cadence,

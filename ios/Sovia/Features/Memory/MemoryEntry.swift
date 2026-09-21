@@ -2,8 +2,15 @@ import Foundation
 import SwiftData
 
 struct ReflectionTurn: Codable, Hashable {
-    let userMessage: String
+    let userMessage: String?
     let coachResponse: String
+}
+
+extension Array where Element == ReflectionTurn {
+    func removingInitialUserPrompt() -> [ReflectionTurn] {
+        guard let first else { return self }
+        return [ReflectionTurn(userMessage: nil, coachResponse: first.coachResponse)] + dropFirst()
+    }
 }
 
 nonisolated struct MemoryKeywords: Codable, Equatable {
@@ -29,6 +36,10 @@ enum MemoryCategory: String, Codable, CaseIterable {
         case .daily: .checkIn
         case nil: isCheckIn ? .checkIn : .openReflection
         }
+    }
+
+    var isTaskConversation: Bool {
+        self == .oneTimeTask || self == .checkIn
     }
 }
 

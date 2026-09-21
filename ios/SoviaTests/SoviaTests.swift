@@ -227,6 +227,20 @@ struct SoviaTests {
         ])
     }
 
+    @Test func taskMemoryRemovesOnlyItsInitialUserPrompt() {
+        let turns = [
+            ReflectionTurn(userMessage: "Internal task prompt", coachResponse: "How are you today?"),
+            ReflectionTurn(userMessage: "A little uncertain", coachResponse: "What feels uncertain?"),
+        ]
+
+        let savedTurns = turns.removingInitialUserPrompt()
+
+        #expect(savedTurns == [
+            ReflectionTurn(userMessage: nil, coachResponse: "How are you today?"),
+            ReflectionTurn(userMessage: "A little uncertain", coachResponse: "What feels uncertain?"),
+        ])
+    }
+
     @MainActor @Test func mentorPreferencesCanBeChangedAndPersisted() throws {
         let container = try ModelContainer(
             for: MentorPreferences.self,
