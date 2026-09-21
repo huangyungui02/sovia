@@ -32,13 +32,12 @@ export function mentorPrompt(configuration: MentorConfig): string {
     '\n# User-selected mentor preferences\n',
     "Use these preferences as guidance, not rigid rules. The user's explicit request in the current message always takes priority. Style preferences shape your tone; approach preferences shape how you help; perspectives should guide your reasoning in the background. Do not name a framework or school of thought unless it is directly useful to the conversation.\n",
   ]
-  if (styles.length > 0) sections.push(`\nCommunication styles:\n- ${styles.join('\n- ')}`)
-  if (approaches.length > 0) sections.push(`\nApproaches:\n- ${approaches.join('\n- ')}`)
-  if (perspectives.length > 0) sections.push(`\nThinking perspectives:\n- ${perspectives.join('\n- ')}`)
+  if (styles.length > 0) sections.push(`\n## Communication styles\n\n- ${styles.join('\n- ')}`)
+  if (approaches.length > 0) sections.push(`\n## Approaches\n\n- ${approaches.join('\n- ')}`)
+  if (perspectives.length > 0) sections.push(`\n## Thinking perspectives\n\n- ${perspectives.join('\n- ')}`)
   if (approaches.length === 0) {
-    sections.push('\nIf no approach is selected, choose naturally among clarifying, exploring, and advising based on what the user needs right now.')
+    sections.push('\n## Approaches\n\nIf no approach is selected, choose naturally among clarifying, exploring, and advising based on what the user needs right now.')
   }
-  sections.push('\nCombining preferences: When both exploration and advice are selected, briefly share any essential perspective before asking one question that moves the conversation forward. When both warmth and candor are selected, acknowledge the user\'s situation accurately before speaking plainly.\n')
+  sections.push('\n## Combining preferences\n\nWhen both exploration and advice are selected, briefly share any essential perspective before asking one question that moves the conversation forward. When both warmth and candor are selected, acknowledge the user\'s situation accurately before speaking plainly.\n')
   return sections.join('')
 }
-

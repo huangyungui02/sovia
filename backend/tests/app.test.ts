@@ -3,6 +3,7 @@ import { app } from '../src/index'
 import { splitCoachStream } from '../src/chat/output-parser'
 import { chatInstructions } from '../src/chat/service'
 import { ChatRequestSchema, MentorConfigSchema, SummaryRequestSchema, TaskContextSchema } from '../src/shared/schemas'
+import { summaryInstructions } from '../src/summary/service'
 import { MemoryKeywordsSchema, NextTaskSchema, SuggestedActionSchema } from '../src/summary/schemas'
 
 const messages = (...contents: string[]) => contents.map((content, index) => ({
@@ -54,6 +55,32 @@ describe('wire contracts', () => {
     for (const phrase of ['plain text', 'gently humorous', 'Existentialism', 'I build things', 'Meaningful work', 'Decide', 'Freedom matters']) {
       expect(prompt).toContain(phrase)
     }
+    for (const heading of ['# User-selected mentor preferences', '## Communication styles', '## Approaches', '## Thinking perspectives', '# User Context', '## User Profile', '## User Actions', '## User Memory']) {
+      expect(prompt).toContain(heading)
+    }
+    expect(prompt).not.toContain('Personal profile field meanings')
+    expect(prompt).not.toContain('## When to Update the Profile')
+    expect(prompt).not.toContain('## Generating profile_patch')
+  })
+
+  it('places task guidance in its own section', () => {
+    const request = ChatRequestSchema.parse(payload(messages('Help me reflect'), {
+      task: { title: 'Look back', prompt: 'Reflect on a recent choice', cadence: 'oneTime' },
+    }))
+    const prompt = chatInstructions(request)
+    expect(prompt).toContain('# Current Task\n\nThe user is currently working through')
+    expect(prompt).toContain('"title":"Look back"')
+  })
+
+  it('keeps structured profile guidance in summary prompts', () => {
+    const request = SummaryRequestSchema.parse(payload(messages('Help me decide', 'What matters most here?'), {
+      profile: { about_me: 'I build things' },
+    }))
+    const prompt = summaryInstructions(request)
+    for (const heading of ['# Task', '# Memory', '# Keywords', '# Actions', '# Profile Patch', '# Next Task', '# Personal Profile', '## Field Meanings', '## When to Update the Profile', '## Generating profile_patch', '# User Context', '## User Profile']) {
+      expect(prompt).toContain(heading)
+    }
+    expect(prompt.match(/# Personal Profile/g)).toHaveLength(1)
   })
 
   it('normalizes and limits summary values', () => {

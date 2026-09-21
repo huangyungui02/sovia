@@ -21,7 +21,7 @@ struct HomeView: View {
         TimelineView(.periodic(from: .now, by: 60)) { timeline in
             ScrollView {
                 HomeCalendarView(selectedDate: $selectedDate, today: timeline.date, completedDates: activityDates)
-                    .padding(.horizontal, 28)
+                    .padding(.horizontal, 20)
 
                 homeFeed(at: selectedDate, today: timeline.date)
                 .padding(.horizontal, 20)

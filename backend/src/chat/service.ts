@@ -1,5 +1,5 @@
 import { streamText, type ModelMessage } from 'ai'
-import { savedContext } from '../shared/context'
+import { contextPrompt } from '../shared/context'
 import { getModel, lowThinking } from '../shared/model'
 import type { ChatRequest } from '../shared/schemas'
 import { mentorPrompt } from './mentor-policy'
@@ -24,7 +24,7 @@ The main response goes here.
 `
 
 export function chatInstructions(request: ChatRequest): string {
-  return COACH_PROMPT + mentorPrompt(request.mentor) + savedContext(request)
+  return COACH_PROMPT + mentorPrompt(request.mentor) + contextPrompt(request)
 }
 
 export async function* streamChat(
