@@ -30,8 +30,8 @@ enum OnboardingPurpose {
         guard let lastSelection = selections.last else { return nil }
 
         let title = localizedString(
-            "My First Day with Sovia",
-            defaultValue: "My First Day with Sovia",
+            "Why I Came to Sovia",
+            defaultValue: "Why I Came to Sovia",
             bundle: bundle
         )
         let summary: String
@@ -40,14 +40,14 @@ enum OnboardingPurpose {
         case 1:
             let format = localizedString(
                 "onboarding-initial-memory-single-summary",
-                defaultValue: "I came here to %@.",
+                defaultValue: "I came to Sovia to %@.",
                 bundle: bundle
             )
             summary = String(format: format, locale: .current, lastSelection)
         case 2:
             let format = localizedString(
                 "onboarding-initial-memory-two-item-summary",
-                defaultValue: "I came here to %@ and %@.",
+                defaultValue: "I came to Sovia to %@ and %@.",
                 bundle: bundle
             )
             summary = String(format: format, locale: .current, selections[0], lastSelection)
@@ -60,7 +60,7 @@ enum OnboardingPurpose {
             let precedingSelections = selections.dropLast().joined(separator: separator)
             let format = localizedString(
                 "onboarding-initial-memory-multiple-item-summary",
-                defaultValue: "I came here to %@, and %@.",
+                defaultValue: "I came to Sovia to %@, and %@.",
                 bundle: bundle
             )
             summary = String(format: format, locale: .current, precedingSelections, lastSelection)

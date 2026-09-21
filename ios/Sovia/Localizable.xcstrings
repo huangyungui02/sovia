@@ -74,6 +74,16 @@
         }
       }
     },
+    "About" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关于"
+          }
+        }
+      }
+    },
     "About Me" : {
       "localizations" : {
         "zh-Hans" : {
@@ -224,6 +234,16 @@
         }
       }
     },
+    "Appearance" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外观"
+          }
+        }
+      }
+    },
     "Ask thoughtful questions that help you discover your own answers." : {
       "localizations" : {
         "zh-Hans" : {
@@ -292,6 +312,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "开始每日回顾"
+          }
+        }
+      }
+    },
+    "Begin with the user's onboarding memory about why they came to Sovia. Help them explore the situation, hopes, or tensions behind it and identify what feels most important to understand or change. Follow the most meaningful thread instead of covering every selected purpose. Ask one question at a time." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从用户在初始记忆中记录的来到 Sovia 的原因出发，帮助用户深入探索其背后的处境、期待或内在张力，并看清自己此刻最想理解或改变的是什么。沿着最有意义的一条线索深入，不必逐项讨论所有选择。每次只问一个问题。"
           }
         }
       }
@@ -416,6 +446,16 @@
         }
       }
     },
+    "Color Scheme" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示模式"
+          }
+        }
+      }
+    },
     "Complete" : {
       "localizations" : {
         "zh-Hans" : {
@@ -472,6 +512,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "对话"
+          }
+        }
+      }
+    },
+    "Copy Email" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "复制邮箱"
           }
         }
       }
@@ -583,6 +633,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "每日回顾"
+          }
+        }
+      }
+    },
+    "Dark" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深色"
           }
         }
       }
@@ -797,16 +857,6 @@
         }
       }
     },
-    "Help the user know themselves through the Socratic method." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "请以苏格拉底的方式帮助用户认识自己"
-          }
-        }
-      }
-    },
     "Help me reflect on today: what happened, how it affected me, and what deserves my attention now. Use my recent actions and memories when relevant. Offer observations, connections, or suggestions when useful instead of relying only on questions." : {
       "localizations" : {
         "zh-Hans" : {
@@ -867,27 +917,27 @@
         }
       }
     },
-    "I came here to %@ and %@." : {
+    "I came to Sovia to %@ and %@." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "I came here to %1$@ and %2$@."
+            "value" : "I came to Sovia to %1$@ and %2$@."
           }
         }
       }
     },
-    "I came here to %@, and %@." : {
+    "I came to Sovia to %@, and %@." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "I came here to %1$@, and %2$@."
+            "value" : "I came to Sovia to %1$@, and %2$@."
           }
         }
       }
     },
-    "I came here to %@." : {
+    "I came to Sovia to %@." : {
 
     },
     "Important wishes or values that pull you in different directions." : {
@@ -930,22 +980,22 @@
         }
       }
     },
-    "Know Yourself" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "认识你自己"
-          }
-        }
-      }
-    },
     "Lasting constraints and difficulties that affect your choices or progress." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "持续影响你的选择或成长的限制和困难。"
+          }
+        }
+      }
+    },
+    "Legal" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "法律信息"
           }
         }
       }
@@ -966,6 +1016,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "人生处境"
+          }
+        }
+      }
+    },
+    "Light" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "浅色"
           }
         }
       }
@@ -996,6 +1056,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "长期目标"
+          }
+        }
+      }
+    },
+    "Mail Unavailable" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "邮件不可用"
           }
         }
       }
@@ -1060,16 +1130,6 @@
         }
       }
     },
-    "My First Day with Sovia" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "来到 Sovia 的第一天"
-          }
-        }
-      }
-    },
     "New action" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1117,6 +1177,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "没有保存对话详情。"
+          }
+        }
+      }
+    },
+    "No mail account is configured on this device. You can copy the support address instead." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此设备尚未配置邮件账户，你可以复制支持邮箱。"
           }
         }
       }
@@ -1220,13 +1290,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I came here to %@, and %@."
+            "value" : "I came to Sovia to %@, and %@."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "我来到这里，是想%@，也希望%@。"
+            "value" : "我来到 Sovia，是想%@，也希望%@。"
           }
         }
       }
@@ -1237,13 +1307,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I came here to %@."
+            "value" : "I came to Sovia to %@."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "我来到这里，是想%@。"
+            "value" : "我来到 Sovia，是想%@。"
           }
         }
       }
@@ -1254,13 +1324,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I came here to %@ and %@."
+            "value" : "I came to Sovia to %@ and %@."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "我来到这里，是想%@，也希望%@。"
+            "value" : "我来到 Sovia，是想%@，也希望%@。"
           }
         }
       }
@@ -1343,6 +1413,16 @@
         }
       }
     },
+    "Privacy Policy" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隐私政策"
+          }
+        }
+      }
+    },
     "Question your assumptions and point out what you may be missing." : {
       "localizations" : {
         "zh-Hans" : {
@@ -1369,6 +1449,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你认可的反复出现的行为，不必给自己贴标签。"
+          }
+        }
+      }
+    },
+    "Reflect on what mattered today." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回顾今天的关键经历，理清值得继续关注的事。"
           }
         }
       }
@@ -1493,6 +1583,16 @@
         }
       }
     },
+    "Send Feedback" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "问题反馈"
+          }
+        }
+      }
+    },
     "Server returned %lld." : {
       "localizations" : {
         "zh-Hans" : {
@@ -1526,6 +1626,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "我"
+          }
+        }
+      }
+    },
+    "Settings" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置"
           }
         }
       }
@@ -1610,6 +1720,16 @@
         }
       }
     },
+    "Start Here" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从这里开始"
+          }
+        }
+      }
+    },
     "Start listening" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1660,12 +1780,32 @@
         }
       }
     },
+    "Support" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支持"
+          }
+        }
+      }
+    },
     "Supportive, empathetic, and encouraging." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "给予你支持、理解与鼓励。"
+          }
+        }
+      }
+    },
+    "System" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跟随系统"
           }
         }
       }
@@ -1690,12 +1830,32 @@
         }
       }
     },
+    "Talk about what matters most to you right now." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "聊聊你现在最在意的事。"
+          }
+        }
+      }
+    },
     "Tap the text to edit, or keep speaking." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "轻点文字修改，或继续说。"
+          }
+        }
+      }
+    },
+    "Terms of Service" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用户协议"
           }
         }
       }
@@ -1840,6 +2000,16 @@
         }
       }
     },
+    "Version" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版本"
+          }
+        }
+      }
+    },
     "Warm" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1856,16 +2026,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "暂时无法完成保存，你可以在这里重试。"
-          }
-        }
-      }
-    },
-    "Reflect on what mattered today." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "回顾今天的关键经历，理清值得继续关注的事。"
           }
         }
       }
@@ -1940,6 +2100,16 @@
         }
       }
     },
+    "Why I Came to Sovia" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我为什么来到 Sovia"
+          }
+        }
+      }
+    },
     "Work through something difficult" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1966,166 +2136,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你"
-          }
-        }
-      }
-    },
-    "About" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "关于"
-          }
-        }
-      }
-    },
-    "Appearance" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "外观"
-          }
-        }
-      }
-    },
-    "Color Scheme" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "显示模式"
-          }
-        }
-      }
-    },
-    "Dark" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "深色"
-          }
-        }
-      }
-    },
-    "Legal" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "法律信息"
-          }
-        }
-      }
-    },
-    "Light" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "浅色"
-          }
-        }
-      }
-    },
-    "Privacy Policy" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "隐私政策"
-          }
-        }
-      }
-    },
-    "Send Feedback" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "问题反馈"
-          }
-        }
-      }
-    },
-    "Settings" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "设置"
-          }
-        }
-      }
-    },
-    "Support" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "支持"
-          }
-        }
-      }
-    },
-    "System" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "跟随系统"
-          }
-        }
-      }
-    },
-    "Terms of Service" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "用户协议"
-          }
-        }
-      }
-    },
-    "Version" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "版本"
-          }
-        }
-      }
-    },
-    "Copy Email" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "复制邮箱"
-          }
-        }
-      }
-    },
-    "Mail Unavailable" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "邮件不可用"
-          }
-        }
-      }
-    },
-    "No mail account is configured on this device. You can copy the support address instead." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此设备尚未配置邮件账户，你可以复制支持邮箱。"
           }
         }
       }

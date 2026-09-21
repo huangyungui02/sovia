@@ -63,9 +63,11 @@ struct SoviaTests {
         let tasks = SoviaTask.onboardingTasks(on: Date(timeIntervalSince1970: 1_800_000_000))
         #expect(tasks.map(\.cadence) == [.oneTime, .daily])
         #expect(tasks.map(\.displayTitle) == [
-            String(localized: "Know Yourself"),
+            String(localized: "Start Here"),
             String(localized: "Check-in"),
         ])
+        #expect(tasks[0].displayDescription == String(localized: "Talk about what matters most to you right now."))
+        #expect(tasks[0].sessionPrompt == String(localized: "Begin with the user's onboarding memory about why they came to Sovia. Help them explore the situation, hopes, or tensions behind it and identify what feels most important to understand or change. Follow the most meaningful thread instead of covering every selected purpose. Ask one question at a time."))
         #expect(tasks[1].displayDescription == String(localized: "Reflect on what mattered today."))
     }
 
@@ -343,8 +345,8 @@ struct SoviaTests {
             bundle: bundle
         ))
 
-        #expect(content.title == "My First Day with Sovia")
-        #expect(content.summary == "I came here to understand myself better, find direction in life, and make better decisions.")
+        #expect(content.title == "Why I Came to Sovia")
+        #expect(content.summary == "I came to Sovia to understand myself better, find direction in life, and make better decisions.")
     }
 
     @Test func onboardingInitialMemoryUsesAllSelectedPurposesInChinese() throws {
@@ -358,8 +360,8 @@ struct SoviaTests {
             bundle: bundle
         ))
 
-        #expect(content.title == "来到 Sovia 的第一天")
-        #expect(content.summary == "我来到这里，是想更好地理解自己、找到自己的方向，也希望做出更好的选择。")
+        #expect(content.title == "我为什么来到 Sovia")
+        #expect(content.summary == "我来到 Sovia，是想更好地理解自己、找到自己的方向，也希望做出更好的选择。")
     }
 
     @Test func onboardingInitialMemoryRequiresAPurpose() {
