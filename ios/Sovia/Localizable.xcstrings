@@ -134,6 +134,16 @@
         }
       }
     },
+    "Activity recorded" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已记录"
+          }
+        }
+      }
+    },
     "Add" : {
       "localizations" : {
         "zh-Hans" : {
@@ -452,6 +462,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "继续"
+          }
+        }
+      }
+    },
+    "Conversation" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "对话"
           }
         }
       }
@@ -1113,6 +1133,7 @@
       }
     },
     "Next" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -1404,26 +1425,6 @@
         }
       }
     },
-    "Conversation" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "对话"
-          }
-        }
-      }
-    },
-    "Activity recorded" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已记录"
-          }
-        }
-      }
-    },
     "Reopen" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1460,6 +1461,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "保存到我的档案"
+          }
+        }
+      }
+    },
+    "Saving this conversation…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在保存这次对话……"
           }
         }
       }
@@ -1514,6 +1525,16 @@
         }
       }
     },
+    "Send" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发送"
+          }
+        }
+      }
+    },
     "Server returned %lld." : {
       "localizations" : {
         "zh-Hans" : {
@@ -1535,7 +1556,7 @@
       }
     },
     "session.speaker.me" : {
-      "comment" : "Speaker label above the user's reflection answers",
+      "comment" : "Speaker label above the user's messages",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1627,16 +1648,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "开始聆听"
-          }
-        }
-      }
-    },
-    "Send" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "发送"
           }
         }
       }
@@ -1828,16 +1839,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "把想法付诸行动"
-          }
-        }
-      }
-    },
-    "Saving this conversation…" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在保存这次对话……"
           }
         }
       }
