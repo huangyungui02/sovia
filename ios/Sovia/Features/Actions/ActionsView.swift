@@ -130,7 +130,7 @@ struct ActionsView: View {
                     .listRowBackground(Color.clear)
             }
             ForEach(entries) { entry in
-                listRow(for: entry)
+                listRow(for: entry, at: date)
             }
         }
         .listStyle(.plain)
@@ -200,7 +200,7 @@ struct ActionsView: View {
     }
 
     @ViewBuilder
-    private func listRow(for entry: ActionListEntry) -> some View {
+    private func listRow(for entry: ActionListEntry, at date: Date) -> some View {
         switch entry {
         case .header(let status):
             Text(status.sectionTitle)
@@ -211,7 +211,7 @@ struct ActionsView: View {
                 .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)
         case .row(let row):
-            ActionCard(item: row.item, status: row.status) {
+            ActionCard(item: row.item, status: row.status, relativeTo: date) {
                 selectedAction = row.item
             }
                 .swipeActions(edge: .trailing, allowsFullSwipe: false) {
@@ -266,8 +266,11 @@ private extension ActionStatus {
 }
 
 private struct ActionCard: View {
+    @Environment(\.locale) private var locale
+
     @Bindable var item: ActionItem
     let status: ActionStatus
+    let relativeTo: Date
     let onOpen: () -> Void
 
     var body: some View {
@@ -295,7 +298,7 @@ private struct ActionCard: View {
                             .font(.subheadline.weight(.medium))
                         HStack(spacing: 4) {
                             Image(systemName: "calendar")
-                            Text(displayDate, format: .relative(presentation: .numeric, unitsStyle: .wide))
+                            Text(RelativeDayText.format(displayDate, relativeTo: relativeTo, locale: locale))
                         }
                         .font(.caption)
                         .foregroundStyle(.secondary)

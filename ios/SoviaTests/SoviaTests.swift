@@ -47,6 +47,18 @@ struct SoviaTests {
         #expect(!action.isPending(on: dueDay, asOf: today, calendar: calendar))
     }
 
+    @Test func actionDatesUseCalendarDayRelativeText() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "Asia/Shanghai"))
+        let today = try #require(calendar.date(from: DateComponents(year: 2026, month: 9, day: 21, hour: 9)))
+        let tonight = try #require(calendar.date(from: DateComponents(year: 2026, month: 9, day: 21, hour: 23, minute: 59)))
+        let tomorrow = try #require(calendar.date(from: DateComponents(year: 2026, month: 9, day: 22, hour: 23, minute: 59)))
+        let locale = Locale(identifier: "zh_CN")
+
+        #expect(RelativeDayText.format(tonight, relativeTo: today, locale: locale, calendar: calendar) == "今天")
+        #expect(RelativeDayText.format(tomorrow, relativeTo: today, locale: locale, calendar: calendar) == "明天")
+    }
+
     @Test func onboardingCreatesInitialTasks() {
         let tasks = SoviaTask.onboardingTasks(on: Date(timeIntervalSince1970: 1_800_000_000))
         #expect(tasks.map(\.cadence) == [.oneTime, .daily])

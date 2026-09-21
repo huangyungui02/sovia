@@ -85,7 +85,7 @@ struct HomeActiveActionsCard: View {
                             .font(.system(.body, design: .serif).weight(.medium))
                             .lineLimit(2)
 
-                        Text(relativeDueDate(for: item.dueDate))
+                        Text(RelativeDayText.format(item.dueDate, relativeTo: relativeTo, locale: locale))
                             .font(.caption)
                             .foregroundStyle(.tertiary)
                     }
@@ -107,18 +107,6 @@ struct HomeActiveActionsCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .homeCardSurface(cornerRadius: 20)
         .accessibilityIdentifier("home.actions.active")
-    }
-
-    private func relativeDueDate(for dueDate: Date) -> String {
-        let calendar = Calendar.current
-        let referenceDay = calendar.startOfDay(for: relativeTo)
-        let dueDay = calendar.startOfDay(for: dueDate)
-        let dayOffset = calendar.dateComponents([.day], from: referenceDay, to: dueDay).day ?? 0
-        let formatter = RelativeDateTimeFormatter()
-        formatter.locale = locale
-        formatter.unitsStyle = .full
-        formatter.dateTimeStyle = .named
-        return formatter.localizedString(from: DateComponents(day: dayOffset))
     }
 }
 
