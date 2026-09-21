@@ -1,0 +1,57 @@
+---
+import Layout from '../layouts/Layout.astro';
+import LegalPage from '../components/LegalPage.astro';
+---
+
+<Layout title="Privacy Policy — Sovia" description="How Sovia handles your data and protects your privacy.">
+	<LegalPage title="Privacy Policy" effectiveDate="September 21, 2026">
+		<section>
+			<h2>1. Scope</h2>
+			<p>This Privacy Policy explains how Sovia handles information when you use the Sovia mobile application, website, and related services. “Sovia,” “we,” “us,” and “our” refer to the provider of these services.</p>
+		</section>
+
+		<section>
+			<h2>2. Information stored on your device</h2>
+			<p>Sovia is designed around local storage. Information you create in the app—including reflections, conversation history, memories, profile details, actions, tasks, mentor preferences, and onboarding choices—is stored in the app’s local data container on your device.</p>
+			<p>We do not operate an account system or a cloud database that syncs or archives this content. Your device, operating-system backups, and any services you independently use to back up your device may handle local app data under their own settings and policies.</p>
+		</section>
+
+		<section>
+			<h2>3. Information processed for AI features</h2>
+			<p>When you ask Sovia to generate a response or summary, the app sends the material needed for that request to our Cloudflare-hosted relay. Depending on the feature, this can include your current conversation, mentor preferences, profile context, relevant memories, actions, tasks, and check-in context.</p>
+			<p>The relay validates the request and forwards it to Google Gemini to generate a response. It is stateless: Sovia does not write your submitted content or the generated response to a server-side database, and our application logs do not record request bodies. Content is held only as needed to complete the live request.</p>
+			<p>Google processes prompts, context, and generated responses under the <a href="https://ai.google.dev/gemini-api/terms" rel="noreferrer">Gemini API Additional Terms</a> and <a href="https://policies.google.com/privacy" rel="noreferrer">Google Privacy Policy</a>. Google may retain API content for a limited period for safety, abuse prevention, legal, or operational purposes. Those practices are controlled by Google, not by Sovia.</p>
+		</section>
+
+		<section>
+			<h2>4. Voice input</h2>
+			<p>If you choose voice input, Sovia requests microphone permission and uses Apple’s speech-recognition technology to turn speech into text. Sovia does not upload or retain your raw audio on its servers. The resulting text is treated like text you type and is sent for AI processing only when you submit it.</p>
+		</section>
+
+		<section>
+			<h2>5. Technical information</h2>
+			<p>When the app or website connects to infrastructure providers, they may process ordinary network and operational information such as IP address, request timing, device or browser details, error information, and security signals. Cloudflare processes traffic for our API, and Google processes AI requests. We use this information only to operate, secure, and troubleshoot the service.</p>
+			<p>The Sovia website currently does not use advertising trackers or analytics cookies. We do not sell personal information or use it for targeted advertising.</p>
+		</section>
+
+		<section>
+			<h2>6. Retention and deletion</h2>
+			<p>Your saved Sovia content remains on your device until you delete it in the app or remove the app and its data. Because Sovia does not keep a server-side account or content archive, there is no separate Sovia cloud copy to request. Third-party processors may retain limited information for the periods described in their own terms and policies.</p>
+		</section>
+
+		<section>
+			<h2>7. Security</h2>
+			<p>We use reasonable safeguards, including encrypted network transport and a stateless application architecture. No system is completely secure, so please avoid submitting information you would not want processed by an AI provider.</p>
+		</section>
+
+		<section>
+			<h2>8. Age requirement</h2>
+			<p>Sovia is not directed to anyone under 18, and you must be at least 18 years old to use its AI features.</p>
+		</section>
+
+		<section>
+			<h2>9. Changes and questions</h2>
+			<p>We may update this policy as the product or its data practices change. The effective date above will show when the latest version took effect. For privacy questions, use the support channel listed on Sovia’s App Store page.</p>
+		</section>
+	</LegalPage>
+</Layout>
