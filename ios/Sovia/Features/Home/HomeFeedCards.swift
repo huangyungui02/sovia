@@ -176,15 +176,15 @@ private struct HomeCardSurface: ViewModifier {
     }
 
     private var cardBackground: Color {
-        colorScheme == .dark ? Color(uiColor: .secondarySystemBackground) : .white
+        colorScheme == .dark ? .white.opacity(0.055) : .white
     }
 
     private var cardBorder: Color {
-        colorScheme == .dark ? .white.opacity(0.12) : .black.opacity(0.055)
+        colorScheme == .dark ? .white.opacity(0.07) : .black.opacity(0.055)
     }
 
     private var cardShadow: Color {
-        colorScheme == .dark ? .black.opacity(0.32) : .black.opacity(0.05)
+        colorScheme == .dark ? .clear : .black.opacity(0.05)
     }
 }
 
