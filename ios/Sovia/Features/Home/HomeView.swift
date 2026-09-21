@@ -79,6 +79,7 @@ struct HomeView: View {
 
     private func explorationTasks(on date: Date, today: Date) -> [SoviaTask] {
         tasks
+            .filter(\.hasSupportedCadence)
             .filter { $0.occurs(on: date, today: today) }
             .filter { completionMemory(for: $0, on: date) == nil }
             .sorted { lhs, rhs in
@@ -117,9 +118,6 @@ struct HomeView: View {
         switch cadence {
         case .oneTime: 0
         case .daily: 1
-        case .weekly: 2
-        case .monthly: 3
-        case .yearly: 4
         }
     }
 

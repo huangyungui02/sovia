@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { app } from '../src/index'
 import { splitCoachStream } from '../src/chat/output-parser'
 import { chatInstructions } from '../src/chat/service'
-import { ChatRequestSchema, MentorConfigSchema, SummaryRequestSchema } from '../src/shared/schemas'
+import { ChatRequestSchema, MentorConfigSchema, SummaryRequestSchema, TaskContextSchema } from '../src/shared/schemas'
 import { MemoryKeywordsSchema, SuggestedActionSchema } from '../src/summary/schemas'
 
 const messages = (...contents: string[]) => contents.map((content, index) => ({
@@ -33,6 +33,14 @@ describe('wire contracts', () => {
     expect(() => ChatRequestSchema.parse({ ...payload(messages('Hello')), unused: true })).toThrow()
     expect(() => SummaryRequestSchema.parse(payload(messages('Hello')))).toThrow()
     expect(SummaryRequestSchema.parse(payload(messages('Hello', 'Answer'))).messages).toHaveLength(2)
+  })
+
+  it('accepts only first-version task cadences', () => {
+    const task = { title: 'Check-in', prompt: 'Reflect on today', cadence: 'daily' }
+    expect(TaskContextSchema.parse(task)).toEqual(task)
+    expect(() => TaskContextSchema.parse({ ...task, cadence: 'weekly' })).toThrow()
+    expect(() => TaskContextSchema.parse({ ...task, cadence: 'monthly' })).toThrow()
+    expect(() => TaskContextSchema.parse({ ...task, cadence: 'yearly' })).toThrow()
   })
 
   it('keeps profile, memory, and mentor context in the system prompt', () => {

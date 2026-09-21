@@ -4,17 +4,11 @@ import SwiftData
 enum TaskCadence: String, Codable, CaseIterable {
     case oneTime
     case daily
-    case weekly
-    case monthly
-    case yearly
 }
 
 private enum SoviaTaskTemplate: String {
     case knowYourself
     case checkIn
-    case weeklyReview
-    case monthlyReflection
-    case yearInReview
 }
 
 @Model
@@ -52,13 +46,14 @@ final class SoviaTask {
         TaskCadence(rawValue: cadenceRawValue) ?? .oneTime
     }
 
+    var hasSupportedCadence: Bool {
+        TaskCadence(rawValue: cadenceRawValue) != nil
+    }
+
     var displayTitle: String {
         switch SoviaTaskTemplate(rawValue: templateRawValue ?? "") {
         case .knowYourself: String(localized: "Know Yourself")
         case .checkIn: String(localized: "Check-in")
-        case .weeklyReview: String(localized: "Weekly Review")
-        case .monthlyReflection: String(localized: "Monthly Review")
-        case .yearInReview: String(localized: "Year in Review")
         case nil: title
         }
     }
@@ -69,12 +64,6 @@ final class SoviaTask {
             String(localized: "Help me examine myself in the spirit of Socrates' call to know yourself. Explore who I am, what I value, the assumptions and contradictions shaping me, and what I may want to change. Respond with thoughtful observations and perspectives; ask questions when they help, but do not only ask questions.")
         case .checkIn:
             String(localized: "Help me reflect on today: what happened, how it affected me, and what deserves my attention now. Use my recent actions and memories when relevant. Offer observations, connections, or suggestions when useful instead of relying only on questions.")
-        case .weeklyReview:
-            String(localized: "Help me review the past week. Notice what kept recurring, what changed, and what it may be telling me. Offer observations and perspectives, and ask questions only when they move the reflection forward.")
-        case .monthlyReflection:
-            String(localized: "Help me review the past month. Identify meaningful changes, recurring patterns, tensions, progress, and what may need attention next. Offer observations and perspectives, not just questions.")
-        case .yearInReview:
-            String(localized: "Help me review the past year. Help me understand what shaped me, how I changed, what I want to carry forward, and what I am ready to leave behind. Offer observations and perspectives, not just questions.")
         case nil:
             prompt
         }
@@ -98,12 +87,6 @@ final class SoviaTask {
             return false
         case .daily:
             return true
-        case .weekly:
-            return Self.isLastDay(of: .weekOfYear, containing: day, calendar: calendar)
-        case .monthly:
-            return Self.isLastDay(of: .month, containing: day, calendar: calendar)
-        case .yearly:
-            return Self.isLastDay(of: .year, containing: day, calendar: calendar)
         }
     }
 
@@ -131,42 +114,6 @@ final class SoviaTask {
                 createdAt: date,
                 templateRawValue: SoviaTaskTemplate.checkIn.rawValue
             ),
-            SoviaTask(
-                title: String(localized: "Weekly Review"),
-                prompt: String(localized: "Help me review the past week. Notice what kept recurring, what changed, and what it may be telling me. Offer observations and perspectives, and ask questions only when they move the reflection forward."),
-                cadence: .weekly,
-                startDate: day,
-                createdAt: date,
-                templateRawValue: SoviaTaskTemplate.weeklyReview.rawValue
-            ),
-            SoviaTask(
-                title: String(localized: "Monthly Review"),
-                prompt: String(localized: "Help me review the past month. Identify meaningful changes, recurring patterns, tensions, progress, and what may need attention next. Offer observations and perspectives, not just questions."),
-                cadence: .monthly,
-                startDate: day,
-                createdAt: date,
-                templateRawValue: SoviaTaskTemplate.monthlyReflection.rawValue
-            ),
-            SoviaTask(
-                title: String(localized: "Year in Review"),
-                prompt: String(localized: "Help me review the past year. Help me understand what shaped me, how I changed, what I want to carry forward, and what I am ready to leave behind. Offer observations and perspectives, not just questions."),
-                cadence: .yearly,
-                startDate: day,
-                createdAt: date,
-                templateRawValue: SoviaTaskTemplate.yearInReview.rawValue
-            ),
         ]
-    }
-
-    private static func isLastDay(
-        of component: Calendar.Component,
-        containing day: Date,
-        calendar: Calendar
-    ) -> Bool {
-        guard
-            let interval = calendar.dateInterval(of: component, for: day),
-            let lastDay = calendar.date(byAdding: .day, value: -1, to: interval.end)
-        else { return false }
-        return calendar.isDate(lastDay, inSameDayAs: day)
     }
 }

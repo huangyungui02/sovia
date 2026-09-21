@@ -72,12 +72,6 @@ struct SoviaTaskCard: View {
             String(localized: "Take a little time to explore this part of yourself with Sovia.")
         case .daily:
             String(localized: "What happened today? How are you right now?")
-        case .weekly:
-            String(localized: "What kept showing up this week?")
-        case .monthly:
-            String(localized: "What has been changing for you lately?")
-        case .yearly:
-            String(localized: "Who have you become over the past year?")
         }
     }
 }

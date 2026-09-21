@@ -22,17 +22,11 @@ enum MemoryCategory: String, Codable, CaseIterable {
     case openReflection
     case oneTimeTask
     case checkIn
-    case weeklyReview
-    case monthlyReflection
-    case yearInReview
 
     static func generatedBy(taskCadence: TaskCadence?, isCheckIn: Bool = false) -> MemoryCategory {
         switch taskCadence {
         case .oneTime: .oneTimeTask
         case .daily: .checkIn
-        case .weekly: .weeklyReview
-        case .monthly: .monthlyReflection
-        case .yearly: .yearInReview
         case nil: isCheckIn ? .checkIn : .openReflection
         }
     }

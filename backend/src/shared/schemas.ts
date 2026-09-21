@@ -51,7 +51,7 @@ export const CheckInContextSchema = strictObject({
 export const TaskContextSchema = strictObject({
   title: z.string(),
   prompt: z.string(),
-  cadence: z.enum(['oneTime', 'daily', 'weekly', 'monthly', 'yearly']),
+  cadence: z.enum(['oneTime', 'daily']),
 })
 
 const unique = (values: readonly string[]) => new Set(values).size === values.length
@@ -129,4 +129,3 @@ export const SummaryRequestSchema = strictObject(conversationShape).superRefine(
 export type ChatRequest = z.infer<typeof ChatRequestSchema>
 export type SummaryRequest = z.infer<typeof SummaryRequestSchema>
 export type MentorConfig = z.infer<typeof MentorConfigSchema>
-

@@ -18,7 +18,7 @@ struct AppRootView: View {
         Group {
             if hasCompletedOnboarding {
                 mainTabs
-                    .task { seedSoviaTasksIfNeeded() }
+                    .task { prepareSoviaTasks() }
             } else {
                 OnboardingView {
                     hasCompletedOnboarding = true
@@ -29,9 +29,12 @@ struct AppRootView: View {
         .preferredColorScheme(AppAppearance(rawValue: appearance)?.colorScheme)
     }
 
-    private func seedSoviaTasksIfNeeded() {
-        guard (try? modelContext.fetchCount(FetchDescriptor<SoviaTask>())) == 0 else { return }
-        SoviaTask.onboardingTasks().forEach(modelContext.insert)
+    private func prepareSoviaTasks() {
+        guard let tasks = try? modelContext.fetch(FetchDescriptor<SoviaTask>()) else { return }
+        tasks.filter { !$0.hasSupportedCadence }.forEach(modelContext.delete)
+        if tasks.allSatisfy({ !$0.hasSupportedCadence }) {
+            SoviaTask.onboardingTasks().forEach(modelContext.insert)
+        }
         try? modelContext.save()
     }
 
