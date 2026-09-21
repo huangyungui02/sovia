@@ -77,18 +77,16 @@ struct HomeActiveActionsCard: View {
                 NavigationLink {
                     ActionDetailView(item: item)
                 } label: {
-                    HStack(alignment: .firstTextBaseline, spacing: 16) {
-                        Text(verbatim: "\(index + 1)")
-                            .font(.system(.caption, design: .serif))
-                            .foregroundStyle(.tertiary)
-                            .monospacedDigit()
-                            .frame(width: 18, alignment: .leading)
-
+                    VStack(alignment: .leading, spacing: 6) {
                         Text(item.title)
                             .font(.system(.body, design: .serif).weight(.medium))
                             .lineLimit(2)
-                            .frame(maxWidth: .infinity, alignment: .leading)
+
+                        Text(item.dueDate, format: .relative(presentation: .numeric, unitsStyle: .wide))
+                            .font(.caption)
+                            .foregroundStyle(.tertiary)
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 22)
                     .padding(.vertical, 18)
                     .contentShape(Rectangle())
@@ -98,7 +96,7 @@ struct HomeActiveActionsCard: View {
 
                 if index < items.count - 1 {
                     Divider()
-                        .padding(.leading, 56)
+                        .padding(.leading, 22)
                         .padding(.trailing, 22)
                 }
             }
