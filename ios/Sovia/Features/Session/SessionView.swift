@@ -353,16 +353,12 @@ struct SessionView: View {
     }
 
     fileprivate static func preview(loading: Bool) -> SessionView {
-        var view = SessionView(startingPrompt: "I'm facing a decision")
+        var view = SessionView(startingPrompt: "I keep thinking about quitting my job to pursue illustration, but I'm scared I'm being unrealistic.")
         view._hasStarted = State(initialValue: true)
-        view._lastPrompt = State(initialValue: "I want to make a change, but I'm not sure where to start.")
-        view._response = State(initialValue: loading ? "" : "You don't have to decide everything at once.\n\n**What matters most to you about making this change?**")
-        view._options = State(initialValue: [
-            "Having more freedom in my everyday life",
-            "Doing something that feels meaningful",
-            "Finding room to grow, even if the next step is small",
-        ])
-        view._selectedAnswer = State(initialValue: loading ? nil : "Doing something that feels meaningful")
+        view._lastPrompt = State(initialValue: "I keep thinking about quitting my job to pursue illustration, but I'm scared I'm being unrealistic.")
+        view._response = State(initialValue: loading ? "" : PreviewData.conversationResponse)
+        view._options = State(initialValue: PreviewData.conversationOptions)
+        view._selectedAnswer = State(initialValue: loading ? nil : PreviewData.conversationOptions[0])
         view._phase = State(initialValue: loading ? .loading : .ready)
         return view
     }
@@ -752,37 +748,12 @@ private struct ActionConfirmationView: View {
 }
 
 #if DEBUG
-#Preview("Daily Reflection complete · Profile updates & actions") {
-    let summary = try! JSONDecoder().decode(SessionSummary.self, from: Data(#"""
-    {
-      "memory": {
-        "title": "给自己留出选择的空间",
-        "summary": "今天的对话让我发现，比起把每件事都安排好，我更希望能按自己的节奏作出选择。明天可以先留出一小段不被打扰的时间，再和同事说清楚自己的安排。",
-        "keywords": {
-          "person": ["coworker"],
-          "subject": ["work"],
-          "event": [],
-          "state": [],
-          "pattern": [],
-          "value": ["autonomy"]
-        }
-      },
-      "profile_patch": {
-        "values_to_add": ["能按自己的节奏作出选择，而不是总被外界的安排推着走。"],
-        "desired_changes_to_add": ["更清楚地表达自己的安排，为自己留出一些空间。"]
-      },
-      "actions": [
-        {"title": "留出半小时，想一想接下来最想投入的事情。", "due_in_days": 1},
-        {"title": "和同事沟通这周的安排，说明自己可以承担的范围。", "due_in_days": 3}
-      ]
-    }
-    """#.utf8))
-    ActionConfirmationView(summary: summary, memoryID: UUID(), onComplete: {})
-        .environment(\.locale, Locale(identifier: "zh-Hans"))
+#Preview("App Store 3 · Untangle your thoughts. Find your next step") {
+    ActionConfirmationView(summary: PreviewData.makeSessionSummary(), memoryID: UUID(), onComplete: {})
         .modelContainer(PreviewData.makeModelContainer())
 }
 
-#Preview("Conversation") {
+#Preview("App Store 2 · See the problem clearly before answering") {
     NavigationStack {
         SessionView.preview(loading: false)
     }

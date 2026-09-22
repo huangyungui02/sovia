@@ -253,7 +253,7 @@ private struct ChatMessageView: View {
 }
 
 #if DEBUG
-#Preview("Memory") {
+#Preview("App Store 6 · Your data, completely in your control") {
     NavigationStack {
         MemoryView()
     }
