@@ -196,6 +196,9 @@
 			);
 			mainGroup = 326F93BA305442640064F2DF;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				321363B230628EF200BE4556 /* XCRemoteSwiftPackageReference "purchases-ios-spm" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 326F93C4305442640064F2DF /* Products */;
 			projectDirPath = "";
@@ -597,6 +600,17 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		321363B230628EF200BE4556 /* XCRemoteSwiftPackageReference "purchases-ios-spm" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/RevenueCat/purchases-ios-spm.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 5.90.2;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
 	};
 	rootObject = 326F93BB305442640064F2DF /* Project object */;
 }
