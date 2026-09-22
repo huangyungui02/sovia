@@ -74,8 +74,11 @@ struct MemoryView: View {
         }
         .navigationTitle("Memory")
         .navigationBarTitleDisplayMode(.large)
-        .searchable(text: $query, placement: .toolbar, prompt: "Search your memories")
-        .searchToolbarBehavior(.minimize)
+        .searchable(
+            text: $query,
+            placement: .navigationBarDrawer(displayMode: .always),
+            prompt: "Search your memories"
+        )
         .scrollDismissesKeyboard(.interactively)
     }
 
