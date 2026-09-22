@@ -64,7 +64,7 @@ struct SoviaTests {
         #expect(tasks.map(\.cadence) == [.oneTime, .daily])
         #expect(tasks.map(\.displayTitle) == [
             String(localized: "Start Here"),
-            String(localized: "Check-in"),
+            String(localized: "Daily Reflection"),
         ])
         #expect(tasks[0].displayDescription == String(localized: "Talk about what matters most to you right now."))
         #expect(tasks[0].sessionPrompt == String(localized: "Begin with the user's onboarding memory about why they came to Sovia. Help them explore the situation, hopes, or tensions behind it and identify what feels most important to understand or change. Follow the most meaningful thread instead of covering every selected purpose. Ask one question at a time."))
@@ -86,9 +86,9 @@ struct SoviaTests {
 
     @Test func taskCadenceMapsToItsMemoryCategory() {
         #expect(MemoryCategory.generatedBy(taskCadence: .oneTime) == .oneTimeTask)
-        #expect(MemoryCategory.generatedBy(taskCadence: .daily) == .checkIn)
+        #expect(MemoryCategory.generatedBy(taskCadence: .daily) == .dailyReflection)
         #expect(MemoryCategory.generatedBy(taskCadence: nil) == .openReflection)
-        #expect(MemoryCategory.generatedBy(taskCadence: nil, isCheckIn: true) == .checkIn)
+        #expect(MemoryCategory.generatedBy(taskCadence: nil, isDailyReflection: true) == .dailyReflection)
     }
 
     @Test func removedTaskCadencesAreUnsupported() {

@@ -92,7 +92,7 @@ final class SoviaUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Speak"].exists)
         XCTAssertTrue(app.buttons["Write"].exists)
         assertOneTimeTask(app)
-        reveal("Check-in", in: app)
+        reveal("Daily Reflection", in: app)
         let english = XCTAttachment(screenshot: app.screenshot())
         english.name = "Sovia tasks home — English"
         english.lifetime = .keepAlways
@@ -106,7 +106,7 @@ final class SoviaUITests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.staticTexts["从这里开始"].waitForExistence(timeout: 10))
         assertOneTimeTask(app)
-        reveal("今日回顾", in: app)
+        reveal("每日回顾", in: app)
         let chinese = XCTAttachment(screenshot: app.screenshot())
         chinese.name = "Sovia tasks home — Chinese"
         chinese.lifetime = .keepAlways

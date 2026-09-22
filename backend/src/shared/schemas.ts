@@ -43,7 +43,7 @@ export const MemoryContextSchema = strictObject({
   date: z.string(),
 })
 
-export const CheckInContextSchema = strictObject({
+export const DailyReflectionContextSchema = strictObject({
   previous_completed_at: z.string().nullable().default(null),
   started_at: z.string(),
 })
@@ -88,7 +88,7 @@ const conversationShape = {
   mentor: MentorConfigSchema,
   actions: z.array(ActionContextSchema),
   memories: z.array(MemoryContextSchema).max(5),
-  daily_reflection: CheckInContextSchema.nullable().default(null),
+  daily_reflection: DailyReflectionContextSchema.nullable().default(null),
   task: TaskContextSchema.nullable().default(null),
 } satisfies z.ZodRawShape
 

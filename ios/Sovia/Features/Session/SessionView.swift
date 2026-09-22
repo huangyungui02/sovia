@@ -72,7 +72,7 @@ struct SessionView: View {
                 }
             }
         }
-        .navigationTitle(soviaTask?.displayTitle ?? (performsDailyReflection ? String(localized: "Check-in") : String(localized: "Conversation")))
+        .navigationTitle(soviaTask?.displayTitle ?? (performsDailyReflection ? String(localized: "Daily Reflection") : String(localized: "Conversation")))
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden()
         .toolbar {
@@ -381,7 +381,7 @@ struct SessionView: View {
 
         do {
             if performsDailyReflection && dailySnapshot == nil {
-                if try MemoryEntry.checkIn(on: .now, in: modelContext) != nil {
+                if try MemoryEntry.dailyReflection(on: .now, in: modelContext) != nil {
                     dismiss()
                     return
                 }
@@ -478,7 +478,7 @@ struct SessionView: View {
                 taskContext: soviaTask.map(SessionTaskContext.init)
             )
             let completedAt = Date.now
-            if performsDailyReflection, try MemoryEntry.checkIn(on: completedAt, in: modelContext) != nil {
+            if performsDailyReflection, try MemoryEntry.dailyReflection(on: completedAt, in: modelContext) != nil {
                 dismiss()
                 return
             }
@@ -493,7 +493,7 @@ struct SessionView: View {
                 keywords: summary.memory.keywords,
                 category: .generatedBy(
                     taskCadence: soviaTask?.cadence,
-                    isCheckIn: performsDailyReflection
+                    isDailyReflection: performsDailyReflection
                 ),
                 soviaTaskID: soviaTask?.id
             )
@@ -752,7 +752,7 @@ private struct ActionConfirmationView: View {
 }
 
 #if DEBUG
-#Preview("Check-in complete · Profile updates & actions") {
+#Preview("Daily Reflection complete · Profile updates & actions") {
     let summary = try! JSONDecoder().decode(SessionSummary.self, from: Data(#"""
     {
       "memory": {
@@ -789,7 +789,7 @@ private struct ActionConfirmationView: View {
     .modelContainer(for: [ActionItem.self, MemoryEntry.self, ReflectionProfile.self], inMemory: true)
 }
 
-#Preview("Check-in unavailable · Chinese") {
+#Preview("Daily Reflection unavailable · Chinese") {
     NavigationStack { SessionView.failurePreview() }
         .environment(\.locale, Locale(identifier: "zh-Hans"))
         .modelContainer(for: [ActionItem.self, MemoryEntry.self, ReflectionProfile.self], inMemory: true)

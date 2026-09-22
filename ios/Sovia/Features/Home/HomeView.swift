@@ -92,7 +92,7 @@ struct HomeView: View {
             guard Calendar.current.isDate(memory.date, inSameDayAs: date) else { return false }
             if memory.soviaTaskID == task.id { return true }
             return task.cadence == .daily && memory.soviaTaskID == nil
-                && memory.category == .checkIn
+                && memory.category == .dailyReflection
         }
     }
 
@@ -383,19 +383,19 @@ private struct SessionInputSheet: View {
 }
 
 #if DEBUG
-#Preview("Check-in") {
+#Preview("Daily Reflection") {
     NavigationStack { HomeView() }
         .modelContainer(PreviewData.makeModelContainer())
 }
 
-#Preview("Check-in — completed") {
+#Preview("Daily Reflection — completed") {
     let container = PreviewData.makeModelContainer()
     let completedAt = Date.now
     container.mainContext.insert(MemoryEntry(
         date: completedAt,
         title: "I can make progress without having every answer.",
         summary: "Today's actions reminded me that a small step and an honest conversation can be more useful than waiting for certainty.",
-        category: .checkIn
+        category: .dailyReflection
     ))
     return NavigationStack { HomeView() }
         .modelContainer(container)

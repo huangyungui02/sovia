@@ -28,18 +28,18 @@ enum MemoryCategory: String, Codable, CaseIterable {
     case onboarding
     case openReflection
     case oneTimeTask
-    case checkIn
+    case dailyReflection
 
-    static func generatedBy(taskCadence: TaskCadence?, isCheckIn: Bool = false) -> MemoryCategory {
+    static func generatedBy(taskCadence: TaskCadence?, isDailyReflection: Bool = false) -> MemoryCategory {
         switch taskCadence {
         case .oneTime: .oneTimeTask
-        case .daily: .checkIn
-        case nil: isCheckIn ? .checkIn : .openReflection
+        case .daily: .dailyReflection
+        case nil: isDailyReflection ? .dailyReflection : .openReflection
         }
     }
 
     var isTaskConversation: Bool {
-        self == .oneTimeTask || self == .checkIn
+        self == .oneTimeTask || self == .dailyReflection
     }
 }
 
@@ -79,18 +79,18 @@ final class MemoryEntry {
         MemoryCategory(rawValue: categoryRawValue) ?? .openReflection
     }
 
-    static func latestCheckIn(in context: ModelContext) throws -> MemoryEntry? {
-        var query = FetchDescriptor<MemoryEntry>(predicate: #Predicate { $0.categoryRawValue == "checkIn" },
+    static func latestDailyReflection(in context: ModelContext) throws -> MemoryEntry? {
+        var query = FetchDescriptor<MemoryEntry>(predicate: #Predicate { $0.categoryRawValue == "dailyReflection" },
                                                 sortBy: [SortDescriptor(\MemoryEntry.date, order: .reverse)])
         query.fetchLimit = 1
         return try context.fetch(query).first
     }
 
-    static func checkIn(on date: Date, in context: ModelContext, calendar: Calendar = .current) throws -> MemoryEntry? {
+    static func dailyReflection(on date: Date, in context: ModelContext, calendar: Calendar = .current) throws -> MemoryEntry? {
         let start = calendar.startOfDay(for: date)
         let end = calendar.date(byAdding: .day, value: 1, to: start)!
         var query = FetchDescriptor<MemoryEntry>(predicate: #Predicate {
-            $0.categoryRawValue == "checkIn" && $0.date >= start && $0.date < end
+            $0.categoryRawValue == "dailyReflection" && $0.date >= start && $0.date < end
         }, sortBy: [SortDescriptor(\MemoryEntry.date, order: .reverse)])
         query.fetchLimit = 1
         return try context.fetch(query).first

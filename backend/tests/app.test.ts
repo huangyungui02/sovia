@@ -37,7 +37,7 @@ describe('wire contracts', () => {
   })
 
   it('accepts only first-version task cadences', () => {
-    const task = { title: 'Check-in', prompt: 'Reflect on today', cadence: 'daily' }
+    const task = { title: 'Daily Reflection', prompt: 'Reflect on today', cadence: 'daily' }
     expect(TaskContextSchema.parse(task)).toEqual(task)
     expect(() => TaskContextSchema.parse({ ...task, cadence: 'weekly' })).toThrow()
     expect(() => TaskContextSchema.parse({ ...task, cadence: 'monthly' })).toThrow()
