@@ -105,7 +105,7 @@ struct SoviaTests {
         calendar.timeZone = try #require(TimeZone(identifier: "Asia/Shanghai"))
         let originalDay = try #require(calendar.date(from: DateComponents(year: 2026, month: 9, day: 18)))
         let today = try #require(calendar.date(from: DateComponents(year: 2026, month: 9, day: 20)))
-        let task = SoviaTask(title: "认识你自己", prompt: "开始", cadence: .oneTime, startDate: originalDay)
+        let task = SoviaTask(title: "从这里开始", prompt: "开始", cadence: .oneTime, startDate: originalDay)
 
         #expect(!task.occurs(on: originalDay, today: today, calendar: calendar))
         #expect(task.occurs(on: today, today: today, calendar: calendar))
@@ -117,7 +117,7 @@ struct SoviaTests {
         let firstDay = try #require(calendar.date(from: DateComponents(year: 2026, month: 9, day: 18)))
         let completedDay = try #require(calendar.date(from: DateComponents(year: 2026, month: 9, day: 20, hour: 12)))
         let nextDay = try #require(calendar.date(byAdding: .day, value: 1, to: completedDay))
-        let task = SoviaTask(title: "认识你自己", prompt: "开始", cadence: .oneTime, startDate: firstDay)
+        let task = SoviaTask(title: "从这里开始", prompt: "开始", cadence: .oneTime, startDate: firstDay)
         task.markCompleted(at: completedDay)
 
         #expect(task.occurs(on: completedDay, today: nextDay, calendar: calendar))
@@ -190,7 +190,7 @@ struct SoviaTests {
 
     @Test func sessionRequestUsesGenericTaskContract() throws {
         let task = SoviaTask(
-            title: "Know Yourself",
+            title: "Start Here",
             prompt: "Explore who I am",
             cadence: .oneTime,
             startDate: .now
@@ -209,7 +209,7 @@ struct SoviaTests {
         let taskPayload = try #require(payload["task"] as? [String: Any])
 
         #expect(Set(payload.keys) == ["messages", "mentor", "actions", "memories", "task"])
-        #expect(taskPayload["title"] as? String == "Know Yourself")
+        #expect(taskPayload["title"] as? String == "Start Here")
         #expect(taskPayload["cadence"] as? String == "oneTime")
     }
 

@@ -17,7 +17,7 @@ final class SoviaUITests: XCTestCase {
     func testProfileSectionsEditDirectlyAndShowEveryObservation() throws {
         let app = XCUIApplication()
         app.launchArguments = [
-            "-hasCompletedSelfReflectionOnboarding", "YES",
+            "-hasCompletedOnboarding", "YES",
             "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
         ]
         app.launch()
@@ -83,12 +83,12 @@ final class SoviaUITests: XCTestCase {
     func testSoviaTasksHomeInEnglishAndChinese() throws {
         let app = XCUIApplication()
         app.launchArguments = [
-            "-hasCompletedSelfReflectionOnboarding", "YES",
+            "-hasCompletedOnboarding", "YES",
             "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
         ]
         app.launch()
         XCTAssertTrue(app.tabBars.buttons["Home"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.staticTexts["Know Yourself"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Start Here"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["Speak"].exists)
         XCTAssertTrue(app.buttons["Write"].exists)
         assertOneTimeTask(app)
@@ -100,11 +100,11 @@ final class SoviaUITests: XCTestCase {
 
         app.terminate()
         app.launchArguments = [
-            "-hasCompletedSelfReflectionOnboarding", "YES",
+            "-hasCompletedOnboarding", "YES",
             "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN",
         ]
         app.launch()
-        XCTAssertTrue(app.staticTexts["认识你自己"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["从这里开始"].waitForExistence(timeout: 10))
         assertOneTimeTask(app)
         reveal("今日回顾", in: app)
         let chinese = XCTAttachment(screenshot: app.screenshot())
@@ -117,7 +117,7 @@ final class SoviaUITests: XCTestCase {
     func testMentorSettingsOpenFromHome() throws {
         let app = XCUIApplication()
         app.launchArguments = [
-            "-hasCompletedSelfReflectionOnboarding", "YES",
+            "-hasCompletedOnboarding", "YES",
             "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
         ]
         app.launch()

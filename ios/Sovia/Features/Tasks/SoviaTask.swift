@@ -7,7 +7,7 @@ enum TaskCadence: String, Codable, CaseIterable {
 }
 
 private enum SoviaTaskTemplate: String {
-    case knowYourself
+    case startHere
     case checkIn
 }
 
@@ -55,7 +55,7 @@ final class SoviaTask {
 
     var displayTitle: String {
         switch SoviaTaskTemplate(rawValue: templateRawValue ?? "") {
-        case .knowYourself: String(localized: "Start Here")
+        case .startHere: String(localized: "Start Here")
         case .checkIn: String(localized: "Check-in")
         case nil: title
         }
@@ -63,7 +63,7 @@ final class SoviaTask {
 
     var displayDescription: String {
         switch SoviaTaskTemplate(rawValue: templateRawValue ?? "") {
-        case .knowYourself:
+        case .startHere:
             String(localized: "Talk about what matters most to you right now.")
         case .checkIn:
             String(localized: "Reflect on what mattered today.")
@@ -74,7 +74,7 @@ final class SoviaTask {
 
     var sessionPrompt: String {
         switch SoviaTaskTemplate(rawValue: templateRawValue ?? "") {
-        case .knowYourself:
+        case .startHere:
             String(localized: "Begin with the user's onboarding memory about why they came to Sovia. Help them explore the situation, hopes, or tensions behind it and identify what feels most important to understand or change. Follow the most meaningful thread instead of covering every selected purpose. Ask one question at a time.")
         case .checkIn:
             String(localized: "Help me reflect on today: what happened, how it affected me, and what deserves my attention now. Use my recent actions and memories when relevant. Offer observations, connections, or suggestions when useful instead of relying only on questions.")
@@ -118,7 +118,7 @@ final class SoviaTask {
                 cadence: .oneTime,
                 startDate: day,
                 createdAt: date,
-                templateRawValue: SoviaTaskTemplate.knowYourself.rawValue
+                templateRawValue: SoviaTaskTemplate.startHere.rawValue
             ),
             SoviaTask(
                 title: String(localized: "Check-in"),

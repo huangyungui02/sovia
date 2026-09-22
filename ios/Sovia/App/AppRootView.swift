@@ -10,7 +10,7 @@ enum AppTab: Hashable {
 
 struct AppRootView: View {
     @Environment(\.modelContext) private var modelContext
-    @AppStorage("hasCompletedSelfReflectionOnboarding") private var hasCompletedOnboarding = false
+    @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
     @AppStorage(AppAppearance.storageKey) private var appearance = AppAppearance.system.rawValue
     @State private var selection: AppTab = .home
 
