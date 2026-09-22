@@ -66,14 +66,14 @@ struct DailyReflectionTests {
             ("New memory", previous.addingTimeInterval(1)), ("At start", now),
             ("Future memory", now.addingTimeInterval(1)),
         ] {
-            context.insert(MemoryEntry(date: date, title: title, summary: "Summary", category: date == previous ? .dailyReflection : .openReflection))
+            context.insert(MemoryEntry(date: date, title: title, summary: "Summary", category: date == previous ? .dailyReflection : .chat))
         }
         try context.save()
         let snapshot = try DailyReflectionSnapshot.load(in: context, at: now)
         #expect(snapshot.previousCompletedAt == previous)
         #expect(snapshot.memories.map(\.title) == ["At start", "New memory", "Previous daily memory"])
         for index in 1...6 {
-            context.insert(MemoryEntry(date: previous.addingTimeInterval(Double(index) * 60), title: "Recent \(index)", summary: "Summary", category: .openReflection))
+            context.insert(MemoryEntry(date: previous.addingTimeInterval(Double(index) * 60), title: "Recent \(index)", summary: "Summary", category: .chat))
         }
         try context.save()
         let capped = try DailyReflectionSnapshot.load(in: context, at: now)
@@ -86,7 +86,7 @@ struct DailyReflectionTests {
         let context = container.mainContext
         let now = Date(timeIntervalSince1970: 1_800_000_000)
         for index in 1...7 {
-            context.insert(MemoryEntry(date: now.addingTimeInterval(-Double(index) * 86_400), title: "Memory \(index)", summary: "Summary", category: .openReflection))
+            context.insert(MemoryEntry(date: now.addingTimeInterval(-Double(index) * 86_400), title: "Memory \(index)", summary: "Summary", category: .chat))
         }
         try context.save()
         let snapshot = try DailyReflectionSnapshot.load(in: context, at: now)
@@ -132,7 +132,7 @@ struct DailyReflectionMemoryTests {
         context.insert(MemoryEntry(date: previous, title: "Yesterday", summary: "Summary", category: .dailyReflection))
         let today = MemoryEntry(date: now, title: "Today", summary: "Summary", category: .dailyReflection)
         context.insert(today)
-        context.insert(MemoryEntry(date: now.addingTimeInterval(1), title: "Ordinary chat", summary: "Summary", category: .openReflection))
+        context.insert(MemoryEntry(date: now.addingTimeInterval(1), title: "Ordinary chat", summary: "Summary", category: .chat))
         try context.save()
         #expect(try MemoryEntry.latestDailyReflection(in: context)?.date == now)
         #expect(try MemoryEntry.dailyReflection(on: now, in: context) != nil)
@@ -151,7 +151,7 @@ struct DailyReflectionMemoryTests {
             date: .now,
             title: "A useful insight",
             summary: "A summary",
-            category: .openReflection
+            category: .chat
         )
         let linkedAction = ActionItem(title: "Try the next step", dueDate: .now, memoryID: memory.id)
         let manualAction = ActionItem(title: "Added manually", dueDate: .now)

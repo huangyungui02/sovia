@@ -26,7 +26,7 @@ struct SessionView: View {
     @State private var note = ""
     @State private var phase: Phase = .idle
     @State private var lastPrompt = ""
-    @State private var conversationTurns: [ReflectionTurn] = []
+    @State private var conversationTurns: [ChatTurn] = []
     @State private var hasStarted = false
     @State private var summaryForConfirmation: SessionSummary?
     @State private var savedMemoryID: UUID?
@@ -425,7 +425,7 @@ struct SessionView: View {
             }
             if !response.isEmpty {
                 conversationTurns.append(
-                    ReflectionTurn(userMessage: message, coachResponse: response)
+                    ChatTurn(userMessage: message, coachResponse: response)
                 )
             }
             if shouldSaveAfterResponse {

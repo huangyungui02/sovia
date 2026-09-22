@@ -163,9 +163,9 @@ struct MemoryDetailView: View {
                             VStack(alignment: .leading, spacing: 32) {
                                 if let userMessage = turn.userMessage,
                                    index > 0 || !entry.category.isTaskConversation {
-                                    ReflectionMessageView(content: userMessage, isUser: true)
+                                    ChatMessageView(content: userMessage, isUser: true)
                                 }
-                                ReflectionMessageView(content: turn.coachResponse, isUser: false)
+                                ChatMessageView(content: turn.coachResponse, isUser: false)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                         }
@@ -219,7 +219,7 @@ struct MemoryDetailView: View {
 
 }
 
-private struct ReflectionMessageView: View {
+private struct ChatMessageView: View {
     let content: String
     let isUser: Bool
 

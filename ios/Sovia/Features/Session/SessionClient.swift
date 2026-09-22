@@ -164,7 +164,7 @@ struct SessionConversationMessage: Encodable, Equatable {
     let role: String
     let content: String
 
-    static func conversation(_ turns: [ReflectionTurn], appending message: String? = nil) -> [Self] {
+    static func conversation(_ turns: [ChatTurn], appending message: String? = nil) -> [Self] {
         var result = turns.flatMap { turn in
             var messages: [Self] = []
             if let userMessage = turn.userMessage {

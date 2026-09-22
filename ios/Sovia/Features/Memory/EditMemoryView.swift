@@ -82,7 +82,7 @@ struct EditMemoryView: View {
             date: .now,
             title: "I can ask for support",
             summary: "A conversation with someone I trust could help me see the choice more clearly.",
-            category: .openReflection
+            category: .chat
         )
     )
     .modelContainer(for: MemoryEntry.self, inMemory: true)

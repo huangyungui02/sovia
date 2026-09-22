@@ -1,15 +1,15 @@
 import Foundation
 import SwiftData
 
-struct ReflectionTurn: Codable, Hashable {
+struct ChatTurn: Codable, Hashable {
     let userMessage: String?
     let coachResponse: String
 }
 
-extension Array where Element == ReflectionTurn {
-    func removingInitialUserPrompt() -> [ReflectionTurn] {
+extension Array where Element == ChatTurn {
+    func removingInitialUserPrompt() -> [ChatTurn] {
         guard let first else { return self }
-        return [ReflectionTurn(userMessage: nil, coachResponse: first.coachResponse)] + dropFirst()
+        return [ChatTurn(userMessage: nil, coachResponse: first.coachResponse)] + dropFirst()
     }
 }
 
@@ -26,7 +26,7 @@ nonisolated struct MemoryKeywords: Codable, Equatable {
 
 enum MemoryCategory: String, Codable, CaseIterable {
     case onboarding
-    case openReflection
+    case chat
     case oneTimeTask
     case dailyReflection
 
@@ -34,7 +34,7 @@ enum MemoryCategory: String, Codable, CaseIterable {
         switch taskCadence {
         case .oneTime: .oneTimeTask
         case .daily: .dailyReflection
-        case nil: isDailyReflection ? .dailyReflection : .openReflection
+        case nil: isDailyReflection ? .dailyReflection : .chat
         }
     }
 
@@ -60,7 +60,7 @@ final class MemoryEntry {
         date: Date,
         title: String,
         summary: String,
-        conversation: [ReflectionTurn] = [],
+        conversation: [ChatTurn] = [],
         keywords: MemoryKeywords = .empty,
         category: MemoryCategory,
         soviaTaskID: UUID? = nil
@@ -76,7 +76,7 @@ final class MemoryEntry {
     }
 
     var category: MemoryCategory {
-        MemoryCategory(rawValue: categoryRawValue) ?? .openReflection
+        MemoryCategory(rawValue: categoryRawValue) ?? .chat
     }
 
     static func latestDailyReflection(in context: ModelContext) throws -> MemoryEntry? {
@@ -96,9 +96,9 @@ final class MemoryEntry {
         return try context.fetch(query).first
     }
 
-    var conversation: [ReflectionTurn] {
+    var conversation: [ChatTurn] {
         guard !conversationData.isEmpty else { return [] }
-        return (try? JSONDecoder().decode([ReflectionTurn].self, from: conversationData)) ?? []
+        return (try? JSONDecoder().decode([ChatTurn].self, from: conversationData)) ?? []
     }
 
     var keywords: MemoryKeywords {

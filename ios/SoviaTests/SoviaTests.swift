@@ -87,7 +87,7 @@ struct SoviaTests {
     @Test func taskCadenceMapsToItsMemoryCategory() {
         #expect(MemoryCategory.generatedBy(taskCadence: .oneTime) == .oneTimeTask)
         #expect(MemoryCategory.generatedBy(taskCadence: .daily) == .dailyReflection)
-        #expect(MemoryCategory.generatedBy(taskCadence: nil) == .openReflection)
+        #expect(MemoryCategory.generatedBy(taskCadence: nil) == .chat)
         #expect(MemoryCategory.generatedBy(taskCadence: nil, isDailyReflection: true) == .dailyReflection)
     }
 
@@ -153,7 +153,7 @@ struct SoviaTests {
             title: "A difficult choice",
             summary: "I am still deciding.",
             keywords: keywords,
-            category: .openReflection
+            category: .chat
         ))
         try container.mainContext.save()
 
@@ -215,7 +215,7 @@ struct SoviaTests {
 
     @Test func conversationMessagesPreserveAssistantTextExactly() {
         let turns = [
-            ReflectionTurn(userMessage: "First", coachResponse: "Response with trailing space \n\n")
+            ChatTurn(userMessage: "First", coachResponse: "Response with trailing space \n\n")
         ]
 
         let messages = SessionConversationMessage.conversation(turns, appending: "Second")
@@ -229,15 +229,15 @@ struct SoviaTests {
 
     @Test func taskMemoryRemovesOnlyItsInitialUserPrompt() {
         let turns = [
-            ReflectionTurn(userMessage: "Internal task prompt", coachResponse: "How are you today?"),
-            ReflectionTurn(userMessage: "A little uncertain", coachResponse: "What feels uncertain?"),
+            ChatTurn(userMessage: "Internal task prompt", coachResponse: "How are you today?"),
+            ChatTurn(userMessage: "A little uncertain", coachResponse: "What feels uncertain?"),
         ]
 
         let savedTurns = turns.removingInitialUserPrompt()
 
         #expect(savedTurns == [
-            ReflectionTurn(userMessage: nil, coachResponse: "How are you today?"),
-            ReflectionTurn(userMessage: "A little uncertain", coachResponse: "What feels uncertain?"),
+            ChatTurn(userMessage: nil, coachResponse: "How are you today?"),
+            ChatTurn(userMessage: "A little uncertain", coachResponse: "What feels uncertain?"),
         ])
     }
 
@@ -389,8 +389,8 @@ struct SoviaTests {
 
     @MainActor @Test func memoryContextExcludesSavedConversation() throws {
         let memory = MemoryEntry(date: .now, title: "An insight", summary: "A concise summary",
-                                 conversation: [ReflectionTurn(userMessage: "Private full dialogue", coachResponse: "A question")],
-                                 category: .openReflection)
+                                 conversation: [ChatTurn(userMessage: "Private full dialogue", coachResponse: "A question")],
+                                 category: .chat)
         let data = try JSONEncoder().encode(SessionMemoryContext(memory: memory))
         let context = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
         #expect(Set(context.keys) == ["title", "summary", "date"])
@@ -410,7 +410,7 @@ struct SoviaTests {
                 date: now.addingTimeInterval(-Double(index)),
                 title: "Memory \(index)",
                 summary: "Summary \(index)",
-                category: .openReflection
+                category: .chat
             ))
         }
         try context.save()
