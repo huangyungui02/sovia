@@ -58,7 +58,7 @@ enum PreviewData {
         return [
             ActionItem(title: "Validate if I can earn my first income from indie hacking", dueDate: calendar.date(byAdding: .day, value: 6, to: .now) ?? .now, memoryID: memoryID),
             ActionItem(title: "Reach out to 3 people for honest feedback", dueDate: calendar.date(byAdding: .day, value: 11, to: .now) ?? .now),
-            ActionItem(title: "Spend 1 hour reading about a different perspective", dueDate: calendar.date(byAdding: .day, value: 4, to: .now) ?? .now),
+            ActionItem(title: "Spend 1 hour reading about a different point of view", dueDate: calendar.date(byAdding: .day, value: 4, to: .now) ?? .now),
             ActionItem(
                 title: "Write down what I value most",
                 dueDate: calendar.date(byAdding: .day, value: -4, to: .now) ?? .now,

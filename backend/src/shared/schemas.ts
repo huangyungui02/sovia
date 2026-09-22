@@ -59,7 +59,7 @@ const unique = (values: readonly string[]) => new Set(values).size === values.le
 export const MentorConfigSchema = strictObject({
   styles: z.array(z.enum(['warm', 'calm', 'direct', 'candid', 'playful'])).default(['warm', 'direct', 'candid']),
   approaches: z.array(z.enum(['explore', 'clarify', 'advise', 'challenge'])).default(['explore', 'challenge']),
-  perspectives: z.array(z.enum([
+  lenses: z.array(z.enum([
     'systems_thinking',
     'stoicism',
     'existentialism',
@@ -68,7 +68,7 @@ export const MentorConfigSchema = strictObject({
     'attachment_theory',
   ])).default(['systems_thinking', 'stoicism', 'behavioral_science']),
 }).superRefine((value, context) => {
-  for (const field of ['styles', 'approaches', 'perspectives'] as const) {
+  for (const field of ['styles', 'approaches', 'lenses'] as const) {
     if (!unique(value[field])) {
       context.addIssue({ code: 'custom', path: [field], message: `${field} must not contain duplicates` })
     }

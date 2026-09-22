@@ -119,33 +119,33 @@ struct OnboardingDraft: Codable, Equatable {
     static func mentorRecommendation(for purpose: String) -> MentorConfiguration? {
         let styles: [String]
         let approaches: [String]
-        let perspectives: [String]
+        let lenses: [String]
 
         switch purpose {
         case String(localized: "Understand myself better"):
             styles = ["warm", "candid"]
             approaches = ["explore", "clarify"]
-            perspectives = ["existentialism", "behavioral_science", "attachment_theory"]
+            lenses = ["existentialism", "behavioral_science", "attachment_theory"]
         case String(localized: "Find direction in life"):
             styles = ["calm", "direct"]
             approaches = ["explore", "advise"]
-            perspectives = ["existentialism", "systems_thinking", "stoicism"]
+            lenses = ["existentialism", "systems_thinking", "stoicism"]
         case String(localized: "Make better decisions"):
             styles = ["direct", "candid"]
             approaches = ["advise", "challenge"]
-            perspectives = ["systems_thinking", "stoicism", "behavioral_science"]
+            lenses = ["systems_thinking", "stoicism", "behavioral_science"]
         case String(localized: "Work through something difficult"):
             styles = ["warm", "calm"]
             approaches = ["explore", "clarify"]
-            perspectives = ["acceptance_commitment", "systems_thinking", "stoicism"]
+            lenses = ["acceptance_commitment", "systems_thinking", "stoicism"]
         case String(localized: "Feel more at peace"):
             styles = ["warm", "calm"]
             approaches = ["clarify", "advise"]
-            perspectives = ["acceptance_commitment", "stoicism"]
+            lenses = ["acceptance_commitment", "stoicism"]
         case String(localized: "Turn insight into action"):
             styles = ["direct", "candid"]
             approaches = ["advise", "challenge"]
-            perspectives = ["behavioral_science", "acceptance_commitment", "systems_thinking"]
+            lenses = ["behavioral_science", "acceptance_commitment", "systems_thinking"]
         default:
             return nil
         }
@@ -153,7 +153,7 @@ struct OnboardingDraft: Codable, Equatable {
         return MentorConfiguration(
             styles: styles,
             approaches: approaches,
-            perspectives: perspectives
+            lenses: lenses
         )
     }
 }

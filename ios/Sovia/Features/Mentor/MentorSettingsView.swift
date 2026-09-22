@@ -15,7 +15,6 @@ struct MentorChoiceView: View {
                     optionButton(option)
                 }
             }
-            .animation(.snappy, value: dimension.selections(in: configuration))
         }
     }
 

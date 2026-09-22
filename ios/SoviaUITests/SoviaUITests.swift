@@ -128,7 +128,7 @@ final class SoviaUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Sovia"].waitForExistence(timeout: 3))
         XCTAssertTrue(app.buttons["mentor.style.warm"].exists)
         XCTAssertTrue(app.buttons["mentor.approach.explore"].exists)
-        XCTAssertTrue(app.buttons["mentor.perspective.systems_thinking"].exists)
+        XCTAssertTrue(app.buttons["mentor.lens.systems_thinking"].exists)
 
         app.buttons["mentor.style.warm"].tap()
         app.buttons["Save"].tap()

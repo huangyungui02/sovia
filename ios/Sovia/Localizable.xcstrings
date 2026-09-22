@@ -1254,7 +1254,7 @@
         }
       }
     },
-    "Offer perspectives, recommendations, and concrete next steps." : {
+    "Offer viewpoints, recommendations, and concrete next steps." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -2050,12 +2050,12 @@
         }
       }
     },
-    "What perspectives should Sovia think with?" : {
+    "Which thinking lenses should Sovia use?" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你希望 Sovia 运用哪些视角思考？"
+            "value" : "你希望 Sovia 偏好哪些思考视角？"
           }
         }
       }

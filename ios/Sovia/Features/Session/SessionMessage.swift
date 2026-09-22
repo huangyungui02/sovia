@@ -70,12 +70,12 @@ struct SessionProfileContext: Encodable {
 struct SessionMentorContext: Encodable, Equatable {
     let styles: [String]
     let approaches: [String]
-    let perspectives: [String]
+    let lenses: [String]
 
     init(configuration: MentorConfiguration) {
         styles = configuration.styles
         approaches = configuration.approaches
-        perspectives = configuration.perspectives
+        lenses = configuration.lenses
     }
 }
 

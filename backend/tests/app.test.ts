@@ -46,7 +46,7 @@ describe('wire contracts', () => {
 
   it('keeps profile, memory, and mentor context in the system prompt', () => {
     const request = ChatRequestSchema.parse(payload(messages('Help me decide'), {
-      mentor: { styles: ['playful'], approaches: ['advise'], perspectives: ['existentialism'] },
+      mentor: { styles: ['playful'], approaches: ['advise'], lenses: ['existentialism'] },
       profile: { about_me: 'I build things', goals: ['Meaningful work'] },
       actions: [{ title: 'Decide', status: 'active', due_date: '2026-09-30' }],
       memories: [{ title: 'A past insight', summary: 'Freedom matters', date: '2026-09-17' }],
@@ -55,7 +55,7 @@ describe('wire contracts', () => {
     for (const phrase of ['plain text', 'does not need to end with a question', 'specific, practical next step', 'gently humorous', 'Existentialism', 'I build things', 'Meaningful work', 'Decide', 'Freedom matters']) {
       expect(prompt).toContain(phrase)
     }
-    for (const heading of ['# User-selected mentor preferences', '## Communication styles', '## Approaches', '## Thinking perspectives', '# User Context', '## User Profile', '## User Actions', '## User Memory']) {
+    for (const heading of ['# User-selected mentor preferences', '## Communication styles', '## Approaches', '## Thinking lenses', '# User Context', '## User Profile', '## User Actions', '## User Memory']) {
       expect(prompt).toContain(heading)
     }
     expect(prompt).not.toContain('Personal profile field meanings')

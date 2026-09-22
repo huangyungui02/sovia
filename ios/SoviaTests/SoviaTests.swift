@@ -168,8 +168,8 @@ struct SoviaTests {
         let payload = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
         #expect(payload["styles"] as? [String] == ["warm", "direct", "candid"])
         #expect(payload["approaches"] as? [String] == ["explore", "challenge"])
-        #expect(payload["perspectives"] as? [String] == ["systems_thinking", "stoicism", "behavioral_science"])
-        #expect(Set(payload.keys) == ["styles", "approaches", "perspectives"])
+        #expect(payload["lenses"] as? [String] == ["systems_thinking", "stoicism", "behavioral_science"])
+        #expect(Set(payload.keys) == ["styles", "approaches", "lenses"])
     }
 
     @Test func sessionRequestIncludesCompleteContext() throws {
@@ -250,20 +250,20 @@ struct SoviaTests {
         container.mainContext.insert(preferences)
         preferences.apply(MentorConfiguration(
             styles: ["calm"], approaches: ["clarify"],
-            perspectives: ["acceptance_commitment", "attachment_theory"]
+            lenses: ["acceptance_commitment", "attachment_theory"]
         ))
         try container.mainContext.save()
         let saved = try #require(container.mainContext.fetch(FetchDescriptor<MentorPreferences>()).first)
         #expect(saved.configuration.styles == ["calm"])
         #expect(saved.configuration.approaches == ["clarify"])
-        #expect(saved.configuration.perspectives == ["acceptance_commitment", "attachment_theory"])
+        #expect(saved.configuration.lenses == ["acceptance_commitment", "attachment_theory"])
     }
 
     @Test func mentorOptionsStayInSelectionOrderAtTheTop() {
         let configuration = MentorConfiguration(
             styles: [],
             approaches: ["challenge", "explore"],
-            perspectives: []
+            lenses: []
         )
 
         let orderedIDs = MentorDimension.approach
@@ -273,8 +273,8 @@ struct SoviaTests {
         #expect(orderedIDs == ["challenge", "explore", "clarify", "advise"])
     }
 
-    @Test func attachmentTheoryIsAvailableAsAPerspective() throws {
-        let option = try #require(MentorDimension.perspective.options.first { $0.id == "attachment_theory" })
+    @Test func attachmentTheoryIsAvailableAsALens() throws {
+        let option = try #require(MentorDimension.lens.options.first { $0.id == "attachment_theory" })
         #expect(option.title == String(localized: "Attachment Theory"))
     }
 
@@ -309,13 +309,13 @@ struct SoviaTests {
             (String(localized: "Turn insight into action"), ["direct", "candid"], ["advise", "challenge"], ["behavioral_science", "acceptance_commitment", "systems_thinking"]),
         ]
 
-        for (purpose, styles, approaches, perspectives) in expectations {
+        for (purpose, styles, approaches, lenses) in expectations {
             var draft = OnboardingDraft()
             draft.toggleSelection(purpose)
             draft.applyRecommendedMentorConfiguration()
             #expect(draft.mentor.styles == styles)
             #expect(draft.mentor.approaches == approaches)
-            #expect(draft.mentor.perspectives == perspectives)
+            #expect(draft.mentor.lenses == lenses)
         }
     }
 
@@ -333,7 +333,7 @@ struct SoviaTests {
 
         #expect(draft.mentor.styles == ["playful"])
         #expect(draft.mentor.approaches == ["explore", "advise"])
-        #expect(draft.mentor.perspectives == ["existentialism", "systems_thinking", "stoicism"])
+        #expect(draft.mentor.lenses == ["existentialism", "systems_thinking", "stoicism"])
 
         let restored = try JSONDecoder().decode(OnboardingDraft.self, from: JSONEncoder().encode(draft))
         #expect(restored.customizedMentorDimensions == [MentorDimension.style.rawValue])

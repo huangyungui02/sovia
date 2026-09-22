@@ -4,12 +4,12 @@ import SwiftData
 struct MentorConfiguration: Codable, Equatable, Sendable {
     var styles: [String]
     var approaches: [String]
-    var perspectives: [String]
+    var lenses: [String]
 
     static let defaultConfiguration = MentorConfiguration(
         styles: ["warm", "direct", "candid"],
         approaches: ["explore", "challenge"],
-        perspectives: ["systems_thinking", "stoicism", "behavioral_science"]
+        lenses: ["systems_thinking", "stoicism", "behavioral_science"]
     )
 }
 
@@ -17,33 +17,33 @@ struct MentorConfiguration: Codable, Equatable, Sendable {
 final class MentorPreferences {
     var styles: [String] = []
     var approaches: [String] = []
-    var perspectives: [String] = []
+    var lenses: [String] = []
 
     init(configuration: MentorConfiguration = .defaultConfiguration) {
         styles = configuration.styles
         approaches = configuration.approaches
-        perspectives = configuration.perspectives
+        lenses = configuration.lenses
     }
 
     var configuration: MentorConfiguration {
         MentorConfiguration(
             styles: styles,
             approaches: approaches,
-            perspectives: perspectives
+            lenses: lenses
         )
     }
 
     func apply(_ configuration: MentorConfiguration) {
         styles = configuration.styles
         approaches = configuration.approaches
-        perspectives = configuration.perspectives
+        lenses = configuration.lenses
     }
 }
 
 enum MentorDimension: String, CaseIterable, Identifiable {
     case style
     case approach
-    case perspective
+    case lens
 
     var id: Self { self }
 
@@ -51,7 +51,7 @@ enum MentorDimension: String, CaseIterable, Identifiable {
         switch self {
         case .style: String(localized: "How should Sovia feel?")
         case .approach: String(localized: "How should Sovia help you?")
-        case .perspective: String(localized: "What perspectives should Sovia think with?")
+        case .lens: String(localized: "Which thinking lenses should Sovia use?")
         }
     }
 
@@ -69,10 +69,10 @@ enum MentorDimension: String, CaseIterable, Identifiable {
             [
                 MentorOption(id: "explore", title: String(localized: "Explore"), detail: String(localized: "Ask thoughtful questions that help you discover your own answers.")),
                 MentorOption(id: "clarify", title: String(localized: "Clarify"), detail: String(localized: "Help you untangle your thoughts and see things more clearly.")),
-                MentorOption(id: "advise", title: String(localized: "Advise"), detail: String(localized: "Offer perspectives, recommendations, and concrete next steps.")),
+                MentorOption(id: "advise", title: String(localized: "Advise"), detail: String(localized: "Offer viewpoints, recommendations, and concrete next steps.")),
                 MentorOption(id: "challenge", title: String(localized: "Challenge"), detail: String(localized: "Question your assumptions and point out what you may be missing.")),
             ]
-        case .perspective:
+        case .lens:
             [
                 MentorOption(id: "systems_thinking", title: String(localized: "Systems Thinking"), detail: String(localized: "See patterns, connections, root causes, and the bigger picture.")),
                 MentorOption(id: "stoicism", title: String(localized: "Stoicism"), detail: String(localized: "Focus on what you can control, accept what you can't, and choose how to respond.")),
@@ -88,7 +88,7 @@ enum MentorDimension: String, CaseIterable, Identifiable {
         switch self {
         case .style: configuration.styles
         case .approach: configuration.approaches
-        case .perspective: configuration.perspectives
+        case .lens: configuration.lenses
         }
     }
 
@@ -105,7 +105,7 @@ enum MentorDimension: String, CaseIterable, Identifiable {
         switch self {
         case .style: configuration.styles = selections
         case .approach: configuration.approaches = selections
-        case .perspective: configuration.perspectives = selections
+        case .lens: configuration.lenses = selections
         }
     }
 }
