@@ -152,14 +152,10 @@ struct MemoryDetailView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
-                Divider()
+                if !conversation.isEmpty {
+                    Divider()
 
-                VStack(alignment: .leading, spacing: 32) {
-                    if conversation.isEmpty {
-                        Text("No conversation details were saved.")
-                            .font(.body)
-                            .foregroundStyle(.secondary)
-                    } else {
+                    VStack(alignment: .leading, spacing: 32) {
                         ForEach(Array(conversation.enumerated()), id: \.offset) { index, turn in
                             VStack(alignment: .leading, spacing: 32) {
                                 if let userMessage = turn.userMessage,

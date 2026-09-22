@@ -1171,16 +1171,6 @@
         }
       }
     },
-    "No conversation details were saved." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "没有保存对话详情。"
-          }
-        }
-      }
-    },
     "No mail account is configured on this device. You can copy the support address instead." : {
       "localizations" : {
         "zh-Hans" : {
