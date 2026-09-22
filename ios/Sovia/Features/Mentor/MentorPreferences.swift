@@ -51,7 +51,7 @@ enum MentorDimension: String, CaseIterable, Identifiable {
         switch self {
         case .style: String(localized: "How should Sovia feel?")
         case .approach: String(localized: "How should Sovia help you?")
-        case .lens: String(localized: "Which thinking lenses should Sovia use?")
+        case .lens: String(localized: "Which thinking lenses should Sovia use? (Optional)")
         }
     }
 
