@@ -748,12 +748,12 @@ private struct ActionConfirmationView: View {
 }
 
 #if DEBUG
-#Preview("App Store 3 · Untangle your thoughts. Find your next step") {
+#Preview("App Store 3 · Clear your mind. Find your next step.") {
     ActionConfirmationView(summary: PreviewData.makeSessionSummary(), memoryID: UUID(), onComplete: {})
         .modelContainer(PreviewData.makeModelContainer())
 }
 
-#Preview("App Store 2 · See the problem clearly before answering") {
+#Preview("App Store 2 · No rushed answers. See things more clearly.") {
     NavigationStack {
         SessionView.preview(loading: false)
     }

@@ -265,7 +265,7 @@ private struct ProfileSectionEditorView: View {
 }
 
 #if DEBUG
-#Preview("App Store 5 · It knows you—and helps you know yourself") {
+#Preview("App Store 5 · Understand yourself better over time.") {
     NavigationStack { ProfileView() }.modelContainer(PreviewData.makeModelContainer())
 }
 #Preview("Me with partial profile") {

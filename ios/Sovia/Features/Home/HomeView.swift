@@ -383,7 +383,7 @@ private struct SessionInputSheet: View {
 }
 
 #if DEBUG
-#Preview("App Store 1 · One step a day, back to what matters") {
+#Preview("App Store 1 · One step a day, find your way forward.") {
     NavigationStack { HomeView() }
         .modelContainer(PreviewData.makeModelContainer())
 }

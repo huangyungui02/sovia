@@ -113,7 +113,7 @@ struct MentorSettingsView: View {
 }
 
 #if DEBUG
-#Preview("App Store 7 · Multiple perspectives, tailored by you") {
+#Preview("App Store 7 · Multiple perspectives, tailored by you.") {
     MentorSettingsView()
         .modelContainer(PreviewData.makeModelContainer())
 }

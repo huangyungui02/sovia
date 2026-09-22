@@ -587,7 +587,7 @@ private struct AbandonActionView: View {
 }
 
 #if DEBUG
-#Preview("App Store 4 · Don't just find clarity—put it into action") {
+#Preview("App Store 4 · Turn clarity into action.") {
     NavigationStack {
         ActionsView()
     }
