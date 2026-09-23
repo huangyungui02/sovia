@@ -4,6 +4,26 @@
     ", " : {
 
     },
+    "%lld actions" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 个行动"
+          }
+        }
+      }
+    },
+    "%lld memories" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 条记忆"
+          }
+        }
+      }
+    },
     "Abandon" : {
       "localizations" : {
         "zh-Hans" : {
@@ -200,6 +220,27 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "添加一项"
+          }
+        }
+      }
+    },
+    "Added %1$lld, updated %2$lld, and ignored %3$lld records." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新增 %1$lld 条、更新 %2$lld 条、忽略 %3$lld 条记录。"
+          }
+        }
+      }
+    },
+    "Added %lld, updated %lld, and ignored %lld records." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Added %1$lld, updated %2$lld, and ignored %3$lld records."
           }
         }
       }
@@ -536,6 +577,26 @@
         }
       }
     },
+    "Couldn't Export Data" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法导出数据"
+          }
+        }
+      }
+    },
+    "Couldn't Import Data" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法导入数据"
+          }
+        }
+      }
+    },
     "Couldn't save action" : {
       "localizations" : {
         "zh-Hans" : {
@@ -632,6 +693,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "深色"
+          }
+        }
+      }
+    },
+    "Data" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "数据"
           }
         }
       }
@@ -766,6 +837,16 @@
         }
       }
     },
+    "Existing data contains duplicate records and couldn't be updated safely." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "现有数据包含重复记录，无法安全更新。"
+          }
+        }
+      }
+    },
     "Explore" : {
       "localizations" : {
         "zh-Hans" : {
@@ -782,6 +863,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "探索什么对你真正重要，更有意识地做出选择。"
+          }
+        }
+      }
+    },
+    "Export Data" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导出数据"
           }
         }
       }
@@ -928,6 +1019,46 @@
     },
     "I came to Sovia to %@." : {
 
+    },
+    "Import" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入"
+          }
+        }
+      }
+    },
+    "Import Complete" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入完成"
+          }
+        }
+      }
+    },
+    "Import Data" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入数据"
+          }
+        }
+      }
+    },
+    "Import Data?" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入数据？"
+          }
+        }
+      }
     },
     "Important wishes or values that pull you in different directions." : {
       "localizations" : {
@@ -1398,6 +1529,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "隐私政策"
+          }
+        }
+      }
+    },
+    "profile" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "个人档案"
           }
         }
       }
@@ -1899,6 +2040,56 @@
         }
       }
     },
+    "This data file contains duplicate records." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这个数据文件包含重复记录。"
+          }
+        }
+      }
+    },
+    "This data file is too large to import." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这个数据文件过大，无法导入。"
+          }
+        }
+      }
+    },
+    "This isn't a valid Sovia data file." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这不是有效的 Sovia 数据文件。"
+          }
+        }
+      }
+    },
+    "This Sovia data file uses unsupported version %lld." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这个 Sovia 数据文件使用了不支持的版本 %lld。"
+          }
+        }
+      }
+    },
+    "This will add new records and overwrite matching records: %@. Existing unmatched data will remain." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这会新增记录并覆盖相同记录：%@。现有的不匹配数据将会保留。"
+          }
+        }
+      }
+    },
     "Title" : {
       "localizations" : {
         "zh-Hans" : {
@@ -2029,16 +2220,6 @@
         }
       }
     },
-    "Which thinking lenses should Sovia use? (Optional)" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你希望 Sovia 偏好哪些思考视角？（可选）"
-          }
-        }
-      }
-    },
     "What will you do?" : {
       "localizations" : {
         "zh-Hans" : {
@@ -2065,6 +2246,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此刻，你在想什么？"
+          }
+        }
+      }
+    },
+    "Which thinking lenses should Sovia use? (Optional)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你希望 Sovia 偏好哪些思考视角？（可选）"
           }
         }
       }

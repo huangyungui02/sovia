@@ -10,6 +10,7 @@ enum ActionStatus: String, CaseIterable {
 
 @Model
 final class ActionItem {
+    var id: UUID = UUID()
     var title: String
     var dueDate: Date
     var isComplete: Bool
@@ -21,6 +22,7 @@ final class ActionItem {
     var memoryID: UUID?
 
     init(
+        id: UUID = UUID(),
         title: String,
         dueDate: Date,
         isComplete: Bool = false,
@@ -31,6 +33,7 @@ final class ActionItem {
         createdAt: Date = .now,
         memoryID: UUID? = nil
     ) {
+        self.id = id
         let trimmedReason = cancellationReason.trimmingCharacters(in: .whitespacesAndNewlines)
         let hasValidCancellation = isAbandoned && !trimmedReason.isEmpty
         let isValidCompletion = isComplete && !hasValidCancellation

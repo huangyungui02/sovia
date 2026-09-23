@@ -1,6 +1,8 @@
 import SwiftUI
+import SwiftData
 import MessageUI
 import UIKit
+import UniformTypeIdentifiers
 
 enum AppAppearance: String, CaseIterable, Identifiable {
     static let storageKey = "appAppearance"
@@ -29,9 +31,13 @@ enum AppAppearance: String, CaseIterable, Identifiable {
 }
 
 struct SettingsView: View {
+    @Environment(\.modelContext) private var modelContext
     @AppStorage(AppAppearance.storageKey) private var appearance = AppAppearance.system.rawValue
     @State private var presentedSheet: SettingsSheet?
-    @State private var showsMailUnavailable = false
+    @State private var presentedAlert: SettingsAlert?
+    @State private var exportDocument = SoviaJSONDocument()
+    @State private var showsExporter = false
+    @State private var showsImporter = false
 
     var body: some View {
         Form {
@@ -44,6 +50,20 @@ struct SettingsView: View {
                     Label("Color Scheme", systemImage: "circle.lefthalf.filled")
                 }
                 .pickerStyle(.navigationLink)
+            }
+
+            Section("Data") {
+                Button {
+                    exportData()
+                } label: {
+                    Label("Export Data", systemImage: "square.and.arrow.up")
+                }
+
+                Button {
+                    showsImporter = true
+                } label: {
+                    Label("Import Data", systemImage: "square.and.arrow.down")
+                }
             }
 
             Section("Legal") {
@@ -60,7 +80,7 @@ struct SettingsView: View {
                     if MFMailComposeViewController.canSendMail() {
                         presentedSheet = .feedback
                     } else {
-                        showsMailUnavailable = true
+                        presentedAlert = .mailUnavailable
                     }
                 }
             }
@@ -89,12 +109,110 @@ struct SettingsView: View {
                     .ignoresSafeArea()
             }
         }
-        .alert("Mail Unavailable", isPresented: $showsMailUnavailable) {
-            Button("Copy Email") { UIPasteboard.general.string = AppLinks.supportEmail }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("No mail account is configured on this device. You can copy the support address instead.")
+        .fileExporter(
+            isPresented: $showsExporter,
+            document: exportDocument,
+            contentType: .json,
+            defaultFilename: exportFilename
+        ) { result in
+            if case .failure(let error) = result {
+                presentedAlert = .message(
+                    title: String(localized: "Couldn't Export Data"),
+                    message: error.localizedDescription
+                )
+            }
         }
+        .fileImporter(
+            isPresented: $showsImporter,
+            allowedContentTypes: [.json],
+            allowsMultipleSelection: false
+        ) { result in
+            prepareImport(result)
+        }
+        .alert(item: $presentedAlert) { alert in
+            switch alert {
+            case .mailUnavailable:
+                Alert(
+                    title: Text("Mail Unavailable"),
+                    message: Text("No mail account is configured on this device. You can copy the support address instead."),
+                    primaryButton: .default(Text("Copy Email")) {
+                        UIPasteboard.general.string = AppLinks.supportEmail
+                    },
+                    secondaryButton: .cancel()
+                )
+            case .confirmImport(let pending):
+                Alert(
+                    title: Text("Import Data?"),
+                    message: Text(importConfirmationMessage(pending.preview)),
+                    primaryButton: .default(Text("Import")) {
+                        importData(pending.data)
+                    },
+                    secondaryButton: .cancel()
+                )
+            case .message(let title, let message):
+                Alert(title: Text(title), message: Text(message), dismissButton: .default(Text("OK")))
+            }
+        }
+    }
+
+    private var exportFilename: String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd"
+        return "Sovia Backup \(formatter.string(from: .now))"
+    }
+
+    private func exportData() {
+        do {
+            exportDocument = SoviaJSONDocument(data: try SoviaDataTransfer.exportData(from: modelContext))
+            showsExporter = true
+        } catch {
+            presentedAlert = .message(
+                title: String(localized: "Couldn't Export Data"),
+                message: error.localizedDescription
+            )
+        }
+    }
+
+    private func prepareImport(_ result: Result<[URL], Error>) {
+        do {
+            let urls = try result.get()
+            guard let url = urls.first else { throw CocoaError(.fileNoSuchFile) }
+            let canAccess = url.startAccessingSecurityScopedResource()
+            defer { if canAccess { url.stopAccessingSecurityScopedResource() } }
+            let data = try Data(contentsOf: url, options: .mappedIfSafe)
+            let preview = try SoviaDataTransfer.preview(data: data)
+            presentedAlert = .confirmImport(PendingDataImport(data: data, preview: preview))
+        } catch {
+            presentedAlert = .message(
+                title: String(localized: "Couldn't Import Data"),
+                message: error.localizedDescription
+            )
+        }
+    }
+
+    private func importData(_ data: Data) {
+        do {
+            let report = try SoviaDataTransfer.importData(data, into: modelContext)
+            let message = String(localized: "Added \(report.added), updated \(report.updated), and ignored \(report.ignored) records.")
+            presentedAlert = .message(title: String(localized: "Import Complete"), message: message)
+        } catch {
+            presentedAlert = .message(
+                title: String(localized: "Couldn't Import Data"),
+                message: error.localizedDescription
+            )
+        }
+    }
+
+    private func importConfirmationMessage(_ preview: DataImportPreview) -> String {
+        var parts = [
+            String(localized: "\(preview.memories) memories"),
+            String(localized: "\(preview.actions) actions"),
+        ]
+        if preview.hasProfile {
+            parts.append(String(localized: "profile"))
+        }
+        return String(localized: "This will add new records and overwrite matching records: \(parts.joined(separator: ", ")). Existing unmatched data will remain.")
     }
 
     private func destinationButton(
@@ -129,6 +247,20 @@ private enum SettingsSheet: Identifiable {
     }
 }
 
+private enum SettingsAlert: Identifiable {
+    case mailUnavailable
+    case confirmImport(PendingDataImport)
+    case message(title: String, message: String)
+
+    var id: String {
+        switch self {
+        case .mailUnavailable: "mail-unavailable"
+        case .confirmImport(let pending): "confirm-import-\(pending.id)"
+        case .message(let title, _): "message-\(title)"
+        }
+    }
+}
+
 private enum AppLinks {
     static let terms = URL(string: "https://sovia.echoversa.com/terms")!
     static let privacy = URL(string: "https://sovia.echoversa.com/privacy")!
@@ -146,5 +278,6 @@ private enum AppVersion {
 #if DEBUG
 #Preview {
     NavigationStack { SettingsView() }
+        .modelContainer(PreviewData.makeModelContainer())
 }
 #endif
