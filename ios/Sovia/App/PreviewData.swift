@@ -184,15 +184,7 @@ enum PreviewData {
         {
           "memory": {
             "title": "Don't ask one decision to answer two different questions",
-            "summary": "You know this job is draining you. You don't yet know whether illustration should become your full-time work. Both can be true. Test the second question seriously before making the first one irreversible.",
-            "keywords": {
-              "person": [],
-              "subject": ["career change", "illustration"],
-              "event": [],
-              "state": ["drained", "uncertain"],
-              "pattern": ["fantasizing about quitting"],
-              "value": ["creative expression", "security"]
-            }
+            "summary": "You know this job is draining you. You don't yet know whether illustration should become your full-time work. Both can be true. Test the second question seriously before making the first one irreversible."
           },
           "profile_patch": {
             "current_focus_to_add": ["Test illustration as real work before deciding whether to quit"],

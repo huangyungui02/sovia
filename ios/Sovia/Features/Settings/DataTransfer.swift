@@ -252,7 +252,6 @@ private struct MemoryRecord: Codable {
     let title: String
     let summary: String
     let conversation: [ChatTurn]
-    let keywords: MemoryKeywords
     let category: MemoryCategory
 
     init(memory: MemoryEntry) {
@@ -261,7 +260,6 @@ private struct MemoryRecord: Codable {
         title = memory.title
         summary = memory.summary
         conversation = memory.conversation
-        keywords = memory.keywords
         category = memory.category
     }
 
@@ -272,7 +270,6 @@ private struct MemoryRecord: Codable {
             title: title,
             summary: summary,
             conversation: conversation,
-            keywords: keywords,
             category: category
         )
     }
@@ -282,7 +279,6 @@ private struct MemoryRecord: Codable {
         memory.title = title
         memory.summary = summary
         memory.conversationData = try JSONEncoder().encode(conversation)
-        memory.keywordsData = try JSONEncoder().encode(keywords)
         memory.categoryRawValue = category.rawValue
     }
 }

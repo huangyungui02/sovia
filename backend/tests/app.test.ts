@@ -4,7 +4,7 @@ import { splitCoachStream } from '../src/chat/output-parser'
 import { chatInstructions } from '../src/chat/service'
 import { ChatRequestSchema, MentorConfigSchema, SummaryRequestSchema, TaskContextSchema } from '../src/shared/schemas'
 import { summaryInstructions } from '../src/summary/service'
-import { MemoryKeywordsSchema, NextTaskSchema, SuggestedActionSchema } from '../src/summary/schemas'
+import { MemoryDraftSchema, NextTaskSchema, SuggestedActionSchema } from '../src/summary/schemas'
 
 const messages = (...contents: string[]) => contents.map((content, index) => ({
   role: index % 2 === 0 ? 'user' as const : 'assistant' as const,
@@ -77,15 +77,16 @@ describe('wire contracts', () => {
       profile: { about_me: 'I build things' },
     }))
     const prompt = summaryInstructions(request)
-    for (const heading of ['# Task', '# Memory', '# Keywords', '# Actions', '# Profile Patch', '# Next Task', '# Personal Profile', '## Field Meanings', '## When to Update the Profile', '## Generating profile_patch', '# User Context', '## User Profile']) {
+    for (const heading of ['# Task', '# Memory', '# Actions', '# Profile Patch', '# Next Task', '# Personal Profile', '## Field Meanings', '## When to Update the Profile', '## Generating profile_patch', '# User Context', '## User Profile']) {
       expect(prompt).toContain(heading)
     }
+    expect(prompt).not.toContain('# Keywords')
     expect(prompt.match(/# Personal Profile/g)).toHaveLength(1)
   })
 
   it('normalizes and limits summary values', () => {
-    expect(MemoryKeywordsSchema.parse({ state: ['  self-doubt ', 'SELF-DOUBT', ' '] }).state).toEqual(['self-doubt'])
-    expect(() => MemoryKeywordsSchema.parse({ subject: Array.from({ length: 6 }, (_, index) => `subject-${index}`) })).toThrow()
+    expect(MemoryDraftSchema.parse({ title: 'A choice', summary: 'I am still deciding.' })).toEqual({ title: 'A choice', summary: 'I am still deciding.' })
+    expect(() => MemoryDraftSchema.parse({ title: 'A choice', summary: 'I am still deciding.', keywords: {} })).toThrow()
     expect(() => SuggestedActionSchema.parse({ title: 'Take the next step' })).toThrow()
   })
 

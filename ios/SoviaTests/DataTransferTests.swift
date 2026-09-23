@@ -22,7 +22,6 @@ struct DataTransferTests {
             title: "A useful insight",
             summary: "Included",
             conversation: [ChatTurn(userMessage: "Hello", coachResponse: "Hi")],
-            keywords: MemoryKeywords(subject: ["work"]),
             category: .chat
         )
         context.insert(memory)
@@ -38,6 +37,7 @@ struct DataTransferTests {
         #expect(payload["version"] as? Int == 1)
         #expect(memories.count == 1)
         #expect(memories[0]["title"] as? String == "A useful insight")
+        #expect(memories[0]["keywords"] == nil)
         #expect(payload["tasks"] == nil)
         #expect(memories[0]["sovia_task_id"] == nil)
         #expect(payload["mentor_preferences"] == nil)
@@ -141,8 +141,8 @@ struct DataTransferTests {
           "exported_at": "2027-01-15T08:00:00Z",
           "profile": null,
           "memories": [
-            {"id":"\(id)","date":"2027-01-15T08:00:00Z","title":"One","summary":"S","conversation":[],"keywords":{"person":[],"subject":[],"event":[],"state":[],"pattern":[],"value":[]},"category":"chat"},
-            {"id":"\(id)","date":"2027-01-15T08:00:00Z","title":"Two","summary":"S","conversation":[],"keywords":{"person":[],"subject":[],"event":[],"state":[],"pattern":[],"value":[]},"category":"chat"}
+            {"id":"\(id)","date":"2027-01-15T08:00:00Z","title":"One","summary":"S","conversation":[],"category":"chat"},
+            {"id":"\(id)","date":"2027-01-15T08:00:00Z","title":"Two","summary":"S","conversation":[],"category":"chat"}
           ],
           "actions": [],
           "tasks": [

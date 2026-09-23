@@ -486,7 +486,6 @@ struct SessionView: View {
                 title: summary.memory.title,
                 summary: summary.memory.summary,
                 conversation: memoryConversation,
-                keywords: summary.memory.keywords,
                 category: .generatedBy(
                     taskCadence: soviaTask?.cadence,
                     isDailyReflection: performsDailyReflection

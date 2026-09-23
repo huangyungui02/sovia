@@ -27,19 +27,6 @@ Create a memory entry from this conversation, which the user has chosen to end. 
 - It is fine for the entry to end in uncertainty, tension, or without a conclusion. Preserve uncertainty that was already present, such as "maybe" or "I haven't decided yet." Do not invent feelings, motives, or decisions. Do not force a positive turn, a lesson about personal growth, or a next step.
 - Avoid stock phrasing such as "This conversation helped me discover," "Rather than ..., I want ...," or "I realized the importance of ..." unless it genuinely reflects what the user said. If there is little to capture, write less; do not repeat yourself or add material just to make the entry longer.
 
-# Keywords
-
-- memory.keywords is hidden metadata used only for retrieval. Include only keywords that would help find this memory later and are supported by something the user said in this conversation. Exclude ideas introduced by the mentor but never confirmed by the user, as well as information found only in the saved profile or earlier memories. Keywords are optional, and any of the six categories may be empty. Return an empty array for a category with no reliable keywords.
-- Write keywords as concise, reusable English terms. Lowercase concepts, but preserve the original spelling and capitalization of people's names. Each keyword should name one entity or concept, not a sentence, judgment, compound situation, or complete thought. Do not guess just to fill a category.
-- Use the six keyword categories as follows:
-  - person: an important person or relationship, such as mother or Sarah, not conflict with mother
-  - subject: a topic or domain, such as career, startup, or identity, not career uncertainty
-  - event: an event or transition that actually happened, such as breakup or dropout; a thought such as thinking about quitting is not an event
-  - state: an emotional or mental state, such as anxiety, loneliness, self-doubt, or confusion, not feeling lost in life
-  - pattern: a well-supported psychological or behavioral pattern, such as sunk cost, perfectionism, avoidance, or comparison, not afraid of wasting effort
-  - value: a well-supported underlying value, such as autonomy, security, belonging, or achievement, not wanting others' approval
-- Within each category, avoid duplicates and near-synonyms. Include no more than five keywords per category. Be especially conservative with pattern and value: leave them empty unless the conversation provides enough evidence for a recurring mechanism or a deeply held value.
-
 # Actions
 
 - Add an item to actions only when the user has expressed an intention to do it or a concrete next step has clearly emerged from the conversation. Do not invent tasks. actions may be empty.

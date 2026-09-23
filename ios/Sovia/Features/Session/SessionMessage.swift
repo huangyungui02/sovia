@@ -287,7 +287,6 @@ struct ProfilePatch: Decodable {
 struct MemoryDraft: Decodable {
     let title: String
     let summary: String
-    let keywords: MemoryKeywords
 }
 
 struct SuggestedAction: Codable, Identifiable, Hashable {
