@@ -33,8 +33,7 @@ struct SoviaTests {
         let sameTitle = SoviaTask(
             title: "Start Here",
             prompt: "A custom prompt",
-            cadence: .oneTime,
-            startDate: .now
+            cadence: .oneTime
         )
 
         #expect(builtIn.isStartHere)
@@ -104,8 +103,7 @@ struct SoviaTests {
             title: "重新理解这段关系",
             userDescription: "看看这段关系中反复出现的感受。",
             prompt: "帮助用户探索这段关系，一次只问一个问题。",
-            cadence: .oneTime,
-            startDate: .now
+            cadence: .oneTime
         )
 
         #expect(task.displayDescription == task.userDescription)
@@ -120,7 +118,7 @@ struct SoviaTests {
     }
 
     @Test func removedTaskCadencesAreUnsupported() {
-        let task = SoviaTask(title: "Legacy", prompt: "Reflect", cadence: .daily, startDate: .now)
+        let task = SoviaTask(title: "Legacy", prompt: "Reflect", cadence: .daily)
 
         for cadence in ["weekly", "monthly", "yearly"] {
             task.cadenceRawValue = cadence
@@ -128,28 +126,38 @@ struct SoviaTests {
         }
     }
 
-    @Test func unfinishedOneTimeTaskRollsForwardToToday() throws {
+    @Test func unfinishedOneTimeTaskAppearsOnlyTodayEvenIfCreatedLater() throws {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = try #require(TimeZone(identifier: "Asia/Shanghai"))
-        let originalDay = try #require(calendar.date(from: DateComponents(year: 2026, month: 9, day: 18)))
         let today = try #require(calendar.date(from: DateComponents(year: 2026, month: 9, day: 20)))
-        let task = SoviaTask(title: "从这里开始", prompt: "开始", cadence: .oneTime, startDate: originalDay)
+        let tomorrow = try #require(calendar.date(byAdding: .day, value: 1, to: today))
+        let task = SoviaTask(title: "从这里开始", prompt: "开始", cadence: .oneTime, createdAt: tomorrow)
 
-        #expect(!task.occurs(on: originalDay, today: today, calendar: calendar))
         #expect(task.occurs(on: today, today: today, calendar: calendar))
+        #expect(!task.occurs(on: tomorrow, today: today, calendar: calendar))
     }
 
-    @Test func completedOneTimeTaskStaysOnItsCompletionDay() throws {
+    @Test func completedOneTimeTaskNoLongerAppears() throws {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = try #require(TimeZone(identifier: "Asia/Shanghai"))
-        let firstDay = try #require(calendar.date(from: DateComponents(year: 2026, month: 9, day: 18)))
         let completedDay = try #require(calendar.date(from: DateComponents(year: 2026, month: 9, day: 20, hour: 12)))
         let nextDay = try #require(calendar.date(byAdding: .day, value: 1, to: completedDay))
-        let task = SoviaTask(title: "从这里开始", prompt: "开始", cadence: .oneTime, startDate: firstDay)
+        let task = SoviaTask(title: "从这里开始", prompt: "开始", cadence: .oneTime)
         task.markCompleted(at: completedDay)
 
-        #expect(task.occurs(on: completedDay, today: nextDay, calendar: calendar))
+        #expect(!task.occurs(on: completedDay, today: completedDay, calendar: calendar))
         #expect(!task.occurs(on: nextDay, today: nextDay, calendar: calendar))
+    }
+
+    @Test func dailyTaskBeginsOnItsCreationDay() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "Asia/Shanghai"))
+        let firstDay = try #require(calendar.date(from: DateComponents(year: 2026, month: 9, day: 20, hour: 12)))
+        let previousDay = try #require(calendar.date(byAdding: .day, value: -1, to: firstDay))
+        let task = SoviaTask(title: "每日反思", prompt: "回顾今天", cadence: .daily, createdAt: firstDay)
+
+        #expect(!task.occurs(on: previousDay, today: firstDay, calendar: calendar))
+        #expect(task.occurs(on: firstDay, today: firstDay, calendar: calendar))
     }
 
     @Test func sessionSummaryDecodesWithOnlyMemoryContent() throws {
@@ -190,8 +198,7 @@ struct SoviaTests {
         let task = SoviaTask(
             title: "Start Here",
             prompt: "Explore who I am",
-            cadence: .oneTime,
-            startDate: .now
+            cadence: .oneTime
         )
         let request = SessionMessageRequest(
             messages: [.init(role: "user", content: "Start")],

@@ -543,14 +543,12 @@ struct SessionView: View {
             if let soviaTask {
                 soviaTask.markCompleted(at: completedAt)
                 if soviaTask.cadence == .oneTime, let next = summary.nextTask {
-                    let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: completedAt) ?? completedAt
                     modelContext.insert(
                         SoviaTask(
                             title: next.title,
                             userDescription: next.description,
                             prompt: next.prompt,
                             cadence: .oneTime,
-                            startDate: tomorrow,
                             createdAt: completedAt
                         )
                     )

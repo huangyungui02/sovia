@@ -18,7 +18,6 @@ final class SoviaTask {
     var userDescription: String?
     var prompt: String
     var cadenceRawValue: String
-    var startDate: Date
     var createdAt: Date
     var completedAt: Date?
     var templateRawValue: String?
@@ -29,7 +28,6 @@ final class SoviaTask {
         userDescription: String? = nil,
         prompt: String,
         cadence: TaskCadence,
-        startDate: Date,
         createdAt: Date = .now,
         completedAt: Date? = nil,
         templateRawValue: String? = nil
@@ -39,7 +37,6 @@ final class SoviaTask {
         self.userDescription = userDescription
         self.prompt = prompt
         cadenceRawValue = cadence.rawValue
-        self.startDate = Calendar.current.startOfDay(for: startDate)
         self.createdAt = createdAt
         self.completedAt = completedAt
         self.templateRawValue = templateRawValue
@@ -89,17 +86,12 @@ final class SoviaTask {
 
     func occurs(on date: Date, today: Date = .now, calendar: Calendar = .current) -> Bool {
         let day = calendar.startOfDay(for: date)
-        let firstDay = calendar.startOfDay(for: startDate)
 
         if cadence == .oneTime {
-            if let completedAt {
-                return calendar.isDate(completedAt, inSameDayAs: day)
-            }
-            let effectiveDay = max(firstDay, calendar.startOfDay(for: today))
-            return calendar.isDate(day, inSameDayAs: effectiveDay)
+            return completedAt == nil && calendar.isDate(day, inSameDayAs: today)
         }
 
-        guard day >= firstDay else { return false }
+        guard day >= calendar.startOfDay(for: createdAt) else { return false }
         switch cadence {
         case .oneTime:
             return false
@@ -114,13 +106,11 @@ final class SoviaTask {
     }
 
     static func onboardingTasks(on date: Date = .now) -> [SoviaTask] {
-        let day = Calendar.current.startOfDay(for: date)
         return [
             SoviaTask(
                 title: String(localized: "Start Here"),
                 prompt: String(localized: "Begin with the user's onboarding memory about why they came to Sovia. Help them explore the situation, hopes, or tensions behind it and identify what feels most important to understand or change. Follow the most meaningful thread instead of covering every selected purpose. Ask one question at a time."),
                 cadence: .oneTime,
-                startDate: day,
                 createdAt: date,
                 templateRawValue: SoviaTaskTemplate.startHere.rawValue
             ),
@@ -128,7 +118,6 @@ final class SoviaTask {
                 title: String(localized: "Daily Reflection"),
                 prompt: String(localized: "Help me reflect on today: what happened, how it affected me, and what deserves my attention now. Use my recent actions and memories when relevant. Offer observations, connections, or suggestions when useful instead of relying only on questions."),
                 cadence: .daily,
-                startDate: day,
                 createdAt: date,
                 templateRawValue: SoviaTaskTemplate.dailyReflection.rawValue
             ),

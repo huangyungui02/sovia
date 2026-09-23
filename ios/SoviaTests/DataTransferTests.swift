@@ -74,8 +74,7 @@ struct DataTransferTests {
             id: sourceTaskID,
             title: "Updated task",
             prompt: "Reflect",
-            cadence: .oneTime,
-            startDate: now
+            cadence: .oneTime
         ))
         try source.mainContext.save()
         let data = try SoviaDataTransfer.exportData(from: source.mainContext, now: now)
@@ -102,8 +101,7 @@ struct DataTransferTests {
             id: localTaskID,
             title: "Old task",
             prompt: "Old prompt",
-            cadence: .oneTime,
-            startDate: now
+            cadence: .oneTime
         ))
         try destination.mainContext.save()
 

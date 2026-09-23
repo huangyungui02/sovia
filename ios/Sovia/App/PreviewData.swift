@@ -73,7 +73,6 @@ enum PreviewData {
 
     private static func makeTasks() -> [SoviaTask] {
         let now = Date.now
-        let day = Calendar.current.startOfDay(for: now)
         let dailyReflection = SoviaTask.onboardingTasks(on: now)[1]
 
         return [
@@ -82,7 +81,6 @@ enum PreviewData {
                 userDescription: "Explore whether illustration is a path you want—or an escape from work that's draining you.",
                 prompt: "Help me separate what I'm moving toward from what I'm trying to escape. Explore whether I want the realities of working as an illustrator, what my current job is costing me, and what I need to learn before deciding whether to leave.",
                 cadence: .oneTime,
-                startDate: day,
                 createdAt: now.addingTimeInterval(-1)
             ),
             dailyReflection,
