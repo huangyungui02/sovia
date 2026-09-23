@@ -28,6 +28,7 @@ struct HomeFeedSection<Content: View>: View {
 struct SoviaTaskCard: View {
     let task: SoviaTask
     let canStart: Bool
+    let showsFreeStart: Bool
     let onStart: () -> Void
 
     var body: some View {
@@ -47,7 +48,11 @@ struct SoviaTaskCard: View {
             if canStart {
                 Button(action: onStart) {
                     HStack(spacing: 7) {
-                        Text("Start")
+                        if showsFreeStart {
+                            Text("Start for Free")
+                        } else {
+                            Text("Start")
+                        }
                         Image(systemName: "arrow.right")
                     }
                     .font(.subheadline.weight(.medium))
@@ -55,7 +60,9 @@ struct SoviaTaskCard: View {
                 }
                 .buttonStyle(.glass)
                 .buttonBorderShape(.capsule)
-                .accessibilityLabel(String(localized: "Begin this task"))
+                .accessibilityLabel(showsFreeStart
+                    ? String(localized: "Begin this task for free")
+                    : String(localized: "Begin this task"))
                 .accessibilityIdentifier("home.task.start.\(task.cadenceRawValue)")
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 .padding(.top, 24)
@@ -191,3 +198,27 @@ private extension View {
         modifier(HomeCardSurface(cornerRadius: cornerRadius))
     }
 }
+
+#if DEBUG
+#Preview("Start Here · free start") {
+    SoviaTaskCard(
+        task: SoviaTask.onboardingTasks()[0],
+        canStart: true,
+        showsFreeStart: true,
+        onStart: {}
+    )
+    .padding()
+    .environment(\.locale, Locale(identifier: "zh-Hans"))
+}
+
+#Preview("Start Here · free start used") {
+    SoviaTaskCard(
+        task: SoviaTask.onboardingTasks()[0],
+        canStart: true,
+        showsFreeStart: false,
+        onStart: {}
+    )
+    .padding()
+    .environment(\.locale, Locale(identifier: "zh-Hans"))
+}
+#endif

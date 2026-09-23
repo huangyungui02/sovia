@@ -155,7 +155,8 @@ struct HomeView: View {
                     ForEach(exploration, id: \.id) { task in
                         SoviaTaskCard(
                             task: task,
-                            canStart: calendar.isDate(selectedDay, inSameDayAs: today)
+                            canStart: calendar.isDate(selectedDay, inSameDayAs: today),
+                            showsFreeStart: task.isStartHere && !subscriptionAccess.starterIsCompleted
                         ) {
                             request(.task(task.id), isStartHere: task.isStartHere)
                         }

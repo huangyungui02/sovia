@@ -423,6 +423,16 @@
         }
       }
     },
+    "Begin this task for free" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "免费开始这个任务"
+          }
+        }
+      }
+    },
     "Begin today's reflection" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -2328,6 +2338,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "从这里开始"
+          }
+        }
+      }
+    },
+    "Start for Free" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "免费开始"
           }
         }
       }
