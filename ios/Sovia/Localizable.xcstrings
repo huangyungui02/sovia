@@ -331,6 +331,7 @@
       }
     },
     "Annual" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -341,6 +342,7 @@
       }
     },
     "Annual Trial" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -546,6 +548,7 @@
       }
     },
     "Checking…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -789,6 +792,7 @@
       }
     },
     "Couldn't verify" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -814,6 +818,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "当前关注"
+          }
+        }
+      }
+    },
+    "Current Plan" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当前方案"
           }
         }
       }
@@ -1008,12 +1022,43 @@
         }
       }
     },
+    "Expiration Date" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "到期日期"
+          }
+        }
+      }
+    },
+    "Expires %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将于 %@ 到期"
+          }
+        }
+      }
+    },
     "Explore" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "探索"
+          }
+        }
+      }
+    },
+    "Explore Premium" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "了解高级版"
           }
         }
       }
@@ -1089,6 +1134,7 @@
       }
     },
     "Free" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -1404,6 +1450,7 @@
       }
     },
     "Manage Subscription" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -1454,6 +1501,7 @@
       }
     },
     "Monthly" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -1737,6 +1785,7 @@
       }
     },
     "Plan" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -1768,6 +1817,17 @@
       }
     },
     "Premium" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高级版"
+          }
+        }
+      }
+    },
+    "Premium Plan" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -1901,7 +1961,29 @@
         }
       }
     },
+    "Renewal Date" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "续订日期"
+          }
+        }
+      }
+    },
+    "Renews %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将于 %@ 续订"
+          }
+        }
+      }
+    },
     "Renews or expires" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -2302,6 +2384,7 @@
       }
     },
     "Subscribe" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -2493,6 +2576,16 @@
         }
       }
     },
+    "Think more clearly through personalized reflection and guidance." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通过个性化的反思和引导，帮你更清晰地思考"
+          }
+        }
+      }
+    },
     "Thinking with you" : {
       "localizations" : {
         "zh-Hans" : {
@@ -2573,6 +2666,16 @@
         }
       }
     },
+    "Try 3 Days for Free" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "免费试用 3 天"
+          }
+        }
+      }
+    },
     "Try a different keyword." : {
       "localizations" : {
         "zh-Hans" : {
@@ -2647,6 +2750,16 @@
         }
       }
     },
+    "Unlock all of Sovia" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解锁 Sovia 完整功能"
+          }
+        }
+      }
+    },
     "Update personal profile" : {
       "localizations" : {
         "zh-Hans" : {
@@ -2668,6 +2781,7 @@
       }
     },
     "View Plans" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {

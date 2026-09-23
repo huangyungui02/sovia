@@ -34,7 +34,6 @@ enum AppAppearance: String, CaseIterable, Identifiable {
 struct SettingsView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(SubscriptionAccess.self) private var subscriptionAccess
-    @Environment(\.openURL) private var openURL
     @AppStorage(AppAppearance.storageKey) private var appearance = AppAppearance.system.rawValue
     @State private var presentedSheet: SettingsSheet?
     @State private var presentedAlert: SettingsAlert?
@@ -45,7 +44,7 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
-            subscriptionSection
+            subscriptionCard
 
             Section("Appearance") {
                 Picker(selection: $appearance) {
@@ -89,6 +88,20 @@ struct SettingsView: View {
                         presentedAlert = .mailUnavailable
                     }
                 }
+
+                Button {
+                    Task { await restore() }
+                } label: {
+                    HStack {
+                        Label("Restore Purchases", systemImage: "arrow.clockwise")
+                        if isRestoring {
+                            Spacer()
+                            ProgressView()
+                        }
+                    }
+                }
+                .disabled(isRestoring)
+                .accessibilityIdentifier("settings.subscription.restore")
             }
 
             Section("About") {
@@ -161,54 +174,76 @@ struct SettingsView: View {
         }
     }
 
-    private var subscriptionSection: some View {
-        Section("Subscription") {
-            LabeledContent {
-                Text(subscriptionStatus)
-                    .foregroundStyle(.secondary)
-            } label: {
-                Label("Plan", systemImage: "sparkles")
-            }
+    @ViewBuilder
+    private var subscriptionCard: some View {
+        if subscriptionAccess.hasPremium {
+            Section("Subscription") {
+                premiumRow
 
-            if let expirationDate = activeEntitlement?.expirationDate {
-                LabeledContent("Renews or expires") {
-                    Text(expirationDate, format: .dateTime.year().month().day())
-                        .foregroundStyle(.secondary)
+                if let entitlement = activeEntitlement,
+                   let expirationDate = entitlement.expirationDate {
+                    LabeledContent {
+                        Text(expirationDate, format: .dateTime.year().month().day())
+                            .foregroundStyle(.secondary)
+                    } label: {
+                        Label(
+                            entitlement.willRenew ? "Renewal Date" : "Expiration Date",
+                            systemImage: "clock"
+                        )
+                    }
+                    .accessibilityIdentifier("settings.subscription.date")
                 }
             }
+        } else {
+            upgradeCard
+                .listRowInsets(.init())
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+        }
+    }
 
-            Button(subscriptionAccess.hasPremium ? "View Plans" : "Subscribe") {
-                subscriptionAccess.presentPaywall()
+    private var upgradeCard: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Unlock all of Sovia")
+                    .font(.title2.weight(.semibold))
+
+                Text("Think more clearly through personalized reflection and guidance.")
+                    .font(.subheadline)
+                    .lineSpacing(3)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 3)
             }
-            .accessibilityIdentifier("settings.subscription.plans")
 
             Button {
-                Task { await restore() }
+                subscriptionAccess.presentPaywall()
             } label: {
-                HStack {
-                    Text("Restore Purchases")
-                    if isRestoring {
-                        Spacer()
-                        ProgressView()
-                    }
-                }
+                Text(upgradeButtonTitle)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Color(uiColor: .systemBackground))
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 48)
+                    .background(.primary, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             }
-            .disabled(isRestoring)
-            .accessibilityIdentifier("settings.subscription.restore")
-
-            if subscriptionAccess.hasPremium, let url = subscriptionAccess.customerInfo?.managementURL {
-                Button("Manage Subscription") {
-                    openURL(url)
-                }
-                .accessibilityIdentifier("settings.subscription.manage")
-            }
-
-            if subscriptionAccess.premiumState == .failed {
-                Button("Try Again") {
-                    Task { await subscriptionAccess.refresh() }
-                }
-            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("settings.subscription.plans")
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(22)
+        .background(
+            Color(uiColor: .secondarySystemGroupedBackground),
+            in: RoundedRectangle(cornerRadius: 24, style: .continuous)
+        )
+    }
+
+    private var premiumRow: some View {
+        LabeledContent {
+            Text("Premium")
+                .foregroundStyle(.secondary)
+        } label: {
+            Label("Current Plan", systemImage: "sparkles")
+        }
+        .accessibilityIdentifier("settings.subscription.currentPlan")
     }
 
     private var exportFilename: String {
@@ -271,27 +306,12 @@ struct SettingsView: View {
         return String(localized: "This will add new records and overwrite matching records: \(parts.joined(separator: ", ")). Existing unmatched data will remain.")
     }
 
-    private var activeEntitlement: RevenueCat.EntitlementInfo? {
-        subscriptionAccess.customerInfo?.entitlements.active[SubscriptionAccess.entitlementIdentifier]
+    private var upgradeButtonTitle: LocalizedStringKey {
+        subscriptionAccess.isEligibleForTrial ? "Try 3 Days for Free" : "Explore Premium"
     }
 
-    private var subscriptionStatus: String {
-        switch subscriptionAccess.premiumState {
-        case .loading:
-            return String(localized: "Checking…")
-        case .failed:
-            return String(localized: "Couldn't verify")
-        case .unavailable, .inactive:
-            return String(localized: "Free")
-        case .active:
-            guard let entitlement = activeEntitlement else { return String(localized: "Premium") }
-            if entitlement.periodType == .trial {
-                return String(localized: "Annual Trial")
-            }
-            return entitlement.productIdentifier == RevenueCatConfiguration.annualProductIdentifier
-                ? String(localized: "Annual")
-                : String(localized: "Monthly")
-        }
+    private var activeEntitlement: EntitlementInfo? {
+        subscriptionAccess.customerInfo?.entitlements.active[SubscriptionAccess.entitlementIdentifier]
     }
 
     private func restore() async {
@@ -379,9 +399,15 @@ private enum AppVersion {
 }
 
 #if DEBUG
-#Preview {
+#Preview("Free") {
     NavigationStack { SettingsView() }
         .modelContainer(PreviewData.makeModelContainer())
         .environment(SubscriptionAccess.preview)
+}
+
+#Preview("Subscribed") {
+    NavigationStack { SettingsView() }
+        .modelContainer(PreviewData.makeModelContainer())
+        .environment(SubscriptionAccess.premiumPreview)
 }
 #endif

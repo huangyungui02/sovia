@@ -46,6 +46,7 @@ final class SubscriptionAccess {
     private(set) var premiumState: PremiumState = .loading
     private(set) var starterIsCompleted = false
     private(set) var customerInfo: CustomerInfo?
+    private(set) var isEligibleForTrial = false
     private(set) var errorMessage: String?
     private(set) var isPaywallPresented = false
 
@@ -116,6 +117,7 @@ final class SubscriptionAccess {
 
         do {
             apply(try await Purchases.shared.customerInfo())
+            await refreshTrialEligibility()
             errorMessage = nil
         } catch is CancellationError {
             return
@@ -130,13 +132,34 @@ final class SubscriptionAccess {
         await refresh()
         for await info in Purchases.shared.customerInfoStream {
             apply(info)
+            await refreshTrialEligibility()
         }
     }
 
     func apply(_ info: CustomerInfo) {
         customerInfo = info
         premiumState = info.entitlements.active[Self.entitlementIdentifier] == nil ? .inactive : .active
+        if hasPremium {
+            isEligibleForTrial = false
+        }
         errorMessage = nil
+    }
+
+    private func refreshTrialEligibility() async {
+        guard !hasPremium else { return }
+        let productID = RevenueCatConfiguration.annualProductIdentifier
+        let products = await Purchases.shared.products([productID])
+        guard let trial = products.first?.introductoryDiscount,
+              trial.paymentMode == .freeTrial,
+              trial.subscriptionPeriod.unit == .day,
+              trial.subscriptionPeriod.value == 3 else {
+            isEligibleForTrial = false
+            return
+        }
+        let eligibility = await Purchases.shared.checkTrialOrIntroDiscountEligibility(
+            productIdentifiers: [productID]
+        )
+        isEligibleForTrial = eligibility[productID]?.status == .eligible
     }
 
     func restorePurchases() async -> RestoreResult {
@@ -177,6 +200,33 @@ extension SubscriptionAccess {
             starterStore: InMemoryStarterAccessStore(),
             isRevenueCatConfigured: false
         )
+    }
+
+    static var premiumPreview: SubscriptionAccess {
+        let access = preview
+        let entitlementID = Self.entitlementIdentifier
+        let renewalDate = Calendar(identifier: .gregorian).date(
+            from: DateComponents(year: 2027, month: 9, day: 23)
+        )!
+        let purchaseDate = renewalDate.addingTimeInterval(-365 * 24 * 60 * 60)
+        let entitlement = EntitlementInfo(
+            identifier: entitlementID,
+            isActive: true,
+            willRenew: true,
+            periodType: .normal,
+            expirationDate: renewalDate,
+            store: .appStore,
+            productIdentifier: RevenueCatConfiguration.annualProductIdentifier,
+            isSandbox: true,
+            ownershipType: .purchased
+        )
+        access.apply(CustomerInfo(
+            entitlements: EntitlementInfos(entitlements: [entitlementID: entitlement]),
+            requestDate: purchaseDate,
+            firstSeen: purchaseDate,
+            originalAppUserId: "preview"
+        ))
+        return access
     }
 }
 #endif
