@@ -4,7 +4,7 @@ import LegalPage from '../components/LegalPage.astro';
 ---
 
 <Layout title="Privacy Policy — Sovia" description="How Sovia handles your data and protects your privacy.">
-	<LegalPage title="Privacy Policy" effectiveDate="September 21, 2026">
+	<LegalPage title="Privacy Policy" effectiveDate="September 23, 2026">
 		<section>
 			<h2>1. Scope</h2>
 			<p>This Privacy Policy explains how Sovia handles information when you use the Sovia mobile application, website, and related services. “Sovia,” “we,” “us,” and “our” refer to the provider of these services.</p>
@@ -13,7 +13,7 @@ import LegalPage from '../components/LegalPage.astro';
 		<section>
 			<h2>2. Information stored on your device</h2>
 			<p>Sovia is designed around local storage. Information you create in the app—including reflections, conversation history, memories, profile details, actions, tasks, mentor preferences, and onboarding choices—is stored in the app’s local data container on your device.</p>
-			<p>We do not operate an account system or a cloud database that syncs or archives this content. Your device, operating-system backups, and any services you independently use to back up your device may handle local app data under their own settings and policies.</p>
+			<p>We do not operate an account system or a cloud database that syncs or archives this personal content. Subscription records are handled separately as described below. Your device, operating-system backups, and any services you independently use to back up your device may handle local app data under their own settings and policies.</p>
 		</section>
 
 		<section>
@@ -24,33 +24,39 @@ import LegalPage from '../components/LegalPage.astro';
 		</section>
 
 		<section>
-			<h2>4. Voice input</h2>
+			<h2>4. Subscriptions and purchases</h2>
+			<p>Apple processes payments for subscriptions purchased in the iOS app. Sovia uses RevenueCat to manage subscription access and restore purchases. The RevenueCat SDK creates an anonymous app user identifier because Sovia does not provide it with a personal account ID. RevenueCat receives that identifier and purchase information, such as the subscription product, transaction and renewal history, and subscription status, to validate purchases and provide access to paid features. Sovia can access subscription status and purchase history through RevenueCat. We do not receive your full payment card details from Apple or RevenueCat.</p>
+			<p>RevenueCat retains purchase records to operate its subscription service, including after you delete local app data. Apple and RevenueCat handle this information under their own policies. See <a href="https://www.apple.com/legal/privacy/" rel="noreferrer">Apple’s Privacy Policy</a> and <a href="https://www.revenuecat.com/privacy-policy" rel="noreferrer">RevenueCat’s Privacy Policy</a>.</p>
+		</section>
+
+		<section>
+			<h2>5. Voice input</h2>
 			<p>If you choose voice input, Sovia requests microphone permission and uses Apple’s speech-recognition technology to turn speech into text. Sovia does not upload or retain your raw audio on its servers. The resulting text is treated like text you type and is sent for AI processing only when you submit it.</p>
 		</section>
 
 		<section>
-			<h2>5. Technical information</h2>
+			<h2>6. Technical information</h2>
 			<p>When the app or website connects to infrastructure providers, they may process ordinary network and operational information such as IP address, request timing, device or browser details, error information, and security signals. Cloudflare processes traffic for our API, and Google processes AI requests. We use this information only to operate, secure, and troubleshoot the service.</p>
 			<p>The Sovia website currently does not use advertising trackers or analytics cookies. We do not sell personal information or use it for targeted advertising.</p>
 		</section>
 
 		<section>
-			<h2>6. Retention and deletion</h2>
-			<p>Your saved Sovia content remains on your device until you delete it in the app or remove the app and its data. Because Sovia does not keep a server-side account or content archive, there is no separate Sovia cloud copy to request. Third-party processors may retain limited information for the periods described in their own terms and policies.</p>
+			<h2>7. Retention and deletion</h2>
+			<p>Your saved Sovia content remains on your device until you delete it in the app or remove the app and its data. Because Sovia does not keep a server-side account or content archive, there is no separate Sovia cloud copy of that content to request. Deleting local app data does not delete subscription records held by Apple or RevenueCat. Third-party processors may retain information for the periods described in their own terms and policies.</p>
 		</section>
 
 		<section>
-			<h2>7. Security</h2>
+			<h2>8. Security</h2>
 			<p>We use reasonable safeguards, including encrypted network transport and a stateless application architecture. No system is completely secure, so please avoid submitting information you would not want processed by an AI provider.</p>
 		</section>
 
 		<section>
-			<h2>8. Age requirement</h2>
+			<h2>9. Age requirement</h2>
 			<p>Sovia is not directed to anyone under 18, and you must be at least 18 years old to use its AI features.</p>
 		</section>
 
 		<section>
-			<h2>9. Changes and questions</h2>
+			<h2>10. Changes and questions</h2>
 			<p>We may update this policy as the product or its data practices change. The effective date above will show when the latest version took effect. For privacy questions, use the support channel listed on Sovia’s App Store page.</p>
 		</section>
 	</LegalPage>
