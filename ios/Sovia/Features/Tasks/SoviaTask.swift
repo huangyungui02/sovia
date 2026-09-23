@@ -53,6 +53,10 @@ final class SoviaTask {
         TaskCadence(rawValue: cadenceRawValue) != nil
     }
 
+    var isStartHere: Bool {
+        templateRawValue == SoviaTaskTemplate.startHere.rawValue
+    }
+
     var displayTitle: String {
         switch SoviaTaskTemplate(rawValue: templateRawValue ?? "") {
         case .startHere: String(localized: "Start Here")

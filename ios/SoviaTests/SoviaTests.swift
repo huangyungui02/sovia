@@ -12,6 +12,34 @@ import Testing
 @testable import Sovia
 
 struct SoviaTests {
+    @Test func aiAccessPolicyMatchesTheFreeStarterRules() {
+        #expect(AIAccessPolicy.decision(premiumState: .active, starterIsCompleted: true, isStartHere: false) == .allow)
+        #expect(AIAccessPolicy.decision(premiumState: .inactive, starterIsCompleted: false, isStartHere: true) == .allow)
+        #expect(AIAccessPolicy.decision(premiumState: .inactive, starterIsCompleted: false, isStartHere: false) == .showPaywall)
+        #expect(AIAccessPolicy.decision(premiumState: .inactive, starterIsCompleted: true, isStartHere: true) == .showPaywall)
+        #expect(AIAccessPolicy.decision(premiumState: .loading, starterIsCompleted: false, isStartHere: true) == .allow)
+        #expect(AIAccessPolicy.decision(premiumState: .failed, starterIsCompleted: true, isStartHere: false) == .waitForSubscription)
+    }
+
+    @Test func starterCompletionStorePersistsTheFlag() throws {
+        let store = InMemoryStarterAccessStore()
+        #expect(try !store.isCompleted())
+        try store.markCompleted()
+        #expect(try store.isCompleted())
+    }
+
+    @Test func onlyTheBuiltInTemplateIsRecognizedAsStartHere() throws {
+        let builtIn = try #require(SoviaTask.onboardingTasks().first)
+        let sameTitle = SoviaTask(
+            title: "Start Here",
+            prompt: "A custom prompt",
+            cadence: .oneTime,
+            startDate: .now
+        )
+
+        #expect(builtIn.isStartHere)
+        #expect(!sameTitle.isStartHere)
+    }
 
     @Test func actionDueDateUsesTheEndOfTheSelectedLocalDay() throws {
         var calendar = Calendar(identifier: .gregorian)

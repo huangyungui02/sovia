@@ -1,5 +1,7 @@
 import SwiftData
 import SwiftUI
+import RevenueCat
+import RevenueCatUI
 
 enum AppTab: Hashable {
     case home
@@ -10,6 +12,8 @@ enum AppTab: Hashable {
 
 struct AppRootView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(SubscriptionAccess.self) private var subscriptionAccess
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
     @AppStorage(AppAppearance.storageKey) private var appearance = AppAppearance.system.rawValue
     @State private var selection: AppTab = .home
@@ -27,6 +31,50 @@ struct AppRootView: View {
         }
         .tint(.primary)
         .preferredColorScheme(AppAppearance(rawValue: appearance)?.colorScheme)
+        .sheet(isPresented: paywallBinding) {
+            PaywallView(displayCloseButton: true)
+                .onPurchaseCompleted(handleCompletedPurchase)
+                .onRestoreCompleted(handleCompletedPurchase)
+        }
+        .alert("Subscription unavailable", isPresented: subscriptionErrorBinding) {
+            Button("Try Again") {
+                subscriptionAccess.clearError()
+                Task { await subscriptionAccess.refresh() }
+            }
+            Button("Cancel", role: .cancel) {
+                subscriptionAccess.clearError()
+            }
+        } message: {
+            Text(subscriptionAccess.errorMessage ?? "")
+        }
+        .task {
+            await subscriptionAccess.observeCustomerInfo()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .active else { return }
+            Task { await subscriptionAccess.refresh() }
+        }
+    }
+
+    private var paywallBinding: Binding<Bool> {
+        Binding(
+            get: { subscriptionAccess.isPaywallPresented },
+            set: { if !$0 { subscriptionAccess.dismissPaywall() } }
+        )
+    }
+
+    private var subscriptionErrorBinding: Binding<Bool> {
+        Binding(
+            get: { subscriptionAccess.errorMessage != nil },
+            set: { if !$0 { subscriptionAccess.clearError() } }
+        )
+    }
+
+    private func handleCompletedPurchase(_ customerInfo: CustomerInfo) {
+        subscriptionAccess.apply(customerInfo)
+        if subscriptionAccess.hasPremium {
+            subscriptionAccess.dismissPaywall()
+        }
     }
 
     private func prepareSoviaTasks() {
@@ -74,6 +122,10 @@ struct AppRootView: View {
 #if DEBUG
 #Preview {
     AppRootView()
+        .environment(SubscriptionAccess(
+            starterStore: InMemoryStarterAccessStore(),
+            isRevenueCatConfigured: false
+        ))
         .modelContainer(PreviewData.makeModelContainer())
 }
 #endif

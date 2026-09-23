@@ -4,6 +4,50 @@
     ", " : {
 
     },
+    "%@ free trial" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 免费试用"
+          }
+        }
+      }
+    },
+    "%@ per month. Renews automatically until cancelled." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每月 %@。订阅将自动续订，直至取消。"
+          }
+        }
+      }
+    },
+    "%@ per year. Renews automatically until cancelled." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每年 %@。订阅将自动续订，直至取消。"
+          }
+        }
+      }
+    },
+    "%1$@ free, then %2$@ per year. Renews automatically until cancelled." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "免费试用 %1$@，之后每年 %2$@。订阅将自动续订，直至取消。"
+          }
+        }
+      }
+    },
     "%lld actions" : {
       "localizations" : {
         "zh-Hans" : {
@@ -20,6 +64,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld 条记忆"
+          }
+        }
+      }
+    },
+    "A place to think whenever you need it" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要时，随时有一个地方把事情想清楚"
           }
         }
       }
@@ -275,6 +330,26 @@
         }
       }
     },
+    "Annual" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "年付"
+          }
+        }
+      }
+    },
+    "Annual Trial" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "年付试用"
+          }
+        }
+      }
+    },
     "Appearance" : {
       "localizations" : {
         "zh-Hans" : {
@@ -387,6 +462,28 @@
         }
       }
     },
+    "Billed monthly" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按月计费"
+          }
+        }
+      }
+    },
+    "Billed yearly" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按年计费"
+          }
+        }
+      }
+    },
     "Calm" : {
       "localizations" : {
         "zh-Hans" : {
@@ -403,6 +500,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "取消"
+          }
+        }
+      }
+    },
+    "Cancel anytime." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可随时取消。"
           }
         }
       }
@@ -437,6 +545,16 @@
         }
       }
     },
+    "Checking…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在检查…"
+          }
+        }
+      }
+    },
     "Choose actions to add" : {
       "localizations" : {
         "zh-Hans" : {
@@ -453,6 +571,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "梳理"
+          }
+        }
+      }
+    },
+    "Clarity, whenever you need it" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "随时找回清晰"
+          }
+        }
+      }
+    },
+    "Clear takeaways you can remember and act on" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "留下值得记住、可以行动的清晰结论"
           }
         }
       }
@@ -533,6 +673,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "继续"
+          }
+        }
+      }
+    },
+    "Continue with %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "继续选择%@"
           }
         }
       }
@@ -633,6 +784,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法启动语音输入。请重试，或直接输入想法。"
+          }
+        }
+      }
+    },
+    "Couldn't verify" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法验证"
           }
         }
       }
@@ -927,6 +1088,16 @@
         }
       }
     },
+    "Free" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "免费"
+          }
+        }
+      }
+    },
     "Grounded, patient, and steady." : {
       "localizations" : {
         "zh-Hans" : {
@@ -1100,6 +1271,17 @@
         }
       }
     },
+    "Keep moving with clarity" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "带着清晰继续向前"
+          }
+        }
+      }
+    },
     "Lasting constraints and difficulties that affect your choices or progress." : {
       "localizations" : {
         "zh-Hans" : {
@@ -1170,6 +1352,17 @@
         }
       }
     },
+    "Loading plans…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在载入方案…"
+          }
+        }
+      }
+    },
     "Long-Term Goals" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1206,6 +1399,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "允许困难的想法和感受存在，同时为真正重要的事采取行动。"
+          }
+        }
+      }
+    },
+    "Manage Subscription" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "管理订阅"
           }
         }
       }
@@ -1250,6 +1453,16 @@
         }
       }
     },
+    "Monthly" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "月付"
+          }
+        }
+      }
+    },
     "New action" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1287,6 +1500,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "还没有行动"
+          }
+        }
+      }
+    },
+    "No active subscription was found for this App Store account." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未在此 App Store 账户中找到有效订阅。"
           }
         }
       }
@@ -1360,6 +1583,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "暂不添加"
+          }
+        }
+      }
+    },
+    "Nothing to Restore" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有可恢复的购买"
           }
         }
       }
@@ -1503,6 +1736,27 @@
         }
       }
     },
+    "Plan" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "方案"
+          }
+        }
+      }
+    },
+    "Plans Unavailable" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "订阅方案暂不可用"
+          }
+        }
+      }
+    },
     "Playful" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1513,12 +1767,33 @@
         }
       }
     },
+    "Premium" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高级版"
+          }
+        }
+      }
+    },
     "Preparing voice input…" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在准备语音输入…"
+          }
+        }
+      }
+    },
+    "Privacy" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隐私政策"
           }
         }
       }
@@ -1543,6 +1818,27 @@
         }
       }
     },
+    "Purchase Failed" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "购买失败"
+          }
+        }
+      }
+    },
+    "Purchases Restored" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "购买已恢复"
+          }
+        }
+      }
+    },
     "Question your assumptions and point out what you may be missing." : {
       "localizations" : {
         "zh-Hans" : {
@@ -1553,12 +1849,34 @@
         }
       }
     },
+    "Questions shaped around your situation" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "贴合你的处境，而不是泛泛而谈"
+          }
+        }
+      }
+    },
     "Reason" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "原因"
+          }
+        }
+      }
+    },
+    "Recommended" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "推荐"
           }
         }
       }
@@ -1583,6 +1901,16 @@
         }
       }
     },
+    "Renews or expires" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "续订或到期日期"
+          }
+        }
+      }
+    },
     "Reopen" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1599,6 +1927,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "恢复"
+          }
+        }
+      }
+    },
+    "Restore Failed" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复失败"
+          }
+        }
+      }
+    },
+    "Restore Purchases" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复购买"
           }
         }
       }
@@ -1770,6 +2118,17 @@
         }
       }
     },
+    "Sovia couldn't load subscription options. Check your connection and try again." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sovia 暂时无法载入订阅方案，请检查网络后重试。"
+          }
+        }
+      }
+    },
     "Sovia couldn't respond just now." : {
       "localizations" : {
         "zh-Hans" : {
@@ -1786,6 +2145,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sovia 暂时无法回复，你可以稍后再试。"
+          }
+        }
+      }
+    },
+    "Sovia couldn't restore purchases. Please try again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sovia 暂时无法恢复购买，请再试一次。"
+          }
+        }
+      }
+    },
+    "Sovia couldn't update access on this device." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sovia 暂时无法更新此设备上的使用权限。"
+          }
+        }
+      }
+    },
+    "Sovia couldn't verify your subscription. Check your connection and try again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sovia 暂时无法验证订阅，请检查网络后重试。"
+          }
+        }
+      }
+    },
+    "Sovia Premium" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sovia 高级版"
           }
         }
       }
@@ -1860,6 +2260,17 @@
         }
       }
     },
+    "Start Your Free Trial" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开始免费试用"
+          }
+        }
+      }
+    },
     "Status" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1886,6 +2297,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "停止聆听"
+          }
+        }
+      }
+    },
+    "Subscribe" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "订阅"
+          }
+        }
+      }
+    },
+    "Subscription" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "订阅"
+          }
+        }
+      }
+    },
+    "Subscription unavailable" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "订阅暂不可用"
+          }
+        }
+      }
+    },
+    "Subscriptions aren't available right now. Please try again later." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "订阅服务暂不可用，请稍后再试。"
+          }
+        }
+      }
+    },
+    "Subscriptions renew automatically until cancelled." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "订阅将自动续订，直至取消。"
           }
         }
       }
@@ -1966,6 +2428,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "轻点文字修改，或继续说。"
+          }
+        }
+      }
+    },
+    "Terms" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务条款"
           }
         }
       }
@@ -2120,6 +2593,9 @@
         }
       }
     },
+    "Try Again" : {
+
+    },
     "Turn insight into action" : {
       "localizations" : {
         "zh-Hans" : {
@@ -2160,6 +2636,17 @@
         }
       }
     },
+    "Unlimited conversations, thoughtful guidance, and clear next steps." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不限次数的对话、贴合你的引导，以及清晰的下一步。"
+          }
+        }
+      }
+    },
     "Update personal profile" : {
       "localizations" : {
         "zh-Hans" : {
@@ -2176,6 +2663,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "版本"
+          }
+        }
+      }
+    },
+    "View Plans" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看方案"
           }
         }
       }
@@ -2340,6 +2837,17 @@
         }
       }
     },
+    "Your purchase completed, but premium access isn't active yet. Please try Restore Purchases." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "购买已完成，但高级权限尚未生效。请尝试恢复购买。"
+          }
+        }
+      }
+    },
     "Your saved memories will appear here." : {
       "localizations" : {
         "zh-Hans" : {
@@ -2356,6 +2864,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "暂时无法保存 Sovia 设置，请再试一次。"
+          }
+        }
+      }
+    },
+    "Your subscription is active again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的订阅已恢复生效。"
           }
         }
       }

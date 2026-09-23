@@ -7,7 +7,14 @@ private enum HomeSession: Hashable {
     case freeform(String)
 }
 
+private enum HomePendingAction: Hashable {
+    case task(UUID)
+    case input(SessionInputMode)
+    case freeform(String)
+}
+
 struct HomeView: View {
+    @Environment(SubscriptionAccess.self) private var subscriptionAccess
     @Query(sort: \MemoryEntry.date, order: .reverse) private var memories: [MemoryEntry]
     @Query(sort: \SoviaTask.createdAt) private var tasks: [SoviaTask]
     @Query(sort: \ActionItem.createdAt) private var actions: [ActionItem]
@@ -16,6 +23,7 @@ struct HomeView: View {
     @State private var inputMode: SessionInputMode?
     @State private var selectedDate = Calendar.current.startOfDay(for: Date.now)
     @State private var showsMentorSettings = false
+    @State private var pendingAction: HomePendingAction?
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 60)) { timeline in
@@ -54,7 +62,7 @@ struct HomeView: View {
         }
         .sheet(item: $inputMode, onDismiss: {
             if !submittedPrompt.isEmpty {
-                selectedSession = .freeform(submittedPrompt)
+                request(.freeform(submittedPrompt), isStartHere: false)
             }
         }) { mode in
             SessionInputSheet(mode: mode) { prompt in
@@ -69,6 +77,16 @@ struct HomeView: View {
                 }
             case .freeform(let prompt):
                 SessionView(startingPrompt: prompt)
+            }
+        }
+        .onChange(of: subscriptionAccess.hasPremium) { _, hasPremium in
+            guard hasPremium, let pendingAction else { return }
+            self.pendingAction = nil
+            perform(pendingAction)
+        }
+        .onChange(of: subscriptionAccess.isPaywallPresented) { _, isPresented in
+            if !isPresented, !subscriptionAccess.hasPremium {
+                pendingAction = nil
             }
         }
     }
@@ -139,7 +157,7 @@ struct HomeView: View {
                             task: task,
                             canStart: calendar.isDate(selectedDay, inSameDayAs: today)
                         ) {
-                            selectedSession = .task(task.id)
+                            request(.task(task.id), isStartHere: task.isStartHere)
                         }
                     }
                 }
@@ -184,7 +202,7 @@ struct HomeView: View {
             HStack(spacing: 12) {
                 Button {
                     submittedPrompt = ""
-                    inputMode = .speak
+                    request(.input(.speak), isStartHere: false)
                 } label: {
                     actionLabel("Speak", icon: "mic")
                 }
@@ -192,7 +210,7 @@ struct HomeView: View {
 
                 Button {
                     submittedPrompt = ""
-                    inputMode = .write
+                    request(.input(.write), isStartHere: false)
                 } label: {
                     actionLabel("Write", icon: "square.and.pencil")
                 }
@@ -215,9 +233,37 @@ struct HomeView: View {
         .frame(maxWidth: .infinity, minHeight: 56)
         .padding(.vertical, 4)
     }
+
+    private func request(_ action: HomePendingAction, isStartHere: Bool) {
+        pendingAction = action
+        Task {
+            let decision = await subscriptionAccess.resolvedDecision(isStartHere: isStartHere)
+            guard pendingAction == action else { return }
+            switch decision {
+            case .allow:
+                pendingAction = nil
+                perform(action)
+            case .showPaywall:
+                subscriptionAccess.presentPaywall()
+            case .waitForSubscription:
+                pendingAction = nil
+            }
+        }
+    }
+
+    private func perform(_ action: HomePendingAction) {
+        switch action {
+        case .task(let id):
+            selectedSession = .task(id)
+        case .input(let mode):
+            inputMode = mode
+        case .freeform(let prompt):
+            selectedSession = .freeform(prompt)
+        }
+    }
 }
 
-private enum SessionInputMode: String, Identifiable {
+private enum SessionInputMode: String, Identifiable, Hashable {
     case speak, write
 
     var id: String { rawValue }
@@ -385,6 +431,7 @@ private struct SessionInputSheet: View {
 #if DEBUG
 #Preview("App Store 1 · One step a day, find your way forward.") {
     NavigationStack { HomeView() }
+        .environment(SubscriptionAccess.preview)
         .modelContainer(PreviewData.makeModelContainer())
 }
 
@@ -398,6 +445,7 @@ private struct SessionInputSheet: View {
         category: .dailyReflection
     ))
     return NavigationStack { HomeView() }
+        .environment(SubscriptionAccess.preview)
         .modelContainer(container)
 }
 #endif

@@ -6,6 +6,11 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		32A000000000000000000001 /* RevenueCat in Frameworks */ = {isa = PBXBuildFile; productRef = 32A000000000000000000003 /* RevenueCat */; };
+		32A000000000000000000002 /* RevenueCatUI in Frameworks */ = {isa = PBXBuildFile; productRef = 32A000000000000000000004 /* RevenueCatUI */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		326F93D3305442650064F2DF /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -52,6 +57,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				32A000000000000000000001 /* RevenueCat in Frameworks */,
+				32A000000000000000000002 /* RevenueCatUI in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -112,6 +119,8 @@
 			);
 			name = Sovia;
 			packageProductDependencies = (
+				32A000000000000000000003 /* RevenueCat */,
+				32A000000000000000000004 /* RevenueCatUI */,
 			);
 			productName = Sovia;
 			productReference = 326F93C3305442640064F2DF /* Sovia.app */;
@@ -611,6 +620,19 @@
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		32A000000000000000000003 /* RevenueCat */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 321363B230628EF200BE4556 /* XCRemoteSwiftPackageReference "purchases-ios-spm" */;
+			productName = RevenueCat;
+		};
+		32A000000000000000000004 /* RevenueCatUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 321363B230628EF200BE4556 /* XCRemoteSwiftPackageReference "purchases-ios-spm" */;
+			productName = RevenueCatUI;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 326F93BB305442640064F2DF /* Project object */;
 }

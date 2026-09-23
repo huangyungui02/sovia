@@ -1,6 +1,7 @@
 import SwiftUI
 import SwiftData
 import MessageUI
+import RevenueCat
 import UIKit
 import UniformTypeIdentifiers
 
@@ -32,15 +33,20 @@ enum AppAppearance: String, CaseIterable, Identifiable {
 
 struct SettingsView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(SubscriptionAccess.self) private var subscriptionAccess
+    @Environment(\.openURL) private var openURL
     @AppStorage(AppAppearance.storageKey) private var appearance = AppAppearance.system.rawValue
     @State private var presentedSheet: SettingsSheet?
     @State private var presentedAlert: SettingsAlert?
     @State private var exportDocument = SoviaJSONDocument()
     @State private var showsExporter = false
     @State private var showsImporter = false
+    @State private var isRestoring = false
 
     var body: some View {
         Form {
+            subscriptionSection
+
             Section("Appearance") {
                 Picker(selection: $appearance) {
                     ForEach(AppAppearance.allCases) { option in
@@ -155,6 +161,56 @@ struct SettingsView: View {
         }
     }
 
+    private var subscriptionSection: some View {
+        Section("Subscription") {
+            LabeledContent {
+                Text(subscriptionStatus)
+                    .foregroundStyle(.secondary)
+            } label: {
+                Label("Plan", systemImage: "sparkles")
+            }
+
+            if let expirationDate = activeEntitlement?.expirationDate {
+                LabeledContent("Renews or expires") {
+                    Text(expirationDate, format: .dateTime.year().month().day())
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            Button(subscriptionAccess.hasPremium ? "View Plans" : "Subscribe") {
+                subscriptionAccess.presentPaywall()
+            }
+            .accessibilityIdentifier("settings.subscription.plans")
+
+            Button {
+                Task { await restore() }
+            } label: {
+                HStack {
+                    Text("Restore Purchases")
+                    if isRestoring {
+                        Spacer()
+                        ProgressView()
+                    }
+                }
+            }
+            .disabled(isRestoring)
+            .accessibilityIdentifier("settings.subscription.restore")
+
+            if subscriptionAccess.hasPremium, let url = subscriptionAccess.customerInfo?.managementURL {
+                Button("Manage Subscription") {
+                    openURL(url)
+                }
+                .accessibilityIdentifier("settings.subscription.manage")
+            }
+
+            if subscriptionAccess.premiumState == .failed {
+                Button("Try Again") {
+                    Task { await subscriptionAccess.refresh() }
+                }
+            }
+        }
+    }
+
     private var exportFilename: String {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
@@ -215,6 +271,53 @@ struct SettingsView: View {
         return String(localized: "This will add new records and overwrite matching records: \(parts.joined(separator: ", ")). Existing unmatched data will remain.")
     }
 
+    private var activeEntitlement: RevenueCat.EntitlementInfo? {
+        subscriptionAccess.customerInfo?.entitlements.active[SubscriptionAccess.entitlementIdentifier]
+    }
+
+    private var subscriptionStatus: String {
+        switch subscriptionAccess.premiumState {
+        case .loading:
+            return String(localized: "Checking…")
+        case .failed:
+            return String(localized: "Couldn't verify")
+        case .unavailable, .inactive:
+            return String(localized: "Free")
+        case .active:
+            guard let entitlement = activeEntitlement else { return String(localized: "Premium") }
+            if entitlement.periodType == .trial {
+                return String(localized: "Annual Trial")
+            }
+            return entitlement.productIdentifier == RevenueCatConfiguration.annualProductIdentifier
+                ? String(localized: "Annual")
+                : String(localized: "Monthly")
+        }
+    }
+
+    private func restore() async {
+        isRestoring = true
+        defer { isRestoring = false }
+        switch await subscriptionAccess.restorePurchases() {
+        case .restored:
+            presentedAlert = .message(
+                title: String(localized: "Purchases Restored"),
+                message: String(localized: "Your subscription is active again.")
+            )
+        case .nothingToRestore:
+            presentedAlert = .message(
+                title: String(localized: "Nothing to Restore"),
+                message: String(localized: "No active subscription was found for this App Store account.")
+            )
+        case .failed:
+            presentedAlert = .message(
+                title: String(localized: "Restore Failed"),
+                message: String(localized: "Sovia couldn't restore purchases. Please try again.")
+            )
+        case .cancelled:
+            break
+        }
+    }
+
     private func destinationButton(
         _ title: LocalizedStringKey,
         systemImage: String,
@@ -261,7 +364,7 @@ private enum SettingsAlert: Identifiable {
     }
 }
 
-private enum AppLinks {
+enum AppLinks {
     static let terms = URL(string: "https://sovia.echoversa.com/terms")!
     static let privacy = URL(string: "https://sovia.echoversa.com/privacy")!
     static let supportEmail = "support@echoversa.com"
@@ -279,5 +382,6 @@ private enum AppVersion {
 #Preview {
     NavigationStack { SettingsView() }
         .modelContainer(PreviewData.makeModelContainer())
+        .environment(SubscriptionAccess.preview)
 }
 #endif

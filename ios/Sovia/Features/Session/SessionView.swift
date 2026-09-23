@@ -13,6 +13,7 @@ struct SessionView: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
+    @Environment(SubscriptionAccess.self) private var subscriptionAccess
     @Query private var profiles: [ReflectionProfile]
     @Query private var mentorPreferences: [MentorPreferences]
 
@@ -35,6 +36,8 @@ struct SessionView: View {
     @State private var shouldRetrySummary = false
     @State private var showsExitConfirmation = false
     @State private var shouldSaveAfterResponse = false
+    @State private var pendingMessage: String?
+    @State private var shouldDismissAfterConfirmation = false
     @FocusState private var isNoteFocused: Bool
     @ScaledMetric(relativeTo: .body) private var responseFontSize = 19
 
@@ -95,9 +98,12 @@ struct SessionView: View {
             hasStarted = true
             await send(startingPrompt)
         }
-        .sheet(item: $summaryForConfirmation) { summary in
+        .sheet(item: $summaryForConfirmation, onDismiss: finishAfterConfirmation) { summary in
             ActionConfirmationView(summary: summary, memoryID: savedMemoryID) {
-                dismiss()
+                if soviaTask?.isStartHere == true {
+                    try subscriptionAccess.markStarterCompleted()
+                }
+                shouldDismissAfterConfirmation = true
             }
         }
         .alert("Save this conversation?", isPresented: $showsExitConfirmation) {
@@ -110,6 +116,16 @@ struct SessionView: View {
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("Sovia will summarize this conversation and save it to your memories.")
+        }
+        .onChange(of: subscriptionAccess.hasPremium) { _, hasPremium in
+            guard hasPremium, let pendingMessage else { return }
+            self.pendingMessage = nil
+            Task { await send(pendingMessage) }
+        }
+        .onChange(of: subscriptionAccess.isPaywallPresented) { _, isPresented in
+            if !isPresented, !subscriptionAccess.hasPremium {
+                pendingMessage = nil
+            }
         }
     }
 
@@ -367,6 +383,7 @@ struct SessionView: View {
     @MainActor
     private func send(_ message: String) async {
         guard !message.isEmpty else { return }
+        guard await authorize(message) else { return }
         shouldRetrySummary = false
         lastPrompt = message
         response = ""
@@ -432,6 +449,36 @@ struct SessionView: View {
             return
         } catch {
             phase = .failed
+        }
+    }
+
+    @MainActor
+    private func authorize(_ message: String) async -> Bool {
+        let isStartHere = soviaTask?.isStartHere == true
+        switch await subscriptionAccess.resolvedDecision(isStartHere: isStartHere) {
+        case .allow:
+            pendingMessage = nil
+            return true
+        case .showPaywall:
+            pendingMessage = message
+            subscriptionAccess.presentPaywall()
+            return false
+        case .waitForSubscription:
+            pendingMessage = nil
+            return false
+        }
+    }
+
+    private func finishAfterConfirmation() {
+        guard shouldDismissAfterConfirmation else { return }
+        shouldDismissAfterConfirmation = false
+        let shouldPresentPaywall = soviaTask?.isStartHere == true && !subscriptionAccess.hasPremium
+        dismiss()
+        guard shouldPresentPaywall else { return }
+        Task {
+            try? await Task.sleep(for: .milliseconds(450))
+            guard !Task.isCancelled, !subscriptionAccess.hasPremium else { return }
+            subscriptionAccess.presentPaywall()
         }
     }
 
@@ -553,14 +600,15 @@ private struct ActionConfirmationView: View {
     @Query private var profiles: [ReflectionProfile]
     @State private var approveProfileUpdates = true
     @State private var saveError: String?
+    @State private var didSaveChoices = false
 
     let summary: SessionSummary
     let memoryID: UUID?
-    let onComplete: () -> Void
+    let onComplete: () throws -> Void
     @State private var selectedActions: Set<SuggestedAction>
     @ScaledMetric(relativeTo: .body) private var summaryFontSize = 19
 
-    init(summary: SessionSummary, memoryID: UUID?, onComplete: @escaping () -> Void) {
+    init(summary: SessionSummary, memoryID: UUID?, onComplete: @escaping () throws -> Void) {
         self.summary = summary
         self.memoryID = memoryID
         self.onComplete = onComplete
@@ -713,34 +761,46 @@ private struct ActionConfirmationView: View {
     }
 
     private func finishWithoutActions() {
-        dismiss()
-        onComplete()
+        completeConfirmation()
     }
 
     private func addSelectedActions() {
-        for action in selectedActions {
-            let targetDay = Calendar.current.date(byAdding: .day, value: action.dueInDays, to: .now) ?? .now
-            let dueDate = ActionItem.endOfDay(containing: targetDay)
-            modelContext.insert(
-                ActionItem(
-                    title: action.title,
-                    dueDate: dueDate,
-                    memoryID: memoryID
+        if !didSaveChoices {
+            for action in selectedActions {
+                let targetDay = Calendar.current.date(byAdding: .day, value: action.dueInDays, to: .now) ?? .now
+                let dueDate = ActionItem.endOfDay(containing: targetDay)
+                modelContext.insert(
+                    ActionItem(
+                        title: action.title,
+                        dueDate: dueDate,
+                        memoryID: memoryID
+                    )
                 )
-            )
+            }
+            if approveProfileUpdates, summary.profilePatch.hasChanges {
+                let patch = summary.profilePatch
+                let profile = profiles.first ?? ReflectionProfile()
+                if profile.modelContext == nil { modelContext.insert(profile) }
+                profile.apply(patch)
+            }
+            do {
+                try modelContext.save()
+                didSaveChoices = true
+            } catch {
+                modelContext.rollback()
+                saveError = error.localizedDescription
+                return
+            }
         }
-        if approveProfileUpdates, summary.profilePatch.hasChanges {
-            let patch = summary.profilePatch
-            let profile = profiles.first ?? ReflectionProfile()
-            if profile.modelContext == nil { modelContext.insert(profile) }
-            profile.apply(patch)
-        }
+
+        completeConfirmation()
+    }
+
+    private func completeConfirmation() {
         do {
-            try modelContext.save()
+            try onComplete()
             dismiss()
-            onComplete()
         } catch {
-            modelContext.rollback()
             saveError = error.localizedDescription
         }
     }
@@ -756,17 +816,20 @@ private struct ActionConfirmationView: View {
     NavigationStack {
         SessionView.preview(loading: false)
     }
+    .environment(SubscriptionAccess.preview)
     .modelContainer(for: [ActionItem.self, MemoryEntry.self, ReflectionProfile.self], inMemory: true)
 }
 
 #Preview("Daily Reflection unavailable · Chinese") {
     NavigationStack { SessionView.failurePreview() }
+        .environment(SubscriptionAccess.preview)
         .environment(\.locale, Locale(identifier: "zh-Hans"))
         .modelContainer(for: [ActionItem.self, MemoryEntry.self, ReflectionProfile.self], inMemory: true)
 }
 
 #Preview("Conversation not saved") {
     NavigationStack { SessionView.failurePreview(saving: true) }
+        .environment(SubscriptionAccess.preview)
         .modelContainer(for: [ActionItem.self, MemoryEntry.self, ReflectionProfile.self], inMemory: true)
 }
 
@@ -774,6 +837,7 @@ private struct ActionConfirmationView: View {
     NavigationStack {
         SessionView.preview(loading: true)
     }
+    .environment(SubscriptionAccess.preview)
     .modelContainer(for: [ActionItem.self, MemoryEntry.self, ReflectionProfile.self], inMemory: true)
 }
 #endif
