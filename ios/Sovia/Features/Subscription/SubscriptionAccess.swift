@@ -87,7 +87,7 @@ final class SubscriptionAccess {
     func resolvedDecision(isStartHere: Bool) async -> AIAccessDecision {
         let initialDecision = decision(isStartHere: isStartHere)
         guard initialDecision == .waitForSubscription else { return initialDecision }
-        await refresh()
+        await refresh(reportError: true)
         return decision(isStartHere: isStartHere)
     }
 
@@ -109,7 +109,7 @@ final class SubscriptionAccess {
         errorMessage = nil
     }
 
-    func refresh() async {
+    func refresh(reportError: Bool = false) async {
         guard isRevenueCatConfigured else {
             premiumState = .unavailable
             return
@@ -123,7 +123,9 @@ final class SubscriptionAccess {
             return
         } catch {
             if customerInfo == nil { premiumState = .failed }
-            errorMessage = String(localized: "Sovia couldn't verify your subscription. Check your connection and try again.")
+            if reportError {
+                errorMessage = String(localized: "Sovia couldn't verify your subscription. Check your connection and try again.")
+            }
         }
     }
 

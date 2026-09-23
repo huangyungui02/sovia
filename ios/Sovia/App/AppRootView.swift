@@ -39,7 +39,7 @@ struct AppRootView: View {
         .alert("Subscription unavailable", isPresented: subscriptionErrorBinding) {
             Button("Try Again") {
                 subscriptionAccess.clearError()
-                Task { await subscriptionAccess.refresh() }
+                Task { await subscriptionAccess.refresh(reportError: true) }
             }
             Button("Cancel", role: .cancel) {
                 subscriptionAccess.clearError()

@@ -1,6 +1,9 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    ", " : {
+
+    },
     "%lld actions" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1021,6 +1024,9 @@
         }
       }
     },
+    "I came to Sovia to %@." : {
+
+    },
     "Import" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1886,22 +1892,22 @@
         }
       }
     },
-    "Start Here" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "从这里开始"
-          }
-        }
-      }
-    },
     "Start for Free" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "免费开始"
+          }
+        }
+      }
+    },
+    "Start Here" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从这里开始"
           }
         }
       }
