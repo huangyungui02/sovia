@@ -83,6 +83,7 @@ struct SessionActionContext: Encodable {
     let title: String
     let status: String
     let dueDate: String
+    let createdAt: String
     let completedAt: String?
     let abandonedAt: String?
     let cancellationReason: String?
@@ -91,9 +92,20 @@ struct SessionActionContext: Encodable {
         title = action.title
         status = action.status(at: date).rawValue
         dueDate = action.dueDate.ISO8601Format()
+        createdAt = action.createdAt.ISO8601Format()
         completedAt = action.isComplete ? action.completionDate.ISO8601Format() : nil
         abandonedAt = action.isCancelled ? action.abandonmentDate.ISO8601Format() : nil
         cancellationReason = action.isCancelled ? action.cancellationReason : nil
+    }
+
+    @MainActor
+    static func recentlyCreated(in context: ModelContext, at date: Date = .now) throws -> [SessionActionContext] {
+        let cutoff = date.addingTimeInterval(-24 * 60 * 60)
+        let query = FetchDescriptor<ActionItem>(
+            predicate: #Predicate { $0.createdAt >= cutoff && $0.createdAt <= date },
+            sortBy: [SortDescriptor(\ActionItem.createdAt, order: .reverse)]
+        )
+        return try context.fetch(query).map { SessionActionContext(action: $0, at: date) }
     }
 
     static func selectForDailyReflection(from actions: [ActionItem], since previous: Date?, at date: Date) -> [SessionActionContext] {
@@ -115,6 +127,7 @@ struct SessionActionContext: Encodable {
     enum CodingKeys: String, CodingKey {
         case title, status
         case dueDate = "due_date"
+        case createdAt = "created_at"
         case completedAt = "completed_at"
         case abandonedAt = "abandoned_at"
         case cancellationReason = "cancellation_reason"

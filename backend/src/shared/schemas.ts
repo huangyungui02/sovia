@@ -32,6 +32,7 @@ export const ActionContextSchema = strictObject({
   title: z.string(),
   status: z.enum(['active', 'paused', 'abandoned', 'completed']),
   due_date: z.string(),
+  created_at: z.string().optional(),
   completed_at: z.string().nullable().default(null),
   abandoned_at: z.string().nullable().default(null),
   cancellation_reason: z.string().nullable().default(null),

@@ -33,7 +33,7 @@ ${JSON.stringify(request.profile)}`)
     if (request.daily_reflection) {
       description = 'Relevant actions are listed below. They include up to three active actions with the nearest due dates when this Daily Reflection began. They also include up to three completed, paused, and abandoned actions in each category, ordered from most to least recent, from the period between the last completed Daily Reflection and the start of this one. For a first Daily Reflection, the same limits apply across the user\'s full history.'
     } else {
-      description = "Relevant actions are listed below. They include up to three active actions with the nearest due dates, along with actions completed, paused, or abandoned today in the user's local time zone."
+      description = 'Relevant actions are listed below.'
     }
     userContext.push(`## User Actions
 

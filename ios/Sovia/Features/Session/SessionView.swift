@@ -133,6 +133,13 @@ struct SessionView: View {
         isDailyReflection || soviaTask?.cadence == .daily
     }
 
+    @MainActor
+    private func actionContext() throws -> [SessionActionContext] {
+        if let dailySnapshot { return dailySnapshot.actions }
+        guard !performsDailyReflection, soviaTask == nil else { return [] }
+        return try SessionActionContext.recentlyCreated(in: modelContext)
+    }
+
     @ViewBuilder
     private func conversation(proxy: ScrollViewProxy) -> some View {
         switch phase {
@@ -406,15 +413,8 @@ struct SessionView: View {
             let mentor = SessionMentorContext(
                 configuration: mentorPreferences.first?.configuration ?? .defaultConfiguration
             )
-            let contextActions: [SessionActionContext]
-            let memories: [SessionMemoryContext]
-            if let dailySnapshot {
-                contextActions = dailySnapshot.actions
-                memories = dailySnapshot.memories
-            } else {
-                contextActions = []
-                memories = recentMemories ?? []
-            }
+            let contextActions = try actionContext()
+            let memories = dailySnapshot?.memories ?? recentMemories ?? []
             for try await event in client.streamMessage(
                 messages: SessionConversationMessage.conversation(conversationTurns, appending: message),
                 profile: profile,
@@ -509,7 +509,7 @@ struct SessionView: View {
             let mentor = SessionMentorContext(
                 configuration: mentorPreferences.first?.configuration ?? .defaultConfiguration
             )
-            let contextActions = dailySnapshot?.actions ?? []
+            let contextActions = try actionContext()
             let memories = dailySnapshot?.memories ?? recentMemories ?? []
             let summary = try await client.endSession(
                 messages: SessionConversationMessage.conversation(conversationTurns),

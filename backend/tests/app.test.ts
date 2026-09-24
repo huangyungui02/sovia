@@ -52,7 +52,7 @@ describe('wire contracts', () => {
       memories: [{ title: 'A past insight', summary: 'Freedom matters', date: '2026-09-17' }],
     }))
     const prompt = chatInstructions(request)
-    for (const phrase of ['plain text', '300 Chinese characters', '180 words', 'does not need to end with a question', 'specific, practical next step', 'natural, everyday language', 'unnecessary paraphrases', 'gently humorous', 'Existentialism', 'I build things', 'Meaningful work', 'Decide', 'Freedom matters']) {
+    for (const phrase of ['plain text', '300 Chinese characters', '180 words', 'not necessarily as answers to a question', 'specific, practical next step', 'natural, everyday language', 'unnecessary paraphrases', 'gently humorous', 'Existentialism', 'I build things', 'Meaningful work', 'Decide', 'Freedom matters']) {
       expect(prompt).toContain(phrase)
     }
     for (const heading of ['# User-selected mentor preferences', '## Communication styles', '## Approaches', '## Thinking lenses', '# User Context', '## User Profile', '## User Actions', '## User Memory']) {
@@ -61,6 +61,20 @@ describe('wire contracts', () => {
     expect(prompt).not.toContain('Personal profile field meanings')
     expect(prompt).not.toContain('## When to Update the Profile')
     expect(prompt).not.toContain('## Generating profile_patch')
+  })
+
+  it('describes chat actions the same way for new and legacy clients', () => {
+    const recentAction = { title: 'Call Mei', status: 'completed', due_date: '2026-09-25', created_at: '2026-09-24T08:00:00Z' }
+    const recent = ChatRequestSchema.parse(payload(messages('How should I follow up?'), { actions: [recentAction] }))
+    const recentPrompt = chatInstructions(recent)
+    expect(recentPrompt).toContain('Relevant actions are listed below.')
+    expect(recentPrompt).toContain(recentAction.created_at)
+
+    const legacy = ChatRequestSchema.parse(payload(messages('How should I follow up?'), {
+      actions: [{ title: 'Call Mei', status: 'active', due_date: '2026-09-25' }],
+    }))
+    expect(chatInstructions(legacy)).toContain('Relevant actions are listed below.')
+    expect(chatInstructions(legacy)).not.toContain('up to three active actions with the nearest due dates')
   })
 
   it('places task guidance in its own section', () => {

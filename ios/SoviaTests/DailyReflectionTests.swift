@@ -115,6 +115,32 @@ struct DailyReflectionTests {
 }
 
 @MainActor
+struct RecentChatActionTests {
+    @Test func selectsActionsCreatedWithinThePrevious24Hours() throws {
+        let schema = Schema([ActionItem.self])
+        let container = try ModelContainer(
+            for: schema,
+            configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)]
+        )
+        let context = container.mainContext
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        for (title, createdAt) in [
+            ("Too old", now.addingTimeInterval(-86_401)),
+            ("At cutoff", now.addingTimeInterval(-86_400)),
+            ("Newest", now.addingTimeInterval(-60)),
+            ("Future", now.addingTimeInterval(1)),
+        ] {
+            context.insert(ActionItem(title: title, dueDate: now.addingTimeInterval(86_400), createdAt: createdAt))
+        }
+        try context.save()
+
+        let selected = try SessionActionContext.recentlyCreated(in: context, at: now)
+        #expect(selected.map(\.title) == ["Newest", "At cutoff"])
+        #expect(selected.first?.createdAt == now.addingTimeInterval(-60).ISO8601Format())
+    }
+}
+
+@MainActor
 struct DailyReflectionMemoryTests {
     private func makeContainer() throws -> ModelContainer {
         let schema = Schema([ActionItem.self, MemoryEntry.self])
