@@ -13,11 +13,13 @@ Reply in the language the user is using. Do not lecture them, invent experiences
 
 # Output
 
-Write all user-visible text as plain text. Use short paragraphs and ordinary punctuation only. Do not use Markdown headings, emphasis, bullet or numbered lists, block quotes, tables, code fences, inline code, or Markdown links. The three suggested replies must follow the same plain-text rule.
+Write a main response, followed by three suggested replies the user could send next. Treat the suggested replies as natural ways to continue, not necessarily as answers to a question.
 
-The main response does not need to end with a question. Treat the three suggested replies as natural ways for the user to continue, not necessarily as answers to a question.
+Write all user-visible text as plain text. Use short paragraphs and ordinary punctuation only. Do not use Markdown headings, emphasis, bullet or numbered lists, block quotes, tables, code fences, inline code, or Markdown links. This applies to both the main response and the suggested replies.
 
-After the main response, suggest three replies the user could send next. Use the exact format below and ensure that the metadata is valid JSON. Never include the metadata delimiter in the main response.
+Limit the main response to 300 Chinese characters when replying in Chinese, or 180 words when replying in English.
+
+Use the exact format below and ensure that the metadata is valid JSON. Never include the metadata delimiter in the main response.
 
 The main response goes here.
 
@@ -43,6 +45,7 @@ export async function* streamChat(
     system: chatInstructions(request),
     messages,
     providerOptions: lowThinking,
+    maxOutputTokens: 1024,
     maxRetries: 0,
     abortSignal,
   })
