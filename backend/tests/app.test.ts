@@ -52,7 +52,7 @@ describe('wire contracts', () => {
       memories: [{ title: 'A past insight', summary: 'Freedom matters', date: '2026-09-17' }],
     }))
     const prompt = chatInstructions(request)
-    for (const phrase of ['plain text', '300 Chinese characters', '180 words', 'does not need to end with a question', 'specific, practical next step', 'gently humorous', 'Existentialism', 'I build things', 'Meaningful work', 'Decide', 'Freedom matters']) {
+    for (const phrase of ['plain text', '300 Chinese characters', '180 words', 'does not need to end with a question', 'specific, practical next step', 'natural, everyday language', 'unnecessary paraphrases', 'gently humorous', 'Existentialism', 'I build things', 'Meaningful work', 'Decide', 'Freedom matters']) {
       expect(prompt).toContain(phrase)
     }
     for (const heading of ['# User-selected mentor preferences', '## Communication styles', '## Approaches', '## Thinking lenses', '# User Context', '## User Profile', '## User Actions', '## User Memory']) {
