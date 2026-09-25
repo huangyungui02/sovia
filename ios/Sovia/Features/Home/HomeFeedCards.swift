@@ -29,7 +29,9 @@ struct SoviaTaskCard: View {
     let task: SoviaTask
     let canStart: Bool
     let showsFreeStart: Bool
+    let isReplacing: Bool
     let onStart: () -> Void
+    let onReplace: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -46,25 +48,45 @@ struct SoviaTaskCard: View {
                 .accessibilityIdentifier("home.task.prompt.\(task.cadenceRawValue)")
 
             if canStart {
-                Button(action: onStart) {
-                    HStack(spacing: 7) {
-                        if showsFreeStart {
-                            Text("Start for Free")
-                        } else {
-                            Text("Start")
+                HStack {
+                    if task.canReplace {
+                        Button(action: onReplace) {
+                            if isReplacing {
+                                ProgressView()
+                            } else {
+                                Label("Change", systemImage: "arrow.triangle.2.circlepath")
+                            }
                         }
-                        Image(systemName: "arrow.right")
+                        .buttonStyle(.plain)
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(.secondary)
+                        .disabled(isReplacing)
+                        .accessibilityLabel("Change this task")
+                        .accessibilityIdentifier("home.task.replace")
                     }
-                    .font(.subheadline.weight(.medium))
-                    .padding(.horizontal, 6)
+
+                    Spacer(minLength: 12)
+
+                    Button(action: onStart) {
+                        HStack(spacing: 7) {
+                            if showsFreeStart {
+                                Text("Start for Free")
+                            } else {
+                                Text("Start")
+                            }
+                            Image(systemName: "arrow.right")
+                        }
+                        .font(.subheadline.weight(.medium))
+                        .padding(.horizontal, 6)
+                    }
+                    .buttonStyle(.glass)
+                    .buttonBorderShape(.capsule)
+                    .disabled(isReplacing)
+                    .accessibilityLabel(showsFreeStart
+                        ? String(localized: "Begin this task for free")
+                        : String(localized: "Begin this task"))
+                    .accessibilityIdentifier("home.task.start.\(task.cadenceRawValue)")
                 }
-                .buttonStyle(.glass)
-                .buttonBorderShape(.capsule)
-                .accessibilityLabel(showsFreeStart
-                    ? String(localized: "Begin this task for free")
-                    : String(localized: "Begin this task"))
-                .accessibilityIdentifier("home.task.start.\(task.cadenceRawValue)")
-                .frame(maxWidth: .infinity, alignment: .trailing)
                 .padding(.top, 24)
             }
         }
@@ -72,7 +94,6 @@ struct SoviaTaskCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .homeCardSurface(cornerRadius: 24)
     }
-
 }
 
 struct HomeActiveActionsCard: View {
@@ -200,12 +221,31 @@ private extension View {
 }
 
 #if DEBUG
+#Preview("Exploration task · replaceable") {
+    SoviaTaskCard(
+        task: SoviaTask(
+            title: "Explore what meaningful work means to me",
+            userDescription: "Look at the tension between freedom and stability in your work.",
+            prompt: "Explore what meaningful work means to the user. Ask one question at a time.",
+            cadence: .oneTime
+        ),
+        canStart: true,
+        showsFreeStart: false,
+        isReplacing: false,
+        onStart: {},
+        onReplace: {}
+    )
+    .padding()
+}
+
 #Preview("Start Here · free start") {
     SoviaTaskCard(
         task: SoviaTask.onboardingTasks()[0],
         canStart: true,
         showsFreeStart: true,
-        onStart: {}
+        isReplacing: false,
+        onStart: {},
+        onReplace: {}
     )
     .padding()
     .environment(\.locale, Locale(identifier: "zh-Hans"))
@@ -216,7 +256,9 @@ private extension View {
         task: SoviaTask.onboardingTasks()[0],
         canStart: true,
         showsFreeStart: false,
-        onStart: {}
+        isReplacing: false,
+        onStart: {},
+        onReplace: {}
     )
     .padding()
     .environment(\.locale, Locale(identifier: "zh-Hans"))

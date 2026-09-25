@@ -38,7 +38,7 @@ Create a memory entry from this conversation, which the user has chosen to end. 
 
 # Next Task
 
-- If task.cadence is oneTime, next_task is required. It should be a new, one-time Sovia task that follows naturally from this conversation and the saved profile without repeating the current task. Write title and description in the user's language. Keep title short, specific, and inviting. Make description one concise, user-facing sentence about what they will explore, not an instruction to the mentor. Write prompt as a clear instruction to the mentor, including the requirement to ask only one question at a time. Do not turn it into a to-do list or a recurring review. If task.cadence is anything other than oneTime, next_task must be null.
+- If task.cadence is oneTime, next_task is required. It should be a new conversation theme grounded in this conversation and the saved profile, with room for the user to explore a meaningful question, tension, pattern, relationship, or life direction in depth. Do not repeat the current task. Keep it distinct from actions: no errands, small chores, habits, checklists, or deadlines. Write title and description in the user's language. Keep title short and inviting. Make description one concise, user-facing sentence about the theme they can explore, not an instruction to the mentor. Write prompt as a clear instruction to the mentor to explore the theme naturally, ask only one question at a time, and offer observations or perspectives when helpful. If task.cadence is anything other than oneTime, next_task must be null.
 `
 
 export const SUMMARY_REQUEST = 'Summarize the conversation above now. Return only the required structured output.'

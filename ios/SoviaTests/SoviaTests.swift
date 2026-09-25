@@ -38,6 +38,24 @@ struct SoviaTests {
 
         #expect(builtIn.isStartHere)
         #expect(!sameTitle.isStartHere)
+        #expect(!builtIn.canReplace)
+        #expect(sameTitle.canReplace)
+        sameTitle.markCompleted(at: .now)
+        #expect(!sameTitle.canReplace)
+    }
+
+    @MainActor @Test func taskReplacementRequestEncodesItsContext() throws {
+        let request = ReplaceTaskRequest(
+            currentTask: .init(title: "Work", description: "Explore work", prompt: "Discuss work"),
+            previousTitles: ["Values"],
+            profile: nil,
+            memories: []
+        )
+        let data = try JSONEncoder().encode(request)
+        let json = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let current = try #require(json["current_task"] as? [String: String])
+        #expect(current["title"] == "Work")
+        #expect(json["previous_titles"] as? [String] == ["Values"])
     }
 
     @Test func actionDueDateUsesTheEndOfTheSelectedLocalDay() throws {

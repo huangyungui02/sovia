@@ -2,11 +2,13 @@ import { Hono } from 'hono'
 import { ZodError } from 'zod'
 import { chatRouter } from './chat/router'
 import { summaryRouter } from './summary/router'
+import { tasksRouter } from './tasks/router'
 
 export const app = new Hono<{ Bindings: CloudflareBindings }>()
 
 app.route('/v1/chat', chatRouter)
 app.route('/v1/summary', summaryRouter)
+app.route('/v1/tasks', tasksRouter)
 
 app.get('/health', (c) => c.json({ status: 'ok' }))
 

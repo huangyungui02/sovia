@@ -55,6 +55,17 @@ export const TaskContextSchema = strictObject({
   cadence: z.enum(['oneTime', 'daily']),
 })
 
+export const ReplaceTaskRequestSchema = strictObject({
+  current_task: strictObject({
+    title: z.string().min(1),
+    description: z.string(),
+    prompt: z.string().min(1),
+  }),
+  previous_titles: z.array(z.string()).max(30).default([]),
+  profile: ProfileContextSchema.nullable().default(null),
+  memories: z.array(MemoryContextSchema).max(5).default([]),
+})
+
 const unique = (values: readonly string[]) => new Set(values).size === values.length
 
 export const MentorConfigSchema = strictObject({
@@ -130,3 +141,4 @@ export const SummaryRequestSchema = strictObject(conversationShape).superRefine(
 export type ChatRequest = z.infer<typeof ChatRequestSchema>
 export type SummaryRequest = z.infer<typeof SummaryRequestSchema>
 export type MentorConfig = z.infer<typeof MentorConfigSchema>
+export type ReplaceTaskRequest = z.infer<typeof ReplaceTaskRequestSchema>

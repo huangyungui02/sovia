@@ -113,6 +113,26 @@ struct SessionClient: Sendable {
         return try decoder.decode(SessionSummary.self, from: data)
     }
 
+    func replaceTask(
+        _ task: SoviaTask,
+        profile: SessionProfileContext?,
+        memories: [SessionMemoryContext],
+        previousTitles: [String]
+    ) async throws -> NextTaskDraft {
+        var request = URLRequest(url: baseURL.appending(path: "v1/tasks/replace"))
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try JSONEncoder().encode(ReplaceTaskRequest(
+            currentTask: .init(title: task.title, description: task.displayDescription, prompt: task.prompt),
+            previousTitles: previousTitles,
+            profile: profile,
+            memories: memories
+        ))
+        let (data, response) = try await session.data(for: request)
+        try Self.validate(response, body: data)
+        return try decoder.decode(NextTaskDraft.self, from: data)
+    }
+
     private static func validate(_ response: URLResponse, body: Data? = nil) throws {
         guard let httpResponse = response as? HTTPURLResponse else {
             throw SessionClientError.invalidResponse
@@ -123,6 +143,25 @@ struct SessionClient: Sendable {
                 detail ?? String(localized: "Server returned \(httpResponse.statusCode).")
             )
         }
+    }
+}
+
+struct ReplaceTaskRequest: Encodable {
+    struct CurrentTask: Encodable {
+        let title: String
+        let description: String
+        let prompt: String
+    }
+
+    let currentTask: CurrentTask
+    let previousTitles: [String]
+    let profile: SessionProfileContext?
+    let memories: [SessionMemoryContext]
+
+    enum CodingKeys: String, CodingKey {
+        case currentTask = "current_task"
+        case previousTitles = "previous_titles"
+        case profile, memories
     }
 }
 

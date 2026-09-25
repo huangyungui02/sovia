@@ -54,6 +54,10 @@ final class SoviaTask {
         templateRawValue == SoviaTaskTemplate.startHere.rawValue
     }
 
+    var canReplace: Bool {
+        cadence == .oneTime && templateRawValue == nil && completedAt == nil
+    }
+
     var displayTitle: String {
         switch SoviaTaskTemplate(rawValue: templateRawValue ?? "") {
         case .startHere: String(localized: "Start Here")

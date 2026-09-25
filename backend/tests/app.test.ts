@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { app } from '../src/index'
 import { splitCoachStream } from '../src/chat/output-parser'
 import { chatInstructions } from '../src/chat/service'
-import { ChatRequestSchema, MentorConfigSchema, SummaryRequestSchema, TaskContextSchema } from '../src/shared/schemas'
+import { ChatRequestSchema, MentorConfigSchema, ReplaceTaskRequestSchema, SummaryRequestSchema, TaskContextSchema } from '../src/shared/schemas'
 import { summaryInstructions } from '../src/summary/service'
 import { MemoryDraftSchema, NextTaskSchema, SuggestedActionSchema } from '../src/summary/schemas'
+import { replaceTaskInstructions } from '../src/tasks/service'
 
 const messages = (...contents: string[]) => contents.map((content, index) => ({
   role: index % 2 === 0 ? 'user' as const : 'assistant' as const,
@@ -112,6 +113,7 @@ describe('wire contracts', () => {
     }
     expect(prompt).not.toContain('# Keywords')
     expect(prompt.match(/# Personal Profile/g)).toHaveLength(1)
+    expect(prompt).toContain('Keep it distinct from actions')
   })
 
   it('normalizes and limits summary values', () => {
@@ -128,6 +130,21 @@ describe('wire contracts', () => {
     }
     expect(NextTaskSchema.parse(task)).toEqual(task)
     expect(() => NextTaskSchema.parse({ title: task.title, prompt: task.prompt })).toThrow()
+    expect(() => NextTaskSchema.parse({ ...task, title: '   ' })).toThrow()
+  })
+
+  it('replaces a task with a distinct exploration theme using validated context', () => {
+    const request = ReplaceTaskRequestSchema.parse({
+      current_task: { title: 'Work', description: 'Explore work', prompt: 'Discuss work' },
+      previous_titles: ['Values'],
+      profile: { current_focus: ['Career change'] },
+      memories: [{ title: 'A choice', summary: 'I want more freedom', date: '2026-09-25' }],
+    })
+    const instructions = replaceTaskInstructions(request)
+    for (const phrase of ['conversation theme', 'not aim to complete a small chore', 'different theme', 'Career change', 'A choice', 'Values']) {
+      expect(instructions).toContain(phrase)
+    }
+    expect(() => ReplaceTaskRequestSchema.parse({ ...request, unexpected: true })).toThrow()
   })
 })
 
@@ -157,5 +174,14 @@ describe('Hono app', () => {
       body: JSON.stringify(payload(messages('Hello', 'not a valid chat ending'))),
     })
     expect(invalid.status).toBe(422)
+  })
+
+  it('validates replacement requests before generating a task', async () => {
+    const response = await app.request('/v1/tasks/replace', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ current_task: { title: '' } }),
+    })
+    expect(response.status).toBe(422)
   })
 })

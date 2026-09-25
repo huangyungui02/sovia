@@ -8,21 +8,29 @@ private enum HomeSession: Hashable {
 
 private enum HomePendingAction: Hashable {
     case task(UUID)
+    case replace(UUID)
     case input(SessionInputMode)
     case freeform(String)
 }
 
 struct HomeView: View {
+    @Environment(\.modelContext) private var modelContext
     @Environment(SubscriptionAccess.self) private var subscriptionAccess
     @Query(sort: \MemoryEntry.date, order: .reverse) private var memories: [MemoryEntry]
     @Query(sort: \SoviaTask.createdAt) private var tasks: [SoviaTask]
     @Query(sort: \ActionItem.createdAt) private var actions: [ActionItem]
+    @Query private var profiles: [ReflectionProfile]
     @State private var submittedPrompt = ""
     @State private var selectedSession: HomeSession?
     @State private var inputMode: SessionInputMode?
     @State private var selectedDate = Calendar.current.startOfDay(for: Date.now)
     @State private var showsMentorSettings = false
     @State private var pendingAction: HomePendingAction?
+    @State private var replacingTaskID: UUID?
+    @State private var rejectedTaskTitles: [UUID: [String]] = [:]
+    @State private var replacementError: String?
+
+    private let client = SessionClient()
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 60)) { timeline in
@@ -87,6 +95,14 @@ struct HomeView: View {
             if !isPresented, !subscriptionAccess.hasPremium {
                 pendingAction = nil
             }
+        }
+        .alert("Couldn't change task", isPresented: Binding(
+            get: { replacementError != nil },
+            set: { if !$0 { replacementError = nil } }
+        )) {
+            Button("OK") { replacementError = nil }
+        } message: {
+            Text(replacementError ?? "")
         }
     }
 
@@ -155,9 +171,12 @@ struct HomeView: View {
                         SoviaTaskCard(
                             task: task,
                             canStart: calendar.isDate(selectedDay, inSameDayAs: today),
-                            showsFreeStart: task.isStartHere && !subscriptionAccess.starterIsCompleted
+                            showsFreeStart: task.isStartHere && !subscriptionAccess.starterIsCompleted,
+                            isReplacing: replacingTaskID == task.id
                         ) {
                             request(.task(task.id), isStartHere: task.isStartHere)
+                        } onReplace: {
+                            request(.replace(task.id), isStartHere: false)
                         }
                     }
                 }
@@ -255,10 +274,45 @@ struct HomeView: View {
         switch action {
         case .task(let id):
             selectedSession = .task(id)
+        case .replace(let id):
+            Task { await replaceTask(id: id) }
         case .input(let mode):
             inputMode = mode
         case .freeform(let prompt):
             selectedSession = .freeform(prompt)
+        }
+    }
+
+    @MainActor
+    private func replaceTask(id: UUID) async {
+        guard replacingTaskID == nil,
+              let task = tasks.first(where: { $0.id == id && $0.canReplace }) else { return }
+        replacingTaskID = id
+        defer { replacingTaskID = nil }
+
+        do {
+            let priorTitle = task.title
+            let previousTitles = tasks.filter { $0.id != id && $0.cadence == .oneTime }.map(\.title)
+                + (rejectedTaskTitles[id] ?? [])
+            let replacement = try await client.replaceTask(
+                task,
+                profile: profiles.first.map(SessionProfileContext.init),
+                memories: Array(memories.prefix(5)).map(SessionMemoryContext.init),
+                previousTitles: Array(previousTitles.suffix(30))
+            )
+            guard !Task.isCancelled else { return }
+            task.title = replacement.title
+            task.userDescription = replacement.description
+            task.prompt = replacement.prompt
+            do {
+                try modelContext.save()
+                rejectedTaskTitles[id, default: []].append(priorTitle)
+            } catch {
+                modelContext.rollback()
+                throw error
+            }
+        } catch {
+            replacementError = error.localizedDescription
         }
     }
 }
