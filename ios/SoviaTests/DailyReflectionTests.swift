@@ -10,57 +10,44 @@ struct DailyReflectionTests {
         return try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)])
     }
 
-    @Test func firstReflectionCapsEveryActionCategoryAndSortsByItsOwnDate() {
-        let now = Date(timeIntervalSince1970: 1_800_000_000)
-        let calendar = Calendar.current
-        var actions: [ActionItem] = []
-        for index in (1...4).reversed() {
-            let event = now.addingTimeInterval(-Double(index) * 60)
-            let activeDueDate = calendar.date(byAdding: .day, value: index, to: now)!
-            let pausedDueDate = calendar.date(byAdding: .day, value: -index, to: now)!
-            actions.append(ActionItem(title: "Active \(index)", dueDate: activeDueDate, createdAt: .distantPast))
-            actions.append(ActionItem(title: "Completed \(index)", dueDate: .distantPast, isComplete: true, completedAt: event, createdAt: .distantPast))
-            actions.append(ActionItem(title: "Paused \(index)", dueDate: pausedDueDate, createdAt: .distantPast))
-            actions.append(ActionItem(title: "Cancelled \(index)", dueDate: .distantFuture, isAbandoned: true,
-                                      cancellationReason: "Changed priorities", abandonedAt: event, createdAt: .distantPast))
+    @Test func actionsIncludeEveryEventInWindowOnlyOnce() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "Asia/Shanghai"))
+        let now = try #require(calendar.date(from: DateComponents(year: 2026, month: 9, day: 25, hour: 12)))
+        let start = try #require(calendar.date(from: DateComponents(year: 2026, month: 9, day: 24, hour: 20)))
+        let old = start.addingTimeInterval(-1)
+        var actions: [ActionItem] = [
+            ActionItem(title: "Paused", dueDate: start, createdAt: old),
+            ActionItem(title: "Abandoned", dueDate: .distantFuture, isAbandoned: true,
+                       cancellationReason: "Changed plans", abandonedAt: now.addingTimeInterval(-60), createdAt: old),
+            ActionItem(title: "Completed", dueDate: .distantFuture, isComplete: true,
+                       completedAt: now.addingTimeInterval(-120), createdAt: old),
+            ActionItem(title: "Created and completed", dueDate: .distantFuture, isComplete: true,
+                       completedAt: now.addingTimeInterval(-180), createdAt: start),
+            ActionItem(title: "Old active", dueDate: .distantFuture, createdAt: old),
+            ActionItem(title: "Old paused", dueDate: old.addingTimeInterval(-86_400), createdAt: .distantPast),
+            ActionItem(title: "Future", dueDate: .distantFuture, createdAt: now.addingTimeInterval(1)),
+        ]
+        for index in 1...4 {
+            actions.append(ActionItem(title: "Created \(index)", dueDate: .distantFuture,
+                                      createdAt: start.addingTimeInterval(Double(index))))
         }
-        let selected = SessionActionContext.selectForDailyReflection(from: actions, since: nil, at: now)
-        #expect(selected.count == 12)
-        for (status, prefix) in [("active", "Active"), ("completed", "Completed"), ("paused", "Paused"), ("abandoned", "Cancelled")] {
-            #expect(selected.filter { $0.status == status }.map(\.title) == (1...3).map { "\(prefix) \($0)" })
-        }
+
+        let selected = SessionActionContext.selectForDailyReflection(from: actions, since: start, at: now)
+        let titles = selected.map(\.title)
+        #expect(selected.count == 8)
+        #expect(Set(titles) == Set(["Paused", "Abandoned", "Completed", "Created and completed",
+                                   "Created 1", "Created 2", "Created 3", "Created 4"]))
+        #expect(titles.filter { $0 == "Created and completed" }.count == 1)
     }
 
-    @Test func subsequentReflectionExcludesEventsAtOrBeforePreviousCompletionAndAfterStart() {
-        let calendar = Calendar.current
-        let today = calendar.startOfDay(for: Date(timeIntervalSince1970: 1_800_000_000))
-        let now = calendar.date(byAdding: .hour, value: 12, to: today)!
-        let previousDay = calendar.date(byAdding: .day, value: -3, to: today)!
-        let previous = ActionItem.endOfDay(containing: previousDay, calendar: calendar)
-        let dates = [previous.addingTimeInterval(-1), previous, previous.addingTimeInterval(1), now, now.addingTimeInterval(1)]
-        var actions: [ActionItem] = []
-        for (index, date) in dates.enumerated() {
-            actions.append(ActionItem(title: "Completed \(index)", dueDate: .distantPast, isComplete: true, completedAt: date, createdAt: .distantPast))
-            actions.append(ActionItem(title: "Cancelled \(index)", dueDate: .distantFuture, isAbandoned: true,
-                                      cancellationReason: "Changed plans", abandonedAt: date, createdAt: .distantPast))
-        }
-        actions.append(ActionItem(title: "Old pause", dueDate: previousDay, createdAt: .distantPast))
-        actions.append(ActionItem(
-            title: "Recent pause",
-            dueDate: calendar.date(byAdding: .day, value: 1, to: previousDay)!,
-            createdAt: .distantPast
-        ))
-        let selected = SessionActionContext.selectForDailyReflection(from: actions, since: previous, at: now)
-        #expect(selected.filter { $0.status == "completed" }.map(\.title) == ["Completed 3", "Completed 2"])
-        #expect(selected.filter { $0.status == "abandoned" }.map(\.title) == ["Cancelled 3", "Cancelled 2"])
-        #expect(selected.filter { $0.status == "paused" }.map(\.title) == ["Recent pause"])
-    }
-
-    @Test func memoryWindowIncludesPreviousDailyMemoryAndLimitsNewestFive() throws {
+    @Test func yesterdayReflectionIncludesAllMemoriesSinceItsCompletion() throws {
         let container = try makeContainer()
         let context = container.mainContext
-        let previous = Date(timeIntervalSince1970: 1_800_000_000)
-        let now = previous.addingTimeInterval(3600)
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "Asia/Shanghai"))
+        let previous = try #require(calendar.date(from: DateComponents(year: 2026, month: 9, day: 24, hour: 9)))
+        let now = try #require(calendar.date(from: DateComponents(year: 2026, month: 9, day: 25, hour: 12)))
         for (title, date) in [
             ("Too old", previous.addingTimeInterval(-1)), ("Previous daily memory", previous),
             ("New memory", previous.addingTimeInterval(1)), ("At start", now),
@@ -69,29 +56,42 @@ struct DailyReflectionTests {
             context.insert(MemoryEntry(date: date, title: title, summary: "Summary", category: date == previous ? .dailyReflection : .chat))
         }
         try context.save()
-        let snapshot = try DailyReflectionSnapshot.load(in: context, at: now)
+        let snapshot = try DailyReflectionSnapshot.load(in: context, at: now, calendar: calendar)
         #expect(snapshot.previousCompletedAt == previous)
         #expect(snapshot.memories.map(\.title) == ["At start", "New memory", "Previous daily memory"])
         for index in 1...6 {
             context.insert(MemoryEntry(date: previous.addingTimeInterval(Double(index) * 60), title: "Recent \(index)", summary: "Summary", category: .chat))
         }
         try context.save()
-        let capped = try DailyReflectionSnapshot.load(in: context, at: now)
-        #expect(capped.memories.map(\.title) == ["At start", "Recent 6", "Recent 5", "Recent 4", "Recent 3"])
+        let all = try DailyReflectionSnapshot.load(in: context, at: now, calendar: calendar)
+        #expect(all.memories.count == 9)
+        #expect(all.memories.map(\.title) == ["At start", "Recent 6", "Recent 5", "Recent 4", "Recent 3",
+                                             "Recent 2", "Recent 1", "New memory", "Previous daily memory"])
         #expect(snapshot.memories.count == 3, "The snapshot must stay unchanged during the conversation")
     }
 
-    @Test func firstReflectionLoadsLatestHistoricalMemories() throws {
+    @Test func noYesterdayReflectionUsesPrevious24HoursEvenWhenOlderReflectionExists() throws {
         let container = try makeContainer()
         let context = container.mainContext
         let now = Date(timeIntervalSince1970: 1_800_000_000)
-        for index in 1...7 {
-            context.insert(MemoryEntry(date: now.addingTimeInterval(-Double(index) * 86_400), title: "Memory \(index)", summary: "Summary", category: .chat))
+        for (title, date, category) in [
+            ("Older daily", now.addingTimeInterval(-48 * 3600), MemoryCategory.dailyReflection),
+            ("Too old", now.addingTimeInterval(-86_401), .chat),
+            ("At cutoff", now.addingTimeInterval(-86_400), .chat),
+            ("Recent", now.addingTimeInterval(-60), .chat),
+            ("Future", now.addingTimeInterval(1), .chat),
+        ] {
+            context.insert(MemoryEntry(date: date, title: title, summary: "Summary", category: category))
         }
+        context.insert(ActionItem(title: "Recent action", dueDate: .distantFuture,
+                                  createdAt: now.addingTimeInterval(-60)))
+        context.insert(ActionItem(title: "Old action", dueDate: .distantFuture,
+                                  createdAt: now.addingTimeInterval(-86_401)))
         try context.save()
         let snapshot = try DailyReflectionSnapshot.load(in: context, at: now)
         #expect(snapshot.previousCompletedAt == nil)
-        #expect(snapshot.memories.map(\.title) == (1...5).map { "Memory \($0)" })
+        #expect(snapshot.memories.map(\.title) == ["Recent", "At cutoff"])
+        #expect(snapshot.actions.map(\.title) == ["Recent action"])
     }
 
     @Test func completionPersistsLocksLocalDayAndOpensFollowingDay() throws {

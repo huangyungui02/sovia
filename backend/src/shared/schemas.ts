@@ -88,7 +88,7 @@ const conversationShape = {
   profile: ProfileContextSchema.nullable().default(null),
   mentor: MentorConfigSchema,
   actions: z.array(ActionContextSchema),
-  memories: z.array(MemoryContextSchema).max(5),
+  memories: z.array(MemoryContextSchema),
   daily_reflection: DailyReflectionContextSchema.nullable().default(null),
   task: TaskContextSchema.nullable().default(null),
 } satisfies z.ZodRawShape

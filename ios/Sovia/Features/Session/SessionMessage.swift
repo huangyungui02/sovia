@@ -108,20 +108,29 @@ struct SessionActionContext: Encodable {
         return try context.fetch(query).map { SessionActionContext(action: $0, at: date) }
     }
 
-    static func selectForDailyReflection(from actions: [ActionItem], since previous: Date?, at date: Date) -> [SessionActionContext] {
-        let active = actions.filter { $0.status(at: date) == .active && $0.createdAt <= date }
-            .sorted { $0.dueDate < $1.dueDate }.prefix(3)
-        let completed = recent(.completed, date: \.completionDate)
-        let paused = recent(.paused, date: \.dueDate)
-        let cancelled = recent(.abandoned, date: \.abandonmentDate)
-        return (Array(active) + completed + paused + cancelled).map { SessionActionContext(action: $0, at: date) }
+    static func selectForDailyReflection(from actions: [ActionItem], since start: Date, at date: Date) -> [SessionActionContext] {
+        func inWindow(_ event: Date) -> Bool { event >= start && event <= date }
 
-        func recent(_ status: ActionStatus, date eventDate: KeyPath<ActionItem, Date>) -> [ActionItem] {
-            Array(actions.filter {
-                let event = $0[keyPath: eventDate]
-                return $0.status(at: date) == status && event <= date && (previous.map { event > $0 } ?? true)
-            }.sorted { $0[keyPath: eventDate] > $1[keyPath: eventDate] }.prefix(3))
+        return actions.compactMap { action -> (ActionItem, Date)? in
+            guard action.createdAt <= date else { return nil }
+            let status = action.status(at: date)
+            var events: [Date] = []
+            if inWindow(action.createdAt) { events.append(action.createdAt) }
+            switch status {
+            case .active:
+                break
+            case .paused:
+                if inWindow(action.dueDate) { events.append(action.dueDate) }
+            case .abandoned:
+                if inWindow(action.abandonmentDate) { events.append(action.abandonmentDate) }
+            case .completed:
+                if inWindow(action.completionDate) { events.append(action.completionDate) }
+            }
+            guard let latestEvent = events.max() else { return nil }
+            return (action, latestEvent)
         }
+        .sorted { $0.1 > $1.1 }
+        .map { SessionActionContext(action: $0.0, at: date) }
     }
 
     enum CodingKeys: String, CodingKey {

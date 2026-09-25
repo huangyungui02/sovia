@@ -77,6 +77,22 @@ describe('wire contracts', () => {
     expect(chatInstructions(legacy)).not.toContain('up to three active actions with the nearest due dates')
   })
 
+  it('accepts all daily reflection memories and describes the supplied period', () => {
+    const request = ChatRequestSchema.parse(payload(messages('How was my day?'), {
+      daily_reflection: { previous_completed_at: null, started_at: '2026-09-25T12:00:00Z' },
+      memories: Array.from({ length: 6 }, (_, index) => ({
+        title: `Memory ${index}`,
+        summary: 'A recent event',
+        date: '2026-09-25T08:00:00Z',
+      })),
+    }))
+    expect(request.memories).toHaveLength(6)
+    const prompt = chatInstructions(request)
+    expect(prompt).toContain('use the recent context supplied by the device')
+    expect(prompt).toContain('Memory 5')
+    expect(prompt).not.toContain('up to five recent conversation summaries')
+  })
+
   it('places task guidance in its own section', () => {
     const request = ChatRequestSchema.parse(payload(messages('Help me reflect'), {
       task: { title: 'Look back', prompt: 'Reflect on a recent choice', cadence: 'oneTime' },

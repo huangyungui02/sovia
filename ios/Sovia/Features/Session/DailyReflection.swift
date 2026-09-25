@@ -14,21 +14,20 @@ struct DailyReflectionSnapshot {
         )
     }
 
-    static func load(in context: ModelContext, at date: Date = .now) throws -> DailyReflectionSnapshot {
-        let previous = try MemoryEntry.latestDailyReflection(in: context)?.date
+    static func load(in context: ModelContext, at date: Date = .now, calendar: Calendar = .current) throws -> DailyReflectionSnapshot {
+        let latest = try MemoryEntry.latestDailyReflection(in: context)?.date
+        let yesterday = calendar.date(byAdding: .day, value: -1, to: date)!
+        let previous = latest.flatMap { calendar.isDate($0, inSameDayAs: yesterday) ? $0 : nil }
+        let start = previous ?? date.addingTimeInterval(-24 * 60 * 60)
         let actions = try context.fetch(FetchDescriptor<ActionItem>())
-        var query = FetchDescriptor<MemoryEntry>(sortBy: [SortDescriptor(\MemoryEntry.date, order: .reverse)])
-        if let previous {
-            // Include the memory saved at the previous daily reflection's completion.
-            query.predicate = #Predicate { $0.date >= previous && $0.date <= date }
-        } else {
-            query.predicate = #Predicate { $0.date <= date }
-        }
-        query.fetchLimit = 5
+        let query = FetchDescriptor<MemoryEntry>(
+            predicate: #Predicate { $0.date >= start && $0.date <= date },
+            sortBy: [SortDescriptor(\MemoryEntry.date, order: .reverse)]
+        )
         return DailyReflectionSnapshot(
             startedAt: date,
             previousCompletedAt: previous,
-            actions: SessionActionContext.selectForDailyReflection(from: actions, since: previous, at: date),
+            actions: SessionActionContext.selectForDailyReflection(from: actions, since: start, at: date),
             memories: try context.fetch(query).map { SessionMemoryContext(memory: $0) }
         )
     }
