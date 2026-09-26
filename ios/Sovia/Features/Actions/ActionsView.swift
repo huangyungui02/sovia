@@ -221,21 +221,11 @@ struct ActionsView: View {
                             withAnimation { row.item.restore() }
                         }
                         .tint(swipeActionTint)
-                        Button("Delete", systemImage: "trash", role: .destructive) {
-                            guard row.item.isCancelled else { return }
-                            withAnimation { modelContext.delete(row.item) }
-                        }
-                        .tint(.red)
                     case .completed:
                         Button("Reopen", systemImage: "arrow.uturn.backward") {
                             withAnimation { row.item.reopen() }
                         }
                         .tint(swipeActionTint)
-                        Button("Delete", systemImage: "trash", role: .destructive) {
-                            guard row.item.isComplete else { return }
-                            withAnimation { modelContext.delete(row.item) }
-                        }
-                        .tint(.red)
                     case .active, .paused:
                         Button("Complete", systemImage: "checkmark") {
                             withAnimation { row.item.markComplete() }
@@ -246,6 +236,10 @@ struct ActionsView: View {
                         }
                         .tint(.red)
                     }
+                    Button("Delete", systemImage: "trash", role: .destructive) {
+                        withAnimation { modelContext.delete(row.item) }
+                    }
+                    .tint(.red)
                 }
                 .listRowInsets(.init(top: 8, leading: 18, bottom: 8, trailing: 10))
                 .listRowSeparator(.hidden)

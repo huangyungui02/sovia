@@ -2112,16 +2112,6 @@
         }
       }
     },
-    "The reason will stay with this action until you delete it." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在你删除这项行动前，放弃原因会一直保留。"
-          }
-        }
-      }
-    },
     "The server returned an invalid response." : {
       "localizations" : {
         "zh-Hans" : {

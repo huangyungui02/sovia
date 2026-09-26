@@ -137,13 +137,13 @@ struct ActionDetailView: View {
             Button("Reopen", systemImage: "arrow.uturn.backward") {
                 withAnimation { item.reopen() }
             }
-            Button("Delete", systemImage: "trash", role: .destructive) {
-                showDeleteConfirmation = true
-            }
         case .abandoned:
             Button("Restore", systemImage: "arrow.uturn.backward") {
                 withAnimation { item.restore() }
             }
+        }
+        Button("Delete", systemImage: "trash", role: .destructive) {
+            showDeleteConfirmation = true
         }
     }
 
@@ -227,8 +227,6 @@ struct AbandonActionView: View {
                     )
                     .lineLimit(3...6)
                     .focused($isReasonFocused)
-                } footer: {
-                    Text("The reason will stay with this action until you delete it.")
                 }
             }
             .navigationTitle("Abandon action")
@@ -250,4 +248,3 @@ struct AbandonActionView: View {
         .task { isReasonFocused = true }
     }
 }
-
