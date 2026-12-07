@@ -1,14 +1,13 @@
 import SwiftUI
 
 struct HomeCalendarView: View {
+    @Environment(\.calendar) private var calendar
     @Binding var selectedDate: Date
     let today: Date
     let completedDates: [Date]
 
     @State private var visibleWeek: Int? = 0
     @ScaledMetric(relativeTo: .body) private var weekHeight = 84
-    private let calendar = Calendar.current
-
     private var currentWeek: Date {
         calendar.dateInterval(of: .weekOfYear, for: today)!.start
     }

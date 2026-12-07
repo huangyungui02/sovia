@@ -13,12 +13,20 @@ private enum HomePendingAction: Hashable {
     case freeform(String)
 }
 
+private struct GeneratedReview: Identifiable {
+    let period: ReviewPeriod
+    let generation: ReviewGeneration
+    var id: String { period.id }
+}
+
 struct HomeView: View {
+    @Environment(\.calendar) private var calendar
     @Environment(\.modelContext) private var modelContext
     @Environment(SubscriptionAccess.self) private var subscriptionAccess
     @Query(sort: \MemoryEntry.date, order: .reverse) private var memories: [MemoryEntry]
     @Query(sort: \SoviaTask.createdAt) private var tasks: [SoviaTask]
     @Query(sort: \ActionItem.createdAt) private var actions: [ActionItem]
+    @Query(sort: \Review.periodStart, order: .reverse) private var reviews: [Review]
     @Query private var profiles: [ReflectionProfile]
     @State private var submittedPrompt = ""
     @State private var selectedSession: HomeSession?
@@ -29,6 +37,9 @@ struct HomeView: View {
     @State private var replacingTaskID: UUID?
     @State private var rejectedTaskTitles: [UUID: [String]] = [:]
     @State private var replacementError: String?
+    @State private var generatingReview: ReviewPeriod?
+    @State private var generatedReview: GeneratedReview?
+    @State private var reviewError: String?
 
     private let client = SessionClient()
 
@@ -44,8 +55,8 @@ struct HomeView: View {
                 .padding(.bottom, 32)
             }
             .scrollIndicators(.hidden)
-            .onChange(of: Calendar.current.startOfDay(for: timeline.date)) { previous, current in
-                if Calendar.current.isDate(selectedDate, inSameDayAs: previous) {
+            .onChange(of: calendar.startOfDay(for: timeline.date)) { previous, current in
+                if calendar.isDate(selectedDate, inSameDayAs: previous) {
                     selectedDate = current
                 }
             }
@@ -66,6 +77,9 @@ struct HomeView: View {
         }
         .sheet(isPresented: $showsMentorSettings) {
             MentorSettingsView()
+        }
+        .sheet(item: $generatedReview) { generated in
+            ReviewGeneratedView(generation: generated.generation, period: generated.period)
         }
         .sheet(item: $inputMode, onDismiss: {
             if !submittedPrompt.isEmpty {
@@ -104,6 +118,14 @@ struct HomeView: View {
         } message: {
             Text(replacementError ?? "")
         }
+        .alert("Couldn't create review", isPresented: Binding(
+            get: { reviewError != nil },
+            set: { if !$0 { reviewError = nil } }
+        )) {
+            Button("OK", role: .cancel) { reviewError = nil }
+        } message: {
+            Text(reviewError ?? "")
+        }
     }
 
     private var activityDates: [Date] {
@@ -122,7 +144,7 @@ struct HomeView: View {
 
     private func completionMemory(for task: SoviaTask, on date: Date) -> MemoryEntry? {
         memories.first { memory in
-            guard Calendar.current.isDate(memory.date, inSameDayAs: date) else { return false }
+            guard calendar.isDate(memory.date, inSameDayAs: date) else { return false }
             if memory.soviaTaskID == task.id { return true }
             return task.cadence == .daily && memory.soviaTaskID == nil
                 && memory.category == .dailyReflection
@@ -137,13 +159,13 @@ struct HomeView: View {
 
     private func completedActions(on date: Date) -> [ActionItem] {
         actions
-            .filter { $0.isComplete && Calendar.current.isDate($0.completionDate, inSameDayAs: date) }
+            .filter { $0.isComplete && calendar.isDate($0.completionDate, inSameDayAs: date) }
             .sorted { $0.completionDate > $1.completionDate }
     }
 
     private func memories(on date: Date) -> [MemoryEntry] {
         memories
-            .filter { Calendar.current.isDate($0.date, inSameDayAs: date) }
+            .filter { calendar.isDate($0.date, inSameDayAs: date) }
             .sorted { $0.date > $1.date }
     }
 
@@ -155,7 +177,6 @@ struct HomeView: View {
     }
 
     private func homeFeed(at date: Date, today: Date) -> some View {
-        let calendar = Calendar.current
         let selectedDay = calendar.startOfDay(for: date)
         let todayStart = calendar.startOfDay(for: today)
         let isPast = selectedDay < todayStart
@@ -163,9 +184,12 @@ struct HomeView: View {
         let inProgress = isPast ? [] : activeActions(on: selectedDay, today: today)
         let completed = isPast ? completedActions(on: selectedDay) : []
         let dayMemories = memories(on: selectedDay)
+        let reviewPeriods = ReviewKind.allCases.compactMap {
+            ReviewPeriod.scheduled(on: selectedDay, kind: $0, calendar: calendar)
+        }
 
         return LazyVStack(alignment: .leading, spacing: 26) {
-            if !exploration.isEmpty {
+            if !reviewPeriods.isEmpty || !exploration.isEmpty {
                 HomeFeedSection(title: "Explore") {
                     ForEach(exploration, id: \.id) { task in
                         SoviaTaskCard(
@@ -177,6 +201,28 @@ struct HomeView: View {
                             request(.task(task.id), isStartHere: task.isStartHere)
                         } onReplace: {
                             request(.replace(task.id), isStartHere: false)
+                        }
+                    }
+
+                    ForEach(reviewPeriods) { period in
+                        if let review = savedReview(for: period), let content = review.content {
+                            NavigationLink {
+                                ReviewDetailView(review: review, period: period)
+                            } label: {
+                                HomeReviewCard(period: period, content: content, today: today,
+                                               hasMemories: true, isGenerating: false, onGenerate: {})
+                            }
+                            .buttonStyle(.plain)
+                        } else {
+                            HomeReviewCard(
+                                period: period,
+                                content: nil,
+                                today: today,
+                                hasMemories: memories.contains { period.contains($0.date) },
+                                isGenerating: generatingReview == period
+                            ) {
+                                Task { await generateReview(for: period) }
+                            }
                         }
                     }
                 }
@@ -280,6 +326,44 @@ struct HomeView: View {
             inputMode = mode
         case .freeform(let prompt):
             selectedSession = .freeform(prompt)
+        }
+    }
+
+    @MainActor
+    private func savedReview(for period: ReviewPeriod) -> Review? {
+        reviews.first { $0.periodStart == period.start && $0.kind == period.kind }
+    }
+
+    @MainActor
+    private func generateReview(for period: ReviewPeriod) async {
+        let periodMemories = memories.filter { period.contains($0.date) }.sorted { $0.date < $1.date }
+        guard generatingReview == nil, period.isDue(calendar: calendar), !periodMemories.isEmpty,
+              savedReview(for: period) == nil else { return }
+        generatingReview = period
+        defer { generatingReview = nil }
+
+        do {
+            let previousStart = calendar.date(byAdding: period.kind.calendarComponent, value: -1,
+                                              to: period.start)
+            let previousReview = previousStart.flatMap { start in
+                savedReview(for: ReviewPeriod(start: start, end: period.start, kind: period.kind))
+            }
+            let sourceKind: ReviewKind? = switch period.kind {
+            case .weekly: nil
+            case .monthly: .weekly
+            case .yearly: .monthly
+            }
+            let sourceReviews = reviews.filter { $0.kind == sourceKind && period.contains($0.periodStart) }
+                .sorted { $0.periodStart < $1.periodStart }
+            let result = try await client.generateReview(
+                for: period, memories: periodMemories, profile: profiles.first,
+                previousReview: previousReview, sourceReviews: sourceReviews
+            )
+            guard !Task.isCancelled, savedReview(for: period) == nil else { return }
+            _ = try Review.saveGenerated(result.review, for: period, in: modelContext)
+            generatedReview = GeneratedReview(period: period, generation: result)
+        } catch {
+            reviewError = error.localizedDescription
         }
     }
 

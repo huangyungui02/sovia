@@ -4,6 +4,16 @@
     ", " : {
 
     },
+    "%@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
     "%lld actions" : {
       "localizations" : {
         "zh-Hans" : {
@@ -20,6 +30,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld 条记忆"
+          }
+        }
+      }
+    },
+    "%lld monthly reviews" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 篇月度回顾"
+          }
+        }
+      }
+    },
+    "%lld weekly reviews" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 篇每周回顾"
+          }
+        }
+      }
+    },
+    "%lld yearly reviews" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 篇年度回顾"
           }
         }
       }
@@ -394,6 +434,16 @@
         }
       }
     },
+    "Challenge" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "挑战"
+          }
+        }
+      }
+    },
     "Change" : {
       "localizations" : {
         "zh-Hans" : {
@@ -414,12 +464,12 @@
         }
       }
     },
-    "Challenge" : {
+    "Changes" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "挑战"
+            "value" : "变化"
           }
         }
       }
@@ -564,6 +614,16 @@
         }
       }
     },
+    "Couldn't create review" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法生成回顾"
+          }
+        }
+      }
+    },
     "Couldn't delete action" : {
       "localizations" : {
         "zh-Hans" : {
@@ -580,6 +640,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法删除记忆"
+          }
+        }
+      }
+    },
+    "Couldn't delete review" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法删除回顾"
           }
         }
       }
@@ -644,12 +714,62 @@
         }
       }
     },
+    "Couldn't update profile" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法更新档案"
+          }
+        }
+      }
+    },
+    "Create monthly review" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生成月度回顾"
+          }
+        }
+      }
+    },
+    "Create weekly review" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生成每周回顾"
+          }
+        }
+      }
+    },
+    "Create yearly review" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生成年度回顾"
+          }
+        }
+      }
+    },
     "Created" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "创建时间"
+          }
+        }
+      }
+    },
+    "Creating review…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在生成回顾…"
           }
         }
       }
@@ -744,6 +864,16 @@
         }
       }
     },
+    "Delete review" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除回顾"
+          }
+        }
+      }
+    },
     "Delete this action?" : {
       "localizations" : {
         "zh-Hans" : {
@@ -760,6 +890,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "删除这条记忆？"
+          }
+        }
+      }
+    },
+    "Delete this review?" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除这篇回顾？"
           }
         }
       }
@@ -994,6 +1134,16 @@
         }
       }
     },
+    "Highlights" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重要节点"
+          }
+        }
+      }
+    },
     "Home" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1127,12 +1277,42 @@
         }
       }
     },
+    "Insights" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深层理解"
+          }
+        }
+      }
+    },
     "Item" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "内容"
+          }
+        }
+      }
+    },
+    "Journey" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "历程"
+          }
+        }
+      }
+    },
+    "Journey section" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "历程分类"
           }
         }
       }
@@ -1217,6 +1397,16 @@
         }
       }
     },
+    "Look back with Sovia." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "和 Sovia 一起回顾这段时间。"
+          }
+        }
+      }
+    },
     "Mail Unavailable" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1257,6 +1447,17 @@
         }
       }
     },
+    "Memories" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "记忆"
+          }
+        }
+      }
+    },
     "Memory" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1287,12 +1488,32 @@
         }
       }
     },
+    "Monthly review" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "月度回顾"
+          }
+        }
+      }
+    },
     "New action" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "新建行动"
+          }
+        }
+      }
+    },
+    "Next focus" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一阶段关注"
           }
         }
       }
@@ -1343,6 +1564,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "没有找到相关记忆"
+          }
+        }
+      }
+    },
+    "No matching reviews" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有找到相关回顾"
           }
         }
       }
@@ -1495,6 +1726,16 @@
         }
       }
     },
+    "Patterns" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重复模式"
+          }
+        }
+      }
+    },
     "Paused" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1571,6 +1812,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "追问你的假设，提醒你可能忽略的地方。"
+          }
+        }
+      }
+    },
+    "Read review" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看回顾"
           }
         }
       }
@@ -1655,6 +1906,26 @@
         }
       }
     },
+    "Review actions" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回顾操作"
+          }
+        }
+      }
+    },
+    "Reviews" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回顾"
+          }
+        }
+      }
+    },
     "Save" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1731,6 +2002,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "搜索你的记忆"
+          }
+        }
+      }
+    },
+    "Search your reviews" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索你的回顾"
           }
         }
       }
@@ -2122,6 +2403,16 @@
         }
       }
     },
+    "There are no memories to review this period." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这一阶段还没有可以回顾的记忆。"
+          }
+        }
+      }
+    },
     "Things you have decided to pursue over the long term." : {
       "localizations" : {
         "zh-Hans" : {
@@ -2345,6 +2636,16 @@
         }
       }
     },
+    "Weekly review" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每周回顾"
+          }
+        }
+      }
+    },
     "What is important to you?" : {
       "localizations" : {
         "zh-Hans" : {
@@ -2445,6 +2746,16 @@
         }
       }
     },
+    "Yearly review" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "年度回顾"
+          }
+        }
+      }
+    },
     "You" : {
       "localizations" : {
         "zh-Hans" : {
@@ -2481,6 +2792,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "暂时无法保存档案，请重试。"
+          }
+        }
+      }
+    },
+    "Your reviews will appear here after you create them from Home." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从首页生成回顾后，历史记录会显示在这里。"
           }
         }
       }

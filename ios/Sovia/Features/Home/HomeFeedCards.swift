@@ -96,6 +96,68 @@ struct SoviaTaskCard: View {
     }
 }
 
+struct HomeReviewCard: View {
+    @Environment(\.calendar) private var calendar
+    let period: ReviewPeriod
+    let content: ReviewContent?
+    let today: Date
+    let hasMemories: Bool
+    let isGenerating: Bool
+    let onGenerate: () -> Void
+
+    private var prompt: LocalizedStringKey {
+        if period.isDue(at: today, calendar: calendar) && !hasMemories {
+            return "There are no memories to review this period."
+        }
+        return "Look back with Sovia."
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(content?.title ?? period.kind.title)
+                .font(.system(.title2, design: .serif).weight(.semibold))
+                .foregroundStyle(.primary)
+
+            if let content {
+                Text(content.summary)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(3)
+                    .padding(.top, 4)
+                Label("Read review", systemImage: "arrow.right")
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(.primary)
+                    .padding(.top, 10)
+            } else {
+                Text(prompt)
+                    .foregroundStyle(.secondary)
+                    .padding(.top, 4)
+                if period.isDue(at: today, calendar: calendar) && hasMemories {
+                    HStack {
+                        Spacer()
+                        Button(action: onGenerate) {
+                            if isGenerating {
+                                Label("Creating review…", systemImage: "sparkles")
+                            } else {
+                                Label(period.kind.createTitle, systemImage: "sparkles")
+                            }
+                        }
+                        .buttonStyle(.glass)
+                        .buttonBorderShape(.capsule)
+                        .disabled(isGenerating)
+                        .accessibilityIdentifier("home.\(period.kind.rawValue)Review.create")
+                    }
+                    .padding(.top, 12)
+                }
+            }
+        }
+        .padding(24)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .homeCardSurface(cornerRadius: 24)
+        .accessibilityIdentifier("home.\(period.kind.rawValue)Review")
+    }
+}
+
 struct HomeActiveActionsCard: View {
     @Environment(\.locale) private var locale
 

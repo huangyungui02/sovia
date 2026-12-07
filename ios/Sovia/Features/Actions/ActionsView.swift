@@ -92,6 +92,7 @@ struct ActionsView: View {
             actionsList(at: context.date)
         }
         .navigationTitle("Actions")
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button(action: { presentedSheet = .add }) {
@@ -185,15 +186,27 @@ struct ActionsView: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 ForEach(ActionFilter.allCases) { item in
-                    Button { withAnimation { filter = item } } label: {
+                    let isSelected = filter == item
+                    Button {
+                        filter = item
+                    } label: {
                         Text(item.title)
-                            .font(.caption)
-                            .foregroundStyle(filter == item ? Color(.systemBackground) : Color.primary)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 7)
-                            .background(filter == item ? Color.primary : Color(.secondarySystemFill), in: Capsule())
+                            .font(.subheadline.weight(isSelected ? .semibold : .regular))
+                            .foregroundStyle(isSelected ? .primary : .secondary)
+                            .padding(.horizontal, 16)
+                            .frame(minHeight: 44)
+                            .background {
+                                Capsule()
+                                    .fill(isSelected ? Color(.secondarySystemFill) : Color.clear)
+                            }
+                            .overlay {
+                                Capsule()
+                                    .strokeBorder(Color(.separator).opacity(isSelected ? 0 : 0.85), lineWidth: 1)
+                            }
+                            .contentShape(Capsule())
                     }
                     .buttonStyle(.plain)
+                    .accessibilityAddTraits(isSelected ? .isSelected : [])
                 }
             }
         }

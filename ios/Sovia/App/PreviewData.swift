@@ -47,6 +47,7 @@ enum PreviewData {
         let schema = Schema([
             ActionItem.self,
             MemoryEntry.self,
+            Review.self,
             ReflectionProfile.self,
             MentorPreferences.self,
             SoviaTask.self,

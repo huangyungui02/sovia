@@ -274,6 +274,15 @@ struct SettingsView: View {
             String(localized: "\(preview.memories) memories"),
             String(localized: "\(preview.actions) actions"),
         ]
+        if preview.weeklyReviews > 0 {
+            parts.append(String(localized: "\(preview.weeklyReviews) weekly reviews"))
+        }
+        if preview.monthlyReviews > 0 {
+            parts.append(String(localized: "\(preview.monthlyReviews) monthly reviews"))
+        }
+        if preview.yearlyReviews > 0 {
+            parts.append(String(localized: "\(preview.yearlyReviews) yearly reviews"))
+        }
         if preview.hasProfile {
             parts.append(String(localized: "profile"))
         }

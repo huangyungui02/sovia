@@ -22,7 +22,8 @@ struct SoviaApp: App {
     }
 
     private let sharedModelContainer: ModelContainer = {
-        let schema = Schema([ActionItem.self, MemoryEntry.self, ReflectionProfile.self, MentorPreferences.self, SoviaTask.self])
+        let schema = Schema([ActionItem.self, MemoryEntry.self, Review.self,
+                             ReflectionProfile.self, MentorPreferences.self, SoviaTask.self])
         let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
 
         do {

@@ -25,7 +25,7 @@ private struct MemoryDay: Identifiable {
 
 struct MemoryView: View {
     @Query(sort: \MemoryEntry.date, order: .reverse) private var entries: [MemoryEntry]
-    @State private var query = ""
+    var query = ""
 
     private var visibleEntries: [MemoryEntry] {
         let searchTerm = query.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -72,13 +72,6 @@ struct MemoryView: View {
             .padding(.top, 10)
             .padding(.bottom, 96)
         }
-        .navigationTitle("Memory")
-        .navigationBarTitleDisplayMode(.large)
-        .searchable(
-            text: $query,
-            placement: .navigationBarDrawer(displayMode: .always),
-            prompt: "Search your memories"
-        )
         .scrollDismissesKeyboard(.interactively)
     }
 

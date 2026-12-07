@@ -6,7 +6,7 @@ import RevenueCatUI
 enum AppTab: Hashable {
     case home
     case actions
-    case memory
+    case journey
     case profile
 }
 
@@ -102,10 +102,10 @@ struct AppRootView: View {
                     .environment(\.symbolVariants, .none)
             }
 
-            Tab(value: AppTab.memory) {
-                NavigationStack { MemoryView() }
+            Tab(value: AppTab.journey) {
+                JourneyView()
             } label: {
-                Label("Memory", systemImage: "book.closed")
+                Label("Journey", systemImage: "book.closed")
                     .environment(\.symbolVariants, .none)
             }
 

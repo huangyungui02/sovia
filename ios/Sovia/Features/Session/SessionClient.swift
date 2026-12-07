@@ -133,6 +133,26 @@ struct SessionClient: Sendable {
         return try decoder.decode(NextTaskDraft.self, from: data)
     }
 
+    @MainActor
+    func generateReview(
+        for period: ReviewPeriod,
+        memories: [MemoryEntry],
+        profile: ReflectionProfile?,
+        previousReview: Review?,
+        sourceReviews: [Review]
+    ) async throws -> ReviewGeneration {
+        var request = URLRequest(url: baseURL.appending(path: "v1/reviews"))
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try JSONEncoder().encode(ReviewRequest(
+            period: period, memories: memories, profile: profile,
+            previousReview: previousReview, sourceReviews: sourceReviews
+        ))
+        let (data, response) = try await session.data(for: request)
+        try Self.validate(response, body: data)
+        return try decoder.decode(ReviewGeneration.self, from: data)
+    }
+
     private static func validate(_ response: URLResponse, body: Data? = nil) throws {
         guard let httpResponse = response as? HTTPURLResponse else {
             throw SessionClientError.invalidResponse

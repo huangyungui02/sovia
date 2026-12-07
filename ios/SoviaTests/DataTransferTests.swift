@@ -25,6 +25,15 @@ struct DataTransferTests {
             category: .chat
         )
         context.insert(memory)
+        context.insert(try Review(kind: .weekly, periodStart: now, content: ReviewContent(
+            title: "A week of choices", summary: "I kept weighing what to do next.",
+            highlights: [ReviewItem(title: "A decision", content: "I decided to wait.")],
+            patterns: [], changes: [], insights: [], nextFocus: []
+        )))
+        context.insert(try Review(kind: .monthly, periodStart: now, content: ReviewContent(
+            title: "A month of decisions", summary: "I found a direction.",
+            highlights: [], patterns: [], changes: [], insights: [], nextFocus: []
+        )))
         context.insert(ActionItem(title: "Take a walk", dueDate: now, memoryID: memory.id))
         context.insert(ReflectionProfile(aboutMe: "A designer"))
         try context.save()
@@ -32,10 +41,15 @@ struct DataTransferTests {
         let data = try SoviaDataTransfer.exportData(from: context, now: now)
         let payload = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
         let memories = try #require(payload["memories"] as? [[String: Any]])
+        let reviews = try #require(payload["reviews"] as? [[String: Any]])
 
         #expect(payload["format"] as? String == "sovia")
         #expect(payload["version"] as? Int == 1)
         #expect(memories.count == 1)
+        #expect(reviews.count == 2)
+        #expect(reviews.contains { $0["kind"] as? String == "monthly" })
+        #expect(reviews.contains { $0["kind"] as? String == "weekly"
+            && ($0["content"] as? [String: Any])?["title"] as? String == "A week of choices" })
         #expect(memories[0]["title"] as? String == "A useful insight")
         #expect(memories[0]["keywords"] == nil)
         #expect(payload["tasks"] == nil)
@@ -70,6 +84,14 @@ struct DataTransferTests {
             dueDate: now,
             memoryID: memoryID
         ))
+        source.mainContext.insert(try Review(kind: .weekly, periodStart: now, content: ReviewContent(
+            title: "Finding a direction", summary: "I thought about a change.",
+            highlights: [], patterns: [], changes: [], insights: [], nextFocus: []
+        )))
+        source.mainContext.insert(try Review(kind: .yearly, periodStart: now, content: ReviewContent(
+            title: "A year of decisions", summary: "I made room for change.",
+            highlights: [], patterns: [], changes: [], insights: [], nextFocus: []
+        )))
         source.mainContext.insert(SoviaTask(
             id: sourceTaskID,
             title: "Updated task",
@@ -108,12 +130,13 @@ struct DataTransferTests {
         let firstReport = try SoviaDataTransfer.importData(data, into: destination.mainContext)
         let secondReport = try SoviaDataTransfer.importData(data, into: destination.mainContext)
 
-        #expect(firstReport == DataImportReport(added: 0, updated: 3, ignored: 0))
-        #expect(secondReport == DataImportReport(added: 0, updated: 3, ignored: 0))
+        #expect(firstReport == DataImportReport(added: 2, updated: 3, ignored: 0))
+        #expect(secondReport == DataImportReport(added: 0, updated: 5, ignored: 0))
         let profiles = try destination.mainContext.fetch(FetchDescriptor<ReflectionProfile>())
         let memories = try destination.mainContext.fetch(FetchDescriptor<MemoryEntry>())
         let actions = try destination.mainContext.fetch(FetchDescriptor<ActionItem>())
         let tasks = try destination.mainContext.fetch(FetchDescriptor<SoviaTask>())
+        let reviews = try destination.mainContext.fetch(FetchDescriptor<Review>())
         #expect(profiles.count == 1)
         #expect(profiles[0].aboutMe == "Updated profile")
         #expect(profiles[0].values.isEmpty)
@@ -123,6 +146,9 @@ struct DataTransferTests {
         #expect(actions.count == 1 && actions[0].title == "Updated action")
         #expect(actions[0].memoryID == memoryID)
         #expect(tasks.count == 1 && tasks[0].title == "Old task")
+        #expect(reviews.count == 2)
+        #expect(reviews.contains { $0.kind == .weekly && $0.content?.title == "Finding a direction" })
+        #expect(reviews.contains { $0.kind == .yearly && $0.content?.title == "A year of decisions" })
     }
 
     @MainActor @Test func importRejectsMalformedAndDuplicateData() throws {
@@ -155,7 +181,8 @@ struct DataTransferTests {
 
     @MainActor
     private func makeContainer() throws -> ModelContainer {
-        let schema = Schema([ActionItem.self, MemoryEntry.self, ReflectionProfile.self, SoviaTask.self])
+        let schema = Schema([ActionItem.self, MemoryEntry.self, Review.self,
+                             ReflectionProfile.self, SoviaTask.self])
         return try ModelContainer(
             for: schema,
             configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)]

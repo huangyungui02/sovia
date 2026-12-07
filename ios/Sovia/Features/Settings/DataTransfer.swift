@@ -28,6 +28,9 @@ struct DataImportPreview: Equatable {
     let memories: Int
     let actions: Int
     let hasProfile: Bool
+    let weeklyReviews: Int
+    let monthlyReviews: Int
+    let yearlyReviews: Int
 }
 
 struct DataImportReport: Equatable {
@@ -59,6 +62,7 @@ enum SoviaDataTransfer {
             exportedAt: now,
             profile: try context.fetch(FetchDescriptor<ReflectionProfile>()).first.map(ProfileRecord.init),
             memories: memories.map(MemoryRecord.init),
+            reviews: try context.fetch(FetchDescriptor<Review>()).map { try ReviewArchiveRecord(review: $0) },
             actions: try context.fetch(FetchDescriptor<ActionItem>()).map { ActionRecord(
                 action: $0,
                 memoryID: $0.memoryID.flatMap { exportedMemoryIDs.contains($0) ? $0 : nil }
@@ -73,7 +77,10 @@ enum SoviaDataTransfer {
         return DataImportPreview(
             memories: archive.memories.filter { $0.category != .onboarding }.count,
             actions: archive.actions.count,
-            hasProfile: archive.profile != nil
+            hasProfile: archive.profile != nil,
+            weeklyReviews: archive.reviews?.filter { $0.kind == .weekly }.count ?? 0,
+            monthlyReviews: archive.reviews?.filter { $0.kind == .monthly }.count ?? 0,
+            yearlyReviews: archive.reviews?.filter { $0.kind == .yearly }.count ?? 0
         )
     }
 
@@ -113,6 +120,19 @@ enum SoviaDataTransfer {
             let availableMemoryIDs = Set(try context.fetch(FetchDescriptor<MemoryEntry>())
                 .filter { $0.category != .onboarding }
                 .map(\.id))
+            let localReviews = try context.fetch(FetchDescriptor<Review>())
+            let existingReviews = try modelsByID(localReviews, id: \.id)
+            for record in archive.reviews ?? [] {
+                if let review = existingReviews[record.id] ?? localReviews.first(where: {
+                    $0.kind == record.kind && $0.periodStart == record.periodStart
+                }) {
+                    try record.apply(to: review)
+                    updated += 1
+                } else {
+                    context.insert(try record.makeModel())
+                    added += 1
+                }
+            }
             let existingActions = try modelsByID(context.fetch(FetchDescriptor<ActionItem>()), id: \.id)
             for record in archive.actions {
                 let memoryID = record.memoryId.flatMap { availableMemoryIDs.contains($0) ? $0 : nil }
@@ -146,6 +166,11 @@ enum SoviaDataTransfer {
             throw DataTransferError.unsupportedVersion(archive.version)
         }
         try requireUnique(archive.memories.map(\.id))
+        let reviews = archive.reviews ?? []
+        try requireUnique(reviews.map(\.id))
+        guard Set(reviews.map { "\($0.kind.rawValue):\($0.periodStart.timeIntervalSince1970)" }).count == reviews.count else {
+            throw DataTransferError.invalidFile
+        }
         try requireUnique(archive.actions.map(\.id))
         guard archive.actions.allSatisfy({ !($0.isComplete && $0.isCancelled) }) else {
             throw DataTransferError.invalidFile
@@ -189,7 +214,36 @@ private struct SoviaDataArchive: Codable {
     let exportedAt: Date
     let profile: ProfileRecord?
     let memories: [MemoryRecord]
+    let reviews: [ReviewArchiveRecord]?
     let actions: [ActionRecord]
+}
+
+private struct ReviewArchiveRecord: Codable {
+    let id: UUID
+    let kind: ReviewKind
+    let periodStart: Date
+    let createdAt: Date
+    let content: ReviewContent
+
+    init(review: Review) throws {
+        guard let content = review.content else { throw DataTransferError.invalidFile }
+        id = review.id
+        kind = review.kind
+        periodStart = review.periodStart
+        createdAt = review.createdAt
+        self.content = content
+    }
+
+    func makeModel() throws -> Review {
+        try Review(id: id, kind: kind, periodStart: periodStart, createdAt: createdAt, content: content)
+    }
+
+    func apply(to review: Review) throws {
+        review.kindRawValue = kind.rawValue
+        review.periodStart = periodStart
+        review.createdAt = createdAt
+        review.contentData = try JSONEncoder().encode(content)
+    }
 }
 
 private struct ProfileRecord: Codable {

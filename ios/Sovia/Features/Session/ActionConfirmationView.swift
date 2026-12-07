@@ -37,33 +37,11 @@ struct ActionConfirmationView: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
 
-                    if summary.profilePatch.hasChanges {
-                        let patch = summary.profilePatch
-                        Divider()
-                        VStack(alignment: .leading, spacing: 24) {
-                            Text("Update personal profile")
-                                .font(.title3.weight(.semibold))
-                                .accessibilityAddTraits(.isHeader)
-                            VStack(alignment: .leading, spacing: 24) {
-                                ForEach(Array(patch.suggestions.enumerated()), id: \.offset) { _, suggestion in
-                                    VStack(alignment: .leading, spacing: 8) {
-                                        Text(suggestion.title)
-                                            .font(.subheadline)
-                                            .foregroundStyle(.secondary)
-                                        Text(suggestion.details)
-                                            .font(.body)
-                                            .lineSpacing(4)
-                                            .fixedSize(horizontal: false, vertical: true)
-                                    }
-                                }
-                            }
-                            Toggle("Save to my profile", isOn: $approveProfileUpdates)
-                                .font(.body)
-                                .tint(Color.primary.opacity(0.65))
-                                .padding(.top, 8)
-                                .accessibilityIdentifier("session.approveProfileUpdates")
-                        }
-                    }
+                    ProfileUpdateConfirmationSection(
+                        patch: summary.profilePatch,
+                        isApproved: $approveProfileUpdates,
+                        toggleAccessibilityIdentifier: "session.approveProfileUpdates"
+                    )
 
                     if !summary.actions.isEmpty {
                         Divider()
